@@ -1,0 +1,17 @@
+{
+  "experiment_id": "tabpfn_notes",
+  "baseline_config": "config/tabpfn.json",
+  "output_dir": "reports/tabpfn/notes",
+  "artifact_dir": "data/processed/tabpfn/notes",
+  "text": {
+    "representation": "tfidf_svd_by_publisher_side",
+    "components": 32,
+    "max_features": 20000,
+    "min_df": 3,
+    "max_df": 0.98,
+    "ngram_range": [1, 2]
+  },
+  "arms": ["stats_coverage", "stats_notes"],
+  "max_runtime_seconds": 1800,
+  "protocol": "Fixed pretrained TabPFN; all original TRAIN rows in both contexts; TRAIN-only text vocabulary and SVD; identical note-covered DEV queries; TEST excluded. No DEV feature tuning."
+}

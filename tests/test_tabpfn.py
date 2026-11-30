@@ -428,5 +428,68 @@ class RunnerBoundaryTests(unittest.TestCase):
             runner.validate_rows(inputs, labels, list(FEATURE_NAMES), config)
 
 
+class NotesTests(unittest.TestCase):
+    def setUp(self):
+        self.row = {"game_id": "a", "split": "train", "cutoff_utc": "2023-11-01T22:00:00Z",
+                    "home_abbr": "CLE", "away_abbr": "UTA"}
+        self.source = {"sha256": "home", "publisher": "CLE", "archive_time": self.row["cutoff_utc"]}
+        self.game = {**self.row, "sources": [self.source]}
+
+    def test_notes_keep_home_and_away_separate_and_include_all_sources(self):
+        self.game["sources"] += [{**self.source, "sha256": "second"},
+                                 {**self.source, "sha256": "away", "publisher": "UTA"}]
+        docs, provenance = runner.note_documents([self.row], [self.game],
+                                                 {"home": "home first", "second": "home second", "away": "away packet"})
+        self.assertEqual(docs, [["home first\n\nhome second", "away packet"]])
+        self.assertEqual([s["side"] for s in provenance[0]["sources"]], ["home", "home", "away"])
+
+    def test_note_cutoff_boundary_is_enforced(self):
+        runner.note_documents([self.row], [self.game], {"home": "eligible"})
+        self.source["archive_time"] = "2023-11-01T22:00:01Z"
+        with self.assertRaisesRegex(ValueError, "after the prediction cutoff"):
+            runner.note_documents([self.row], [self.game], {"home": "late"})
+
+    def test_wrong_publisher_empty_text_and_test_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "no extracted"):
+            runner.note_documents([self.row], [self.game], {"home": " "})
+        self.source["publisher"] = "BOS"
+        with self.assertRaisesRegex(ValueError, "publisher"):
+            runner.note_documents([self.row], [self.game], {"home": "text"})
+        with self.assertRaisesRegex(ValueError, "TEST is excluded"):
+            runner.note_documents([{**self.row, "split": "test"}], [], {})
+
+    def test_dev_words_cannot_enter_fitted_vocabulary_or_components(self):
+        settings = {"ngram_range": [1, 1], "min_df": 1, "max_df": 1.0, "max_features": 100, "components": 2}
+        train = [["rotation injury pace", "rest defense"], ["travel pace offense", ""]]
+        a, names, vectorizer, svd = runner.fit_note_features(train + [["devunique injury", ""]], 2, settings, 230)
+        b, _, other, other_svd = runner.fit_note_features(train + [["unseenword defense", ""]], 2, settings, 230)
+        self.assertNotIn("devunique", vectorizer.vocabulary_)
+        self.assertEqual(vectorizer.vocabulary_, other.vocabulary_)
+        np.testing.assert_array_equal(svd.components_, other_svd.components_)
+        np.testing.assert_array_equal(a[:2], b[:2])
+        self.assertEqual(len(names), 6)
+        np.testing.assert_array_equal(a[1, 2:4], [0, 0])
+        np.testing.assert_array_equal(a[:, -2:], [[1, 1], [1, 0], [1, 0]])
+
+    def test_note_scores_require_identical_game_ids_dates_and_valid_probabilities(self):
+        manifest = {"query_game_ids": ["a", "b"], "query_dates": ["2024-11-01", "2024-11-02"]}
+        rows = [{"game_id": gid, "game_date_et": day, "stats_only": p,
+                 "stats_coverage": p, "stats_notes": p} for gid, day, p in
+                zip(manifest["query_game_ids"], manifest["query_dates"], [.3, .7])]
+        labels = {"a": {"home_win": 0}, "b": {"home_win": 1}}
+        config = {"bootstrap_replicates": 100, "seed": 230}
+        result = runner.notes_comparison(manifest, rows, labels, config)
+        self.assertEqual(result["primary_comparison"]["difference_95_interval"], [0., 0.])
+        with self.assertRaisesRegex(ValueError, "membership"):
+            runner.notes_comparison(manifest, rows[::-1], labels, config)
+        rows[0]["game_date_et"] = "2024-12-01"
+        with self.assertRaisesRegex(ValueError, "dates"):
+            runner.notes_comparison(manifest, rows, labels, config)
+        rows[0]["game_date_et"] = manifest["query_dates"][0]
+        rows[0]["stats_notes"] = float("nan")
+        with self.assertRaisesRegex(ValueError, "finite probability"):
+            runner.notes_comparison(manifest, rows, labels, config)
+
+
 if __name__ == "__main__":
     unittest.main()

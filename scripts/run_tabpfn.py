@@ -28,6 +28,7 @@ from run_gradient_boosting import (FEATURE_NAMES, bootstrap_brier, new_model,
 CONFIG_PATH = ROOT / "config/tabpfn.json"
 BASELINE_REVISION = "768163157c971beefe5a4c8f5b47ccfefc00e85a"
 ADAPTATION_CONFIG_PATH = ROOT / "config/tabpfn_adaptation.json"
+NOTES_CONFIG_PATH = ROOT / "config/tabpfn_notes.json"
 STAGES = ("train-smoke", "dev")
 
 
@@ -780,14 +781,270 @@ def report_adaptation():
     print(json.dumps({name: run["primary_comparison"] for name, run in variants.items()}, indent=2))
 
 
+def notes_settings():
+    settings = json.loads(NOTES_CONFIG_PATH.read_text())
+    base = load_config(repo_path(settings["baseline_config"]))
+    if settings["arms"] != ["stats_coverage", "stats_notes"]:
+        raise ValueError("Expected the fixed notes and coverage-control arms")
+    return settings, base, repo_path(settings["output_dir"]), repo_path(settings["artifact_dir"])
+
+
+def note_documents(inputs, cohort, pages):
+    """Join admitted pages by publisher side, with no outcome or generated-gold input."""
+    by_id = {r["game_id"]: r for r in cohort}
+    result, provenance = [], []
+    for row in inputs:
+        if row["split"] not in {"train", "dev"}:
+            raise ValueError("TEST is excluded from note features")
+        game = by_id.get(row["game_id"])
+        texts = {"home": [], "away": []}
+        sources = []
+        if game:
+            if any(game[k] != row[k] for k in ("split", "cutoff_utc", "home_abbr", "away_abbr")):
+                raise ValueError("Note game metadata differs from the statistical inputs")
+            for source in game["sources"]:
+                if timestamp(source["archive_time"]) > timestamp(row["cutoff_utc"]):
+                    raise ValueError("Note was published after the prediction cutoff")
+                sides = [side for side in texts if row[side + "_abbr"] == source["publisher"]]
+                if len(sides) != 1:
+                    raise ValueError("Note publisher must be one of the game's teams")
+                text = pages[source["sha256"]]
+                if not text.strip():
+                    raise ValueError("Admitted note has no extracted page text")
+                texts[sides[0]].append(text)
+                sources.append({"side": sides[0], "sha256": source["sha256"],
+                                "archive_time": source["archive_time"]})
+        result.append(["\n\n".join(texts[side]) for side in ("home", "away")])
+        provenance.append({"game_id": row["game_id"], "sources": sources})
+    return result, provenance
+
+
+def fit_note_features(documents, fit_count, settings, seed):
+    """Fit TF-IDF/SVD only on nonempty TRAIN-side documents; transform queries unchanged."""
+    from sklearn.decomposition import TruncatedSVD
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    if not 0 < fit_count < len(documents):
+        raise ValueError("Text preprocessing needs distinct TRAIN and query rows")
+    fit_texts = [text for pair in documents[:fit_count] for text in pair if text]
+    vectorizer = TfidfVectorizer(ngram_range=tuple(settings["ngram_range"]),
+                                min_df=settings["min_df"], max_df=settings["max_df"],
+                                max_features=settings["max_features"], sublinear_tf=True,
+                                stop_words="english", dtype=np.float32)
+    sparse_train = vectorizer.fit_transform(fit_texts)
+    components = min(settings["components"], min(sparse_train.shape) - 1)
+    if components < 1:
+        raise ValueError("Too few TRAIN documents or vocabulary entries")
+    svd = TruncatedSVD(n_components=components, random_state=seed)
+    svd.fit(sparse_train)
+    values = svd.transform(vectorizer.transform([text for pair in documents for text in pair]))
+    values = values.reshape(len(documents), 2 * components)
+    coverage = np.asarray([[bool(text) for text in pair] for pair in documents], dtype=np.float32)
+    names = [f"{side}_note_svd_{i:02d}" for side in ("home", "away") for i in range(components)]
+    names += ["home_note_present", "away_note_present"]
+    return np.column_stack([values, coverage]), names, vectorizer, svd
+
+
+def prepare_notes():
+    from collections import defaultdict
+    import joblib
+    import pyarrow.parquet as pq
+    from bam_data import read_snapshot_inputs
+
+    settings, base, output, artifacts = notes_settings()
+    if any(path.exists() and any(path.iterdir()) for path in (output, artifacts)):
+        raise ValueError("Notes experiment already prepared; never overwrite frozen artifacts")
+    dataset = shared_dataset(base)
+    dataset.verify(label_splits={"train"})
+    original = json.loads((record_directory(base, "dev") / "manifest.json").read_text())
+    rows = {r["game_id"]: r for r in dataset.inputs({"train", "dev"})}
+    cohort = read_snapshot_inputs(dataset.directory, ROOT, splits={"train", "dev"})
+    eligible = {r["game_id"] for r in cohort if r["sources"]}
+    fit_ids = original["fit_game_ids"]
+    query_ids = [gid for gid in original["query_game_ids"] if gid in eligible]
+    inputs = [rows[gid] for gid in fit_ids + query_ids]
+    if (any(r["split"] != "train" for r in inputs[:len(fit_ids)])
+            or any(r["split"] != "dev" for r in inputs[len(fit_ids):])
+            or not query_ids or len(set(fit_ids + query_ids)) != len(inputs)):
+        raise ValueError("Notes comparison must preserve the original TRAIN/DEV membership")
+    allowed = set(fit_ids + query_ids)
+    cohort = [r for r in cohort if r["game_id"] in allowed]
+    shas = sorted({s["sha256"] for r in cohort for s in r["sources"]})
+    pages = defaultdict(list)
+    for row in pq.read_table(dataset.directory / "note_pages.parquet",
+                             filters=[("source_sha256", "in", shas)],
+                             columns=["source_sha256", "page", "text"]).to_pylist():
+        pages[row["source_sha256"]].append((row["page"], row["text"] or ""))
+    texts = {sha: "\n".join(t for _, t in sorted(values)) for sha, values in pages.items()}
+    documents, provenance = note_documents(inputs, cohort, texts)
+    print(f"Fitting text representation on {sum(bool(a or b) for a, b in documents[:len(fit_ids)])} "
+          f"note-covered TRAIN games; {len(query_ids)} DEV queries", flush=True)
+    values, names, vectorizer, svd = fit_note_features(documents, len(fit_ids), settings["text"], base["seed"])
+    artifacts.mkdir(parents=True, exist_ok=True)
+    output.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(artifacts / "text_features.npz", values=values)
+    joblib.dump({"vectorizer": vectorizer, "svd": svd}, artifacts / "text_transform.joblib", compress=3)
+    saved = {r["game_id"]: r for r in load_comparison_rows(base, "dev", original)}
+    reference = [{k: saved[gid][k] for k in ("game_id", "game_date_et", "tabpfn")} for gid in query_ids]
+    atomic_json(output / "reference_predictions.json", reference)
+    source_paths = [NOTES_CONFIG_PATH, CONFIG_PATH, ROOT / "config/gradient_boosting.json",
+                    ROOT / "scripts/run_tabpfn.py", ROOT / "scripts/validate_tabpfn.py",
+                    dataset.directory / "manifest.json", dataset.directory / "bam_manifest.json",
+                    *[dataset.directory / f"{name}.parquet" for name in
+                      ("features", "games", "feature_lineage", "notes", "note_pages", "labels_train", "labels_dev")],
+                    record_directory(base, "dev") / "manifest.json", record_directory(base, "dev") / "run.json"]
+    manifest = {"schema_version": 1, "experiment_id": settings["experiment_id"], "settings": settings,
+                "model": base["model"], "seed": base["seed"], "dataset_id": dataset.manifest["dataset_id"],
+                "fit_game_ids": fit_ids, "query_game_ids": query_ids,
+                "feature_names": list(FEATURE_NAMES), "text_feature_names": names,
+                "query_dates": [rows[gid]["game_date_et"] for gid in query_ids],
+                "note_sources": provenance, "train_games_with_notes": sum(bool(r["sources"]) for r in provenance[:len(fit_ids)]),
+                "vocabulary_size": len(vectorizer.vocabulary_), "components_per_side": svd.n_components,
+                "svd_explained_variance_ratio_sum": float(svd.explained_variance_ratio_.sum()),
+                "source_sha256": {str(path.relative_to(ROOT)): sha256(path) for path in source_paths},
+                "artifact_sha256": {str(path.relative_to(ROOT)): sha256(path) for path in
+                                    (artifacts / "text_features.npz", artifacts / "text_transform.joblib",
+                                     output / "reference_predictions.json")}}
+    atomic_json(output / "manifest.json", manifest)
+    print(f"Prepared all {len(fit_ids)} TRAIN rows, {len(query_ids)} DEV queries; "
+          f"{len(FEATURE_NAMES)} stats + {len(names)} text/coverage features", flush=True)
+
+
+def load_notes():
+    settings, base, output, artifacts = notes_settings()
+    manifest = json.loads((output / "manifest.json").read_text())
+    if manifest["settings"] != settings or manifest["model"] != base["model"] or manifest["seed"] != base["seed"]:
+        raise ValueError("Notes experiment configuration changed")
+    verify_hashes(manifest["source_sha256"])
+    verify_hashes(manifest["artifact_sha256"])
+    dataset = shared_dataset(base)
+    original = json.loads((record_directory(base, "dev") / "manifest.json").read_text())
+    if manifest["fit_game_ids"] != original["fit_game_ids"]:
+        raise ValueError("Notes arms must retain every original TRAIN context game")
+    by_id = {r["game_id"]: r for r in dataset.inputs({"train", "dev"})}
+    inputs = [by_id[gid] for gid in manifest["fit_game_ids"] + manifest["query_game_ids"]]
+    count = len(manifest["fit_game_ids"])
+    if (any(r["split"] != "train" for r in inputs[:count])
+            or any(r["split"] != "dev" for r in inputs[count:])
+            or max(r["game_date_et"] for r in inputs[:count]) >= min(r["game_date_et"] for r in inputs[count:])):
+        raise ValueError("Forbidden or nonchronological notes comparison split")
+    with np.load(artifacts / "text_features.npz", allow_pickle=False) as bundle:
+        text = bundle["values"]
+    if text.shape != (len(inputs), len(manifest["text_feature_names"])) or not np.isfinite(text).all():
+        raise ValueError("Invalid note feature matrix")
+    return settings, base, output, dataset, manifest, inputs, text
+
+
+def notes_comparison(manifest, rows, labels, base):
+    """Score identical DEV games only after all arms have produced probabilities."""
+    if [r["game_id"] for r in rows] != manifest["query_game_ids"]:
+        raise ValueError("Notes prediction membership/order changed")
+    if [r["game_date_et"] for r in rows] != manifest["query_dates"]:
+        raise ValueError("Notes prediction dates changed")
+    arms = ("stats_only", "stats_coverage", "stats_notes")
+    if any(set(r) != {"game_id", "game_date_et", *arms} for r in rows):
+        raise ValueError("Notes predictions must contain only metadata and the three forecasts")
+    y = np.asarray([labels[gid]["home_win"] for gid in manifest["query_game_ids"]])
+    predictions = {arm: np.asarray([r[arm] for r in rows]) for arm in arms}
+    metrics = {arm: score_predictions(y, p) for arm, p in predictions.items()}
+    uncertainty = bootstrap_brier(y, predictions, manifest["query_dates"],
+                                 base["bootstrap_replicates"], base["seed"], "stats_only")
+    coverage = bootstrap_brier(y, predictions, manifest["query_dates"],
+                              base["bootstrap_replicates"], base["seed"], "stats_coverage")
+    return {"metrics": metrics, "uncertainty": uncertainty,
+            "primary_comparison": {"brier_difference": metrics["stats_notes"]["brier"] - metrics["stats_only"]["brier"],
+                                   "difference_95_interval": uncertainty["difference_vs_reference"]["stats_notes"]},
+            "text_vs_coverage": {"brier_difference": metrics["stats_notes"]["brier"] - metrics["stats_coverage"]["brier"],
+                                 "difference_95_interval": coverage["difference_vs_reference"]["stats_notes"]}}
+
+
+def run_notes():
+    import gc
+    import torch
+    settings, base, output, dataset, manifest, inputs, text = load_notes()
+    if (output / "run.json").exists():
+        raise ValueError("Notes comparison is complete; validate rather than rerun")
+    versions = {p: version(p) for p in ("tabpfn", "torch", "numpy", "scikit-learn")}
+    baseline_run = json.loads((record_directory(base, "dev") / "run.json").read_text())
+    if versions != baseline_run["versions"]:
+        raise ValueError("Matched comparison requires the original baseline package versions")
+    count = len(manifest["fit_game_ids"])
+    # Only TRAIN labels are opened before prediction. The saved stats-only arm is immutable.
+    labels = {r["game_id"]: r for r in dataset.labels({"train"})}
+    y = np.asarray([labels[gid]["home_win"] for gid in manifest["fit_game_ids"]])
+    x = np.asarray([[r["features"][n] for n in FEATURE_NAMES] for r in inputs], dtype=float)
+    reference = json.loads((output / "reference_predictions.json").read_text())
+    rows = [{"game_id": r["game_id"], "game_date_et": r["game_date_et"], "stats_only": r["tabpfn"]} for r in reference]
+    audits, runtimes = {}, {}
+    manifest_hash = sha256(output / "manifest.json")
+    for arm in settings["arms"]:
+        progress = output / f"{arm}.json"
+        if progress.exists():
+            record = json.loads(progress.read_text())
+            if record["manifest_sha256"] != manifest_hash or record["versions"] != versions:
+                raise ValueError("Changed notes resume identity")
+        else:
+            features = np.column_stack([x, text[:, -2:] if arm == "stats_coverage" else text])
+            started = time.monotonic()
+            print(f"{arm}: {count} TRAIN context rows, {features.shape[1]} features; "
+                  f"predicting {len(rows)} DEV games on {base['model']['device']}", flush=True)
+            model = model_for(base)
+            model.fit(features[:count], y)
+            if (model.n_train_samples_ != count or model.inference_config_.SUBSAMPLE_SAMPLES is not None
+                    or model.ensemble_preprocessor_.subsample_row_indices is not None):
+                raise ValueError("TabPFN silently subsampled the fixed TRAIN context")
+            probabilities = positive_probabilities(model, features[count:]).tolist()
+            record = {"manifest_sha256": manifest_hash, "versions": versions,
+                      "query_game_ids": manifest["query_game_ids"], "probabilities": probabilities,
+                      "runtime_seconds": time.monotonic() - started,
+                      "context_audit": {"submitted_rows": count, "model_n_train_samples": int(model.n_train_samples_),
+                                        "row_subsampling_applied": False, "features": features.shape[1]}}
+            record["probabilities_sha256"] = prediction_digest(probabilities)
+            atomic_json(progress, record)
+            del model, features
+            gc.collect()
+            if torch.backends.mps.is_available():
+                torch.mps.empty_cache()
+            print(f"{arm}: predictions saved in {record['runtime_seconds']:.1f}s; DEV outcomes not scored", flush=True)
+        if (record["query_game_ids"] != manifest["query_game_ids"]
+                or len(record["probabilities"]) != len(rows)
+                or prediction_digest(record["probabilities"]) != record["probabilities_sha256"]):
+            raise ValueError("Changed notes arm predictions")
+        for row, p in zip(rows, record["probabilities"]):
+            row[arm] = p
+        audits[arm], runtimes[arm] = record["context_audit"], record["runtime_seconds"]
+    atomic_json(output / "predictions.json", rows)
+    outcomes = {r["game_id"]: r for r in dataset.labels({"dev"})}
+    result = {"status": "complete", "stage": "notes-dev", "model": base["model"], "versions": versions,
+              "manifest_sha256": manifest_hash, "predictions_sha256": prediction_digest(rows),
+              "created_at_utc": utc_now(), "context_audit": audits, "runtime_seconds": runtimes,
+              "fit_games": count, "query_games": len(rows), "query_days": len(set(manifest["query_dates"])),
+              "interpretation": "Exploratory DEV, one fixed lexical representation/seed; no TEST inference or scoring",
+              **notes_comparison(manifest, rows, outcomes, base)}
+    atomic_json(output / "run.json", result)
+    print(json.dumps({k: result[k] for k in ("metrics", "primary_comparison", "text_vs_coverage")}, indent=2), flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=CONFIG_PATH)
     parser.add_argument("--stage", choices=("download-model", "prepare", *STAGES,
-                                           "adapt-prepare", "adapt-generate", "adapt-fit", "adapt-dev", "adapt-report"), default="prepare")
+                                           "adapt-prepare", "adapt-generate", "adapt-fit", "adapt-dev", "adapt-report",
+                                           "notes-prepare", "notes-dev"), default="prepare")
     parser.add_argument("--variant", choices=("synthetic", "finetune", "combined"))
     parser.add_argument("--cohort", choices=STAGES, default="train-smoke", help="Cohort for --stage prepare")
     args = parser.parse_args()
+    if args.stage.startswith("notes-"):
+        if args.stage == "notes-prepare":
+            prepare_notes()
+        else:
+            settings, _, _, _ = notes_settings()
+            signal.signal(signal.SIGALRM, signal.SIG_DFL)
+            signal.alarm(settings["max_runtime_seconds"])
+            try:
+                run_notes()
+            finally:
+                signal.alarm(0)
+        return
     if args.stage.startswith("adapt-"):
         if args.stage == "adapt-prepare":
             prepare_adaptation()
