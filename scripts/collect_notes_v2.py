@@ -37,7 +37,6 @@ from postgame_screen import postgame_flags
 
 CONFIG_PATH = ROOT / "config/notes_v2.json"
 DATA = ROOT / "data/processed"
-REPORT = ROOT / "reports/notes_v2"
 REPLAY = re.compile(r"https://web\.archive\.org/web/(\d{14})id_/(.+)")
 DATED_NAME = re.compile(r"/(\d{6})-([a-z]{2,4})([a-z]{3})-notes\.pdf$")
 
@@ -178,17 +177,18 @@ def fetch_cdx(cache, config):
     return rows
 
 
-def slug_team(original, when, config):
-    match = re.search(r"/gamenotes/+([a-z0-9]+)\.pdf", original.lower())
-    if not match:
-        return None
-    slug = match.group(1)
+def team_for_slug(slug, when, config):
     if slug == "hornets":
         rule = config["hornets_slug"]
         if when < stamp(rule["NOP_until"] + "T00:00:00Z"):
             return "NOP"
         return "CHA" if when >= stamp(rule["CHA_from"] + "T00:00:00Z") else None
     return config["slugs"].get(slug)
+
+
+def slug_team(original, when, config):
+    match = re.search(r"/gamenotes/+([a-z0-9]+)\.pdf", original.lower())
+    return team_for_slug(match[1], when, config) if match else None
 
 
 def rolling_versions(captures, config):
@@ -583,7 +583,7 @@ def choose(docs):
     return sorted(approved.values(), key=lambda d: (d["game_id"], d["team"]))
 
 
-def write_report(docs, approved, history):
+def review_summary(docs, approved, history):
     games = {g["game_id"]: g for g in history}
     season = lambda d: games[d["game_id"]]["season"]
     by_season = defaultdict(Counter)
@@ -599,22 +599,6 @@ def write_report(docs, approved, history):
                "by_publisher": dict(Counter(d["team"] for d in approved).most_common()),
                "by_season": {str(s): dict(by_season[s], games=len(unique[s])) for s in sorted(by_season)},
                "rejections": dict(Counter(r.split(":")[0] for d in docs for r in d["reasons"]).most_common())}
-    write_json(REPORT / "coverage.json", summary)
-    lines = ["# Game notes v2: every recoverable pregame packet, 2012-13 to 2025-26", "",
-             f"{summary['approved_team_games']} team-game documents covering **{summary['approved_games']} games** passed "
-             "provenance, header and postgame checks.", "",
-             "| Season | Games | Team-game documents | Archive-proven | Site-timestamped |", "| --- | ---: | ---: | ---: | ---: |"]
-    for s in sorted(by_season):
-        c = by_season[s]
-        lines.append(f"| {s}-{(s + 1) % 100:02} | {len(unique[s])} | {c['team_games']} | {c['archive_proven']} | {c['site_timestamped']} |")
-    lines += ["", "Rejections (a document can have several reasons):", ""]
-    lines += [f"- `{k}`: {v}" for k, v in summary["rejections"].items()]
-    lines += ["", "Tiers: archive_proven means an Internet Archive replay timestamped before the cutoff; "
-              "site_timestamped means the publisher's own Last-Modified or published time is before the cutoff "
-              "(accepted by the 2026-11-01 decision). All documents passed the postgame screen "
-              "(`scripts/postgame_screen.py`). Coverage is selected by archive and publisher availability, "
-              "not representative of the league."]
-    (REPORT / "findings.md").write_text("\n".join(lines) + "\n")
     return summary
 
 
@@ -627,7 +611,6 @@ def main():
     config = json.loads(CONFIG_PATH.read_text())
     history = load_history(config)
     DATA.mkdir(parents=True, exist_ok=True)
-    REPORT.mkdir(parents=True, exist_ok=True)
     if args.stage in ("index", "all"):
         captures = fetch_cdx(Cache(delay=3), config)
         rolling = match_rolling(rolling_versions(captures, config), history, config)
@@ -649,7 +632,7 @@ def main():
         compact_review_texts()
         save_record_set("documents", docs)
         save_record_set("approved", approved)
-        summary = write_report(docs, approved, history)
+        summary = review_summary(docs, approved, history)
         save_record_set("review_summary", summary)
         print(json.dumps(summary, indent=1), flush=True)
 

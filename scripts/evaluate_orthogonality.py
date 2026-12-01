@@ -26,7 +26,7 @@ from sklearn.linear_model import LogisticRegression
 from collect_pilot import ROOT
 from nba_dataset import SPLITS, Dataset
 
-REPORT_DIR = ROOT / "reports/orthogonality"
+RESULTS_DIR = ROOT / "results/orthogonality"
 KEYS = ["logit_corr", "delta_residual", "delta_coef", "explained_by_base"]
 
 
@@ -161,8 +161,8 @@ def main():
     point.update(name=args.name, splits=args.splits, base_games_available=len(forecasts), overlap_games=len(ids),
                  by_split={s: sum(forecasts[i]["split"] == s for i in ids) for s in args.splits},
                  first_date=min(dates.tolist()), last_date=max(dates.tolist()), bootstrap_replicates=args.replicates)
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    (REPORT_DIR / f"{args.name}.json").write_text(json.dumps(point, indent=2), encoding="utf-8")
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    (RESULTS_DIR / f"{args.name}.json").write_text(json.dumps(point, indent=2), encoding="utf-8")
     iv = point["intervals"]
     ci = lambda k: f"[{iv[k][0]:+.3f}, {iv[k][1]:+.3f}]"
     print(f"{args.name}: {point['overlap_games']} games {point['by_split']} "

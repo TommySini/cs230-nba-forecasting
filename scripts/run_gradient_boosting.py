@@ -30,12 +30,11 @@ from sklearn.impute import SimpleImputer
 from sklearn.metrics import accuracy_score, brier_score_loss, log_loss, roc_auc_score
 from sklearn.pipeline import Pipeline
 
-from box_score_features import AVAILABILITY_LIMITATION, BOX_SCORE_FEATURE_NAMES, BoxScoreIndex
-from collect_pilot import ABBR, ROOT, Cache, collect_games, iso, prior_features, stamp, write_json, write_jsonl
+from box_score_features import BOX_SCORE_FEATURE_NAMES, BoxScoreIndex
+from collect_pilot import ABBR, ROOT, Cache, collect_games, iso, prior_features, stamp, write_json
 from collect_rich_stats import NBA_FRANCHISES
 
 CONFIG_PATH = ROOT / "config/gradient_boosting.json"
-DATA_DIR = ROOT / "data/processed"
 MODEL_PATH = ROOT / "data/models/gradient_boosting/model.joblib"
 REPORT_DIR = ROOT / "reports/gradient_boosting"
 SPLITS = ("train", "dev", "test")
@@ -45,15 +44,10 @@ BASE_FEATURES = ("previous_games", "season_win_rate", "last_5_win_rate",
 BASIC_FEATURE_NAMES = tuple(f"{side}_{name}" for side in ("home", "away", "difference") for name in BASE_FEATURES)
 FEATURE_NAMES = BASIC_FEATURE_NAMES + BOX_SCORE_FEATURE_NAMES
 CODE = ("scripts/run_gradient_boosting.py", "scripts/box_score_features.py", "scripts/collect_pilot.py")
-DATA_FILES = ("inputs.jsonl", "labels.jsonl", "excluded.jsonl", "predictions.jsonl", "model.joblib")
 
 
 def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def read_rows(path):
-    return [json.loads(line) for line in path.read_text().splitlines()]
 
 
 def write_csv(path, rows):
@@ -62,10 +56,6 @@ def write_csv(path, rows):
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-
-
-def season_label(season):
-    return f"{season}–{str(season + 1)[-2:]}"
 
 
 def season_splits(config):
@@ -326,85 +316,8 @@ def run(config, jobs):
               "source_sha256": {str(path.relative_to(ROOT)): sha256(path) for path in sources},
               "artifact_sha256": {str(MODEL_PATH.relative_to(ROOT)): sha256(MODEL_PATH)}}
     write_json(REPORT_DIR / "metrics.json", result)
-    write_report(result)
     print(json.dumps({name: {k: round(v["brier"], 4) for k, v in e["metrics"].items()} for name, e in evaluation.items()}), flush=True)
     return result
-
-
-def write_report(result):
-    config, evaluation = result["config"], result["evaluation"]
-    first, last = config["split_seasons"]["train"]
-    dev, test = (season_label(config["split_seasons"][name][0]) for name in ("dev", "test"))
-    gb, ref = evaluation["test"]["metrics"]["gradient_boosting"], evaluation["test"]["metrics"]["historical_home_rate"]
-    selected = result["dev_candidates"][result["selected_candidate_index"]]
-    coverage = result["coverage_by_season"]
-    lacking = [season_label(int(s)) for s, row in coverage.items() if row["split"] == "train" and not row["eligible"]]
-    lines = ["# Gradient-boosting statistics baseline", "",
-             f"TEST {test}: Brier **{gb['brier']:.4f}**, log loss {gb['log_loss']:.4f}, accuracy {gb['accuracy']:.1%} "
-             f"on {gb['games']:,} games, versus {ref['brier']:.4f} for the TRAIN home-win rate. "
-             f"Settings chosen on DEV {dev}: depth {selected['max_depth']}, {selected['n_estimators']} trees.", "",
-             "## Protocol", "",
-             f"- Splits by season: TRAIN {season_label(first)} to {season_label(last)}, DEV {dev}, TEST {test} "
-             "(`config/gradient_boosting.json`). Regular-season games from checksum-verified ESPN schedules.",
-             f"- Features ({len(result['feature_names'])}): 18 basic team features (games played, season and last-5 win rate, "
-             "last-5 point differential, rest, back-to-back) plus team and player box-score windows (season, last 5, last 10) "
-             "with team-coverage indicators; home, away and home-minus-away. All use earlier ET dates of the same season only.",
-             f"- Eligibility: both teams have at least {config['min_previous_games']} earlier games and "
-             f"{config['min_box_score_games']} valid earlier box scores. Other missing box scores reduce coverage: team "
-             "statistics pool the window's valid games, coverage features record the gap, and player statistics are missing "
-             "unless the whole window has player box scores.",
-             "- Models: gradient boosting with median imputation fitted on each model's own training rows. "
-             f"{len(config['candidates'])} fixed candidates are fitted on TRAIN and chosen by DEV Brier. DEV and TEST forecasts both "
-             "come from that TRAIN fit; TEST was scored once, after selection. No early stopping, calibration or TEST-driven tuning.",
-             "- TRAIN forecasts (`produced_by: prior_seasons`): each TRAIN season after the first is predicted by the selected "
-             "settings fitted on the earlier TRAIN seasons only, so every forecast BAM receives is fitted on strictly earlier "
-             f"games (the choice among the {len(config['candidates'])} settings used DEV). "
-             f"The first TRAIN season ({season_label(first)}) has none.", "",
-             "## DEV selection", "", "| Depth | Trees | DEV Brier | Log loss | Accuracy |", "| ---: | ---: | ---: | ---: | ---: |"]
-    for row in result["dev_candidates"]:
-        lines.append(f"| {row['max_depth']} | {row['n_estimators']} | {row['brier']:.4f} | {row['log_loss']:.4f} | {row['accuracy']:.1%} |")
-    lines += ["", "## Results", "", "| Split | Forecast | Games | Brier | 95% interval | Log loss | Accuracy |",
-              "| --- | --- | ---: | ---: | --- | ---: | ---: |"]
-    for name in ("dev", "test"):
-        u = evaluation[name]["uncertainty"]
-        for model, m in evaluation[name]["metrics"].items():
-            lo, hi = u["brier_intervals"][model]
-            lines.append(f"| {name.upper()} | {model} | {m['games']:,} | {m['brier']:.4f} | [{lo:.4f}, {hi:.4f}] | {m['log_loss']:.4f} | {m['accuracy']:.1%} |")
-    lines.append("")
-    for name in ("dev", "test"):
-        lo, hi = evaluation[name]["uncertainty"]["difference_vs_reference"]["gradient_boosting"]
-        lines.append(f"{name.upper()} paired Brier difference, boosting minus home rate: [{lo:+.4f}, {hi:+.4f}] "
-                     f"({evaluation[name]['uncertainty']['days']} ET dates resampled).")
-    lines += ["", "## TRAIN forecasts from earlier seasons", ""]
-    if result["train_forecasts"]:
-        lines += ["| Season | Games | Brier | Log loss | Accuracy |", "| --- | ---: | ---: | ---: | ---: |"]
-        lines += [f"| {season if season == 'all' else season_label(int(season))} | {m['games']:,} | {m['brier']:.4f} | {m['log_loss']:.4f} | {m['accuracy']:.1%} |"
-                  for season, m in result["train_forecasts"].items()]
-        lines.append("")
-    lines.append(f"{result['train_games_without_forecast']:,} eligible TRAIN games have no earlier TRAIN season and no forecast.")
-    lines += ["", "## Coverage by season", "",
-              f"Box scores: `{result['box_score_source']['path']}`."
-              + (f" TRAIN seasons without eligible games: {', '.join(lacking)}." if lacking else ""), "",
-              "| Season | Split | Games | Box records | Eligible | Excluded: warmup | Excluded: box coverage | With team-box gaps | With player-box gaps |",
-              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
-    for season, row in coverage.items():
-        ex = row["excluded"]
-        lines.append(f"| {season_label(int(season))} | {row['split']} | {row['games']:,} | {row['box_scores']:,} | {row['eligible']:,} | "
-                     f"{ex.get('fewer_than_min_previous_games', 0):,} | {ex.get('fewer_than_min_box_scores', 0) + ex.get('invalid_window', 0):,} | "
-                     f"{row['eligible_with_team_box_gaps']:,} | {row['eligible_with_player_box_gaps']:,} |")
-    lines += ["", "## Limits", "",
-              f"- {AVAILABILITY_LIMITATION} Possessions and ratings are box-score estimates, not official NBA figures.",
-              "- No injury, lineup, odds or text inputs. Prior-game workload is not current-game availability.",
-              f"- The {test} TEST season was examined in earlier experiments, so this is an exploratory backtest. The previous protocol "
-              "(TRAIN 2023–24 only, final refit on 2023–25) scored 0.2099 (basic 18 features) and 0.2059 (rich features) on it: "
-              "[basic](../past/basic_boosting_2023/findings.md), [rich](../past/rich_boosting_2023/findings.md).",
-              "- Bootstrap intervals are conditional on the fitted models.", "",
-              "## Reproduce", "", "```bash", ".venv/bin/python scripts/run_gradient_boosting.py",
-              ".venv/bin/python scripts/validate_gradient_boosting.py", "```", "",
-              f"Runtime {result['runtime_seconds']:.0f} s. Shared tables and forecasts are in `data/processed/`; "
-              "the saved model is in `data/models/gradient_boosting/model.joblib`. "
-              "Full metrics, hashes and versions are in `metrics.json`.", ""]
-    (REPORT_DIR / "findings.md").write_text("\n".join(lines))
 
 
 def main():

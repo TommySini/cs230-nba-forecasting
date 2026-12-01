@@ -53,6 +53,32 @@ prior-season forecasts; 1,149 otherwise eligible first-season games have none.
 The selected settings still came from DEV, so this is not a fully nested model
 selection experiment for every historical TRAIN season.
 
+## TabPFN on the same DEV games
+
+TabPFN-2.5 used all 13,457 TRAIN games, 252 pregame features and four estimators on
+Apple MPS. Across the same 1,123 DEV games, its Brier difference versus boosting
+was −0.002500 (paired 95% interval −0.005122 to +0.000148). DEV had already been
+used to select the booster.
+
+| Forecast | DEV Brier | Accuracy | Brier difference from original TabPFN (95% interval) |
+| --- | ---: | ---: | --- |
+| Gradient boosting | 0.210332 | 66.9% | |
+| Original TabPFN | 0.207831 | 66.8% | Reference |
+| Synthetic augmentation | 0.208017 | 67.1% | +0.000186 [−0.000243, +0.000606] |
+| Fine-tuning | 0.207831 | 66.8% | 0, identical predictions |
+| Augmentation and fine-tuning | 0.208017 | 67.1% | +0.000186 [−0.000243, +0.000606] |
+
+The generator added 1,024 synthetic rows using a 1,024-game TRAIN context and
+up to eight quantile bins per primitive feature. The continuous regressor
+checkpoint was unavailable. Weight updates used the earlier TRAIN seasons.
+Log loss on the reserved 2023–24 TRAIN season worsened after both epochs, so
+fine-tuning restored the pretrained weights after 96 updates on real data and
+104 on augmented data. Training used one estimator and final predictions used
+four. The intervals use 2,000 paired ET-day bootstrap replicates and describe
+one seed. Exact losses, AUC, timings, training settings and checkpoint selection
+are in the [saved metrics](tabpfn/metrics.json). The smaller note-covered DEV
+cohort has a [separate text comparison](text_experiments.md#tabpfn-plus-game-notes-2026-11-10).
+
 ## The market comparison at the prediction cutoff
 
 The one-hour market forecast is the last home-outcome CLOB history point at or
@@ -122,14 +148,11 @@ backtests, not an untouched final benchmark.
 
 ## Verify the saved run
 
-The original source hashes match Git revision
-`a75d4cc00b6d89354c9c9b8af4bbad153fae9e4c`. Reporting paths subsequently changed;
-the metrics, models and predictions did not. This command checks that historical
-source, verifies current data/artifact hashes and replays predictions and metrics
-with the current code without fitting:
+The boosting validator compares the released metrics with the imported run record,
+rebuilds the inputs from the cached sources and replays the saved model.
 
 ```bash
-.venv/bin/python scripts/validate_gradient_boosting.py --source-revision a75d4cc00b6d89354c9c9b8af4bbad153fae9e4c
+.venv/bin/python scripts/validate_gradient_boosting.py
 .venv/bin/python scripts/validate_polymarket.py
 ```
 

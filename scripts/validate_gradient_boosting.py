@@ -7,9 +7,9 @@ import warnings
 import joblib
 import numpy as np
 
-from run_gradient_boosting import (CONFIG_PATH, DATA_DIR, FEATURE_NAMES, REPORT_DIR, ROOT, SIDES, SPLITS, arrays,
+from run_gradient_boosting import (CONFIG_PATH, FEATURE_NAMES, REPORT_DIR, ROOT, SIDES, SPLITS, arrays,
                                    evaluate, load_box_scores, load_verified_history, predict, prepare_examples,
-                                   read_rows, score_predictions, season_splits, sha256)
+                                   score_predictions, season_splits, sha256)
 
 
 def main():

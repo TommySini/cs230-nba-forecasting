@@ -264,7 +264,7 @@ class RunnerBoundaryTests(unittest.TestCase):
             output = root / "tabpfn" / "train-smoke"
             output.mkdir(parents=True)
             (output / "manifest.json").write_text(json.dumps(manifest))
-            config = {"output_dir": "tabpfn", "compute_platform": "local", "seed": 230,
+            config = {"output_dir": "tabpfn", "report_dir": "tabpfn", "compute_platform": "local", "seed": 230,
                       "query_batch_size": 1, "bootstrap_replicates": 100, "max_runtime_seconds": 100,
                       "model": {"device": "cpu", "max_context_rows": 100, "package_version": "synthetic"}}
             fake = FakeTabPFN()
@@ -272,8 +272,8 @@ class RunnerBoundaryTests(unittest.TestCase):
                     runner, "load_prepared", return_value=(manifest, inputs, labels)), patch.object(
                     runner, "model_for", return_value=fake), patch.object(
                     runner, "new_model", return_value=FakeBooster()), patch.object(
-                    runner, "version", return_value="synthetic"), patch.object(runner, "write_report"), patch(
-                    "nba_dataset.store_predictions") as store:
+                    runner, "version", return_value="synthetic"), patch(
+                    "nba_dataset.store_predictions"):
                 for override in ({"rows": 1}, {"limit": 1}, {"indices": [0]}):
                     with self.subTest(context_audit=override):
                         fake.audit_override = override

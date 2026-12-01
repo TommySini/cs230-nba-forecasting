@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from collect_pilot import parse_injury_pages, prior_features, preview_decision, get_injuries, stamp, sample_windows, select_sample, output_paths, collect_games
+from collect_pilot import parse_injury_pages, prior_features, get_injuries, stamp, sample_windows, select_sample, collect_games
 import collect_pilot
 
 
@@ -29,7 +29,7 @@ class LeakageTests(unittest.TestCase):
             occupied = root / "candidate"
             occupied.mkdir()
             (occupied / "existing").write_bytes(b"keep")
-            for destination in (root / "data/processed", occupied):
+            for destination in (root / "data/processed", root / "data/processed/new", occupied):
                 with self.subTest(destination=destination), patch("collect_pilot.ROOT", root), patch(
                     "sys.argv", ["collect_pilot.py", "--config", "config.json", "--output", str(destination)]
                 ), patch("collect_pilot.Cache") as cache, contextlib.redirect_stderr(io.StringIO()):
@@ -45,6 +45,8 @@ class LeakageTests(unittest.TestCase):
             root = Path(directory)
             (root / "config.json").write_text(json.dumps({"output_name": "pilot"}))
             destination = root / "candidate"
+            destination.mkdir()
+            (destination / "schedule_failures.json").write_text("[]")
             with patch("collect_pilot.ROOT", root), patch(
                 "sys.argv", ["collect_pilot.py", "--config", "config.json", "--stage", "schedules", "--output", str(destination)]
             ), patch("collect_pilot.Cache"), patch("collect_pilot.collect_games", return_value=[self.game]), patch(
@@ -100,11 +102,6 @@ class LeakageTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sample_windows({"seasons": [{"start_year": 2024}], "sample_windows": [window, window]})
 
-    def test_seasonal_outputs_cannot_replace_original_pilot(self):
-        self.assertNotEqual(output_paths({}), output_paths({"output_name": "seasonal"}))
-        with self.assertRaises(ValueError):
-            output_paths({"output_name": "../"})
-
     def test_missing_schedule_day_aborts_and_successful_retry_clears_failure(self):
         config = {"seasons": [{"start_year": 2024, "sample_size": 1}],
                   "history_start_month_day": "10-01", "sample_start_month_day": "10-01",
@@ -118,28 +115,13 @@ class LeakageTests(unittest.TestCase):
 
         cache = FakeCache()
         with TemporaryDirectory() as directory, patch("collect_pilot.ROOT", Path(directory)):
+            failure_path = Path(directory) / "schedule_failures.json"
             with self.assertRaisesRegex(RuntimeError, "Incomplete schedule history"):
-                collect_games(cache, config)
-            failure_path = Path(directory) / "reports/seasonal/schedule_failures.json"
+                collect_games(cache, config, failure_path=failure_path)
             self.assertTrue(failure_path.exists())
             cache.body = b'{"events": []}'
-            self.assertEqual(collect_games(cache, config), [])
+            self.assertEqual(collect_games(cache, config, failure_path=failure_path), [])
             self.assertFalse(failure_path.exists())
-
-    def test_preview_endpoint_returning_recap_is_rejected(self):
-        article = {"type": "Recap", "gameId": "3", "story": "The home team won."}
-        self.assertEqual(preview_decision(article, self.game, self.cutoff), "rejected_not_preview")
-
-    def test_preview_updated_after_cutoff_is_rejected(self):
-        article = {"type": "Preview", "gameId": "3", "story": "Pregame text.",
-                   "published": "2024-11-03T12:00:00Z", "lastModified": "2024-11-04T03:00:00Z"}
-        self.assertEqual(preview_decision(article, self.game, self.cutoff), "rejected_after_cutoff")
-        article["lastModified"] = "2024-11-03T12:00:00Z"
-        self.assertEqual(preview_decision(article, self.game, self.cutoff), "candidate_requires_content_audit")
-
-    def test_preview_wrong_game_is_rejected(self):
-        self.assertEqual(preview_decision({"type": "Preview", "gameId": "999"}, self.game, self.cutoff),
-                         "rejected_game_mismatch")
 
     def test_injury_pages_preserve_game_boundaries_and_dst(self):
         prefix = "Injury Report: 11/03/24 05:30 PM Page 1 of 2 Game Date Game Time Matchup Team Player Name Current Status Reason "

@@ -1,6 +1,9 @@
 # Project working instructions
 
 - This is Tommaso Sini and Anthony Viverito's Stanford CS230 NBA forecasting project.
+- Push completed milestones to a feature branch and open or update its GitHub PR
+  against main after the relevant checks pass. The daily checkpoint catches
+  completed work between milestones. Leave merging to the collaborators.
 - Read `HANDOFF.md` and `README.md` before continuing.
 - **Rewrite, don't accumulate.** When you change how a process works (new
   features, model, split, data source), edit the file that implements it. Keep one
@@ -9,6 +12,15 @@
   change makes obsolete in the same change. No `_v2`/dated copies, and no keeping
   finished experiments' code. Git history keeps everything (the tag `pre-cleanup`
   holds the state before the November 2026 cleanup).
+- **Reuse before adding code.** Find the current entry point and helpers for the
+  job first. Make the smallest readable change that solves the problem. Extract
+  a helper when it removes real duplication or gives complex logic a clear
+  boundary. Keep straightforward logic in its caller.
+- Apply the same rule to git-ignored run directories. Use temporary storage
+  for scratch work. Default to one result per run and consolidate intermediate
+  records when needed. Keep separate files only for a concrete consumer, such
+  as resuming expensive work or preserving source provenance. When replacing
+  a workflow, clean up its obsolete scripts and generated files together.
 - **Reports stay lean:** `reports/` contains three maintained research reports and
   a reading guide, plus the run records the dataset release pins by path
   (`reports/gradient_boosting/`, `reports/polymarket/`, `reports/tabpfn/`; never move

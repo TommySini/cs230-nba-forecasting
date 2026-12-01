@@ -3,10 +3,16 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
+from datetime import date
+import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import collect_notes_v2 as notes
+import capture_pregame_notes as prospective
+from bam_data import availability_time
 from collect_pilot import stamp
+from validate_notes_v2 import api_notes_blocks, archived_notes_list
 
 CONFIG = json.loads(notes.CONFIG_PATH.read_text())
 
@@ -24,6 +30,86 @@ def capture(ts, original, digest, status="200"):
 
 
 class NotesV2Tests(unittest.TestCase):
+    def test_scheduled_pass_uses_eastern_date_and_retries_only_unfinished_prior_slates(self):
+        with tempfile.TemporaryDirectory() as staging:
+            directory = Path(staging)
+            for day in ("2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30"):
+                (directory / day).mkdir()
+                (directory / day / "manifest.json").write_text("{}")
+            (directory / "2026-11-26/outcomes.jsonl").touch()
+            with patch.object(prospective, "capture") as capture, patch.object(prospective, "save_outcomes") as finals:
+                finals.side_effect = [ValueError("unfinished"), None]
+                with self.assertRaisesRegex(RuntimeError, "unfinished"):
+                    prospective.scheduled_pass(stamp("2026-11-30T01:30Z"), directory, CONFIG)
+                capture.assert_called_once_with(date(2026, 11, 29), directory / "2026-11-29", CONFIG)
+                self.assertEqual([c.args[0].day for c in finals.call_args_list], [27, 28])
+
+    def test_prospective_stale_masthead_overrides_future_schedule_mention(self):
+        g = game("g", "2026-12-04T23:00Z", "PHI", "CLE")
+        before = {("g", "home"): (9, 8), ("g", "away"): (8, 9)}
+        front = ("Cleveland Cavaliers at Boston Celtics Tuesday, December 1st, 2026. "
+                 "Upcoming: December 4 Philadelphia 76ers. " + "notes " * 110)
+        self.assertIn("masthead_date_mismatch", prospective.slate_header_flags(front, g, "CLE", before, CONFIG))
+
+    def test_final_scoreboard_requires_completed_matching_games_and_keeps_labels_separate(self):
+        day = date(2026, 11, 23)
+        teams = [{"homeAway": side, "score": score, "team": {"abbreviation": team, "displayName": team}}
+                 for side, score, team in (("home", "99", "PHI"), ("away", "104", "POR"))]
+        event = {"id": "1", "season": {"type": 2, "year": 2027},
+                 "status": {"type": {"completed": False, "description": "Final"}},
+                 "competitions": [{"date": "2026-11-24T01:00Z", "competitors": teams}]}
+        games = {"espn:1": {"game_date_et": day.isoformat(), "home_abbr": "PHI", "away_abbr": "POR"}}
+        def records():
+            return prospective.final_records(day, games, json.dumps({"events": [event]}).encode(), "scoreboard")
+        with self.assertRaisesRegex(ValueError, "awaiting confirmed finals"):
+            records()
+        event["status"]["type"]["completed"] = True
+        result, = records()
+        self.assertEqual((result["home_points"], result["away_points"], result["home_win"]), (99, 104, 0))
+        games["espn:1"].update(home_abbr="POR", away_abbr="PHI")
+        with self.assertRaisesRegex(ValueError, "unexpected final matchup"):
+            records()
+
+    def test_prospective_capture_excludes_finished_games_and_pdfs_received_after_cutoff(self):
+        day = date(2099, 11, 23)
+        event = {"id": "123", "season": {"type": 2}, "date": "2099-11-24T00:00Z", "status": {"type": {"state": "pre"}},
+                 "competitions": [{"competitors": [
+                     {"homeAway": side, "team": {"abbreviation": team, "displayName": name}, "records": []}
+                     for side, team, name in (("home", "PHI", "Philadelphia 76ers"), ("away", "POR", "Portland Trail Blazers"))]}]}
+        slate = {"events": [event, dict(event, id="final", status={"type": {"state": "post"}})]}
+        def fetch(url, *, pdf=False):
+            if pdf:
+                return b"%PDF-1.5", {"retrieved_at_utc": "2099-11-23T23:00:01Z"}
+            return json.dumps(slate).encode(), {"sha256": "a" * 64}
+        with tempfile.TemporaryDirectory() as staging, patch.object(prospective, "fetch", side_effect=fetch):
+            prospective.capture(day, Path(staging), CONFIG)
+            games = json.loads((Path(staging) / "manifest.json").read_text())["games"]
+            self.assertEqual(set(games), {"espn:123"})
+            self.assertEqual(games["espn:123"]["sources"], {})
+
+    def test_archived_section_uses_only_the_list_next_to_its_heading(self):
+        markup = ("<h3>Game recap</h3><ul><li>Other game</li></ul>"
+                  "<h3>Noteworthy</h3><ul><li>First &amp; second</li><li>Third</li></ul>"
+                  "<h3>Tickets</h3><ul><li>Promotions</li></ul>")
+        self.assertEqual(archived_notes_list(markup, "IND", ["Noteworthy"]),
+                         "Noteworthy\n• First & second\n• Third")
+        with self.assertRaises(AssertionError):
+            archived_notes_list(markup.replace("Noteworthy", "Preview"), "IND", ["Noteworthy"])
+
+    def test_archived_html_with_no_revision_date_uses_its_capture_time(self):
+        article = {"kind": "html_post", "tier": "archive_proven",
+                   "source": {"memento_datetime": "Fri, 01 Mar 2024 18:30:00 GMT"}}
+        self.assertEqual(availability_time(article), stamp("2024-03-01T18:30:00Z"))
+
+    def test_suns_notes_require_the_dated_home_and_away_pairing(self):
+        fixture = {"game_date_et": "2025-03-21", "away_abbr": "CLE", "home_abbr": "PHX"}
+        item = {"taxonomy": {"games": {"123": "03/21/2025 CLE@PHX 123"}},
+                "contentExpanded": [{"type": "heading", "text": "Notes"}, {"type": "list"},
+                                    {"type": "heading", "text": "Tickets"}, {"type": "list"}]}
+        self.assertEqual(api_notes_blocks(item, fixture, "PHX"), ([0, 1], ["Notes"]))
+        with self.assertRaises(AssertionError):
+            api_notes_blocks(item, dict(fixture, home_abbr="CLE", away_abbr="PHX"), "PHX")
+
     def test_slugs_follow_franchise_history_and_query_variants(self):
         when = stamp("2013-01-05T12:00:00Z")
         self.assertEqual(notes.slug_team("http://www.nba.com/gamenotes/hornets.pdf", when, CONFIG), "NOP")

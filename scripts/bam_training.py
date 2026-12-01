@@ -282,7 +282,7 @@ def _load_model(config, *, training=False, adapter=None, stage='research'):
     return model, tokenizer
 
 
-def _release(model):
+def _release():
     # Caller must drop its own reference before empty_cache can reclaim model storage.
     import torch
     gc.collect()
@@ -367,7 +367,6 @@ def _research_steps(model, tokenizer, rows, encoded, destination, config, *, sto
 
 def _fit_research(rows, destination, config):
     """Small explicit optimizer loop avoids Trainer/API coupling and prompt loss."""
-    import torch
     validate_research_rows(rows, targets=True)
     if not rows:
         raise ValueError('No accepted research targets')
@@ -396,7 +395,7 @@ def _fit_research(rows, destination, config):
     write_json(done, result)
     print(json.dumps({'research_fit_complete': str(done), 'adapter_sha256': result['adapter_files_sha256']}), flush=True)
     del model
-    _release(None)
+    _release()
     return result
 
 
@@ -503,7 +502,6 @@ def _transformer_completion_batch(model, tokenizer, items, budget):
 
 def generate_research(run_dir, config):
     """Generate every training report strictly out of time, then final-fit dev/test reports."""
-    import torch
     # Fold selection controls bounded execution, not the scientific configuration.
     config = dict(config)
     config['research'] = dict(config.get('research', {}))
@@ -615,8 +613,8 @@ def generate_research(run_dir, config):
         write_rows(output_path, output)
         write_json(output_path.with_suffix('.manifest.json'), {'sha256': file_hash(output_path)})
         generated.extend(output)
-        del model
-        _release(None)
+        model = None
+        _release()
     for row in generated:
         key = (row['game_id'], row['module'], row.get('unit_id', ''))
         if key in previous and previous[key] != row:
@@ -674,7 +672,6 @@ def validate_student_repair(request, original_input, initial_output, previous_ou
 
 def repair_research(run_dir,config):
     """Bounded source-only regeneration using each original fold's exact saved adapter."""
-    import torch
     root=Path(run_dir)
     config=dict(config);config['research']=dict(config.get('research',{}))
     batch_id=config['research'].pop('repair_batch_id',None)
@@ -762,8 +759,8 @@ def repair_research(run_dir,config):
             output_map[(request['game_id'],request['module'])]=output
             print(json.dumps({'batch_complete':1,'student_repair':request['game_id'],'attempt':request['attempt']}),flush=True)
             if _deadline_near(): raise RuntimeError('Repair progress saved; resume the same immutable batch')
-        del model
-        _release(None)
+        model = None
+        _release()
     outputs=[output_map[(r['game_id'],r['module'])] for r in requests]
     write_rows(output_path,outputs);write_json(output_path.with_suffix('.manifest.json'),{'sha256':file_hash(output_path)})
     return {'repair_batch_id':batch_id,'modules':len(outputs),'sha256':file_hash(output_path),'same_adapter_only':True}
@@ -791,7 +788,7 @@ def encode_reports(run_dir, config):
     write_json(root / 'reader/features.json', {'inputs_sha256': value_hash(rows),
                'features_sha256': file_hash(root / 'reader/features.npz'), 'model': _model_config(config)})
     del model
-    _release(None)
+    _release()
     return {'games': len(rows), 'dimension': len(features[0])}
 
 
@@ -1147,12 +1144,11 @@ def _forecast_steps(root, config, rows, train_labels, dev_labels, model, tokeniz
 
 
 def _fit_forecast_lora(root,config,rows,train_labels,dev_labels):
-    import torch
     model,tokenizer = _load_model(config,training=True,stage='forecast')
     head = _build_forecast_head(config, model.config.hidden_size, 'cuda')
     result = _forecast_steps(root,config,rows,train_labels,dev_labels,model,tokenizer,head)
     del model,head
-    _release(None)
+    _release()
     return result
 
 
@@ -1215,7 +1211,7 @@ def evaluate(run_dir,config):
                     predictions.append(_head_probability(head,_prefix_hidden(model,ids),row['p_boost'])[0].item())
             forecasts['forecast_lora'] = predictions
             del model,head
-            _release(None)
+            _release()
     prediction_rows = [{'game_id':r['game_id'],'game_date_et':r['game_date_et'],
                         **{name:values[i] for name,values in forecasts.items()}} for i,r in enumerate(test)]
     write_rows(root/'test_predictions.jsonl',prediction_rows)
@@ -1297,7 +1293,7 @@ def smoke_training(run_dir, config):
             'prompt_token_ids_sha256':value_hash(ids)}
     write_json(root/'synthetic_smoke/result.json',result)
     del joint,model,head,parameters
-    _release(None)
+    _release()
     return result
 
 
@@ -1383,7 +1379,7 @@ def smoke_resume(run_dir, config):
                 print(json.dumps({'batch_complete': 'synthetic_interruption', 'stage': stage}), flush=True)
             finally:
                 del model, head
-                _release(None)
+                _release()
         write_json(root / 'result.json', result)
     print(json.dumps({'batch_complete': 'synthetic_resume_smoke', 'result': result}), flush=True)
     return result

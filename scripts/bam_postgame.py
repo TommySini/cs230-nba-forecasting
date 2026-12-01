@@ -182,11 +182,16 @@ def verified_json(path, root=ROOT):
     return json.loads(body), meta
 
 
-def prepare(snapshot, output, fetch_missing=False):
+def prepare(snapshot, output, fetch_missing=False, *, game_ids=None):
     from collect_pilot import Cache
     snapshot, output = Path(snapshot).resolve(), Path(output).resolve()
     validate_snapshot(snapshot, root=ROOT, label_splits=("train",))
     games = read_snapshot_inputs(snapshot, root=ROOT, splits=("train",))
+    if game_ids is not None:
+        selected = set(game_ids)
+        games = [game for game in games if game["game_id"] in selected]
+        if not selected or {game["game_id"] for game in games} != selected:
+            raise ValueError("Postgame selection must contain known TRAIN games")
     manifest = json.loads(snapshot_manifest_path(snapshot).read_text())
     from nba_dataset import Dataset, resolve_source_path
     if (snapshot / "bam_manifest.json").exists():

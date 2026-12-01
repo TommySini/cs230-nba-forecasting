@@ -1,0 +1,1276 @@
+[
+  {
+    "game_id": "espn:401704699",
+    "game_date_et": "2024-11-01",
+    "stats_only": 0.8123786449432373,
+    "stats_coverage": 0.7983598709106445,
+    "stats_notes": 0.7749629616737366
+  },
+  {
+    "game_id": "espn:401704711",
+    "game_date_et": "2024-11-02",
+    "stats_only": 0.18171846866607666,
+    "stats_coverage": 0.16434048116207123,
+    "stats_notes": 0.18231309950351715
+  },
+  {
+    "game_id": "espn:401704715",
+    "game_date_et": "2024-11-02",
+    "stats_only": 0.840441107749939,
+    "stats_coverage": 0.8401417136192322,
+    "stats_notes": 0.8228583335876465
+  },
+  {
+    "game_id": "espn:401704720",
+    "game_date_et": "2024-11-04",
+    "stats_only": 0.9113739132881165,
+    "stats_coverage": 0.8995808362960815,
+    "stats_notes": 0.8922914862632751
+  },
+  {
+    "game_id": "espn:401704730",
+    "game_date_et": "2024-11-04",
+    "stats_only": 0.5787876844406128,
+    "stats_coverage": 0.5605617165565491,
+    "stats_notes": 0.5818725824356079
+  },
+  {
+    "game_id": "espn:401704741",
+    "game_date_et": "2024-11-06",
+    "stats_only": 0.1653168648481369,
+    "stats_coverage": 0.1452372968196869,
+    "stats_notes": 0.15760913491249084
+  },
+  {
+    "game_id": "espn:401704749",
+    "game_date_et": "2024-11-07",
+    "stats_only": 0.5619481801986694,
+    "stats_coverage": 0.5501040816307068,
+    "stats_notes": 0.5571199655532837
+  },
+  {
+    "game_id": "espn:401704754",
+    "game_date_et": "2024-11-08",
+    "stats_only": 0.6443449854850769,
+    "stats_coverage": 0.6377114653587341,
+    "stats_notes": 0.6325358748435974
+  },
+  {
+    "game_id": "espn:401704759",
+    "game_date_et": "2024-11-08",
+    "stats_only": 0.7865819931030273,
+    "stats_coverage": 0.7796953916549683,
+    "stats_notes": 0.7679781913757324
+  },
+  {
+    "game_id": "espn:401704765",
+    "game_date_et": "2024-11-09",
+    "stats_only": 0.8478263020515442,
+    "stats_coverage": 0.8457430601119995,
+    "stats_notes": 0.8301023840904236
+  },
+  {
+    "game_id": "espn:401704776",
+    "game_date_et": "2024-11-10",
+    "stats_only": 0.27446073293685913,
+    "stats_coverage": 0.2790353000164032,
+    "stats_notes": 0.2761855125427246
+  },
+  {
+    "game_id": "espn:401704777",
+    "game_date_et": "2024-11-10",
+    "stats_only": 0.7574768662452698,
+    "stats_coverage": 0.7562875747680664,
+    "stats_notes": 0.7418893575668335
+  },
+  {
+    "game_id": "espn:401704778",
+    "game_date_et": "2024-11-11",
+    "stats_only": 0.19752836227416992,
+    "stats_coverage": 0.19273604452610016,
+    "stats_notes": 0.1940068155527115
+  },
+  {
+    "game_id": "espn:401703377",
+    "game_date_et": "2024-11-12",
+    "stats_only": 0.21614092588424683,
+    "stats_coverage": 0.22112052142620087,
+    "stats_notes": 0.21448051929473877
+  },
+  {
+    "game_id": "espn:401704786",
+    "game_date_et": "2024-11-13",
+    "stats_only": 0.14944395422935486,
+    "stats_coverage": 0.13970915973186493,
+    "stats_notes": 0.14542581140995026
+  },
+  {
+    "game_id": "espn:401704792",
+    "game_date_et": "2024-11-13",
+    "stats_only": 0.27699992060661316,
+    "stats_coverage": 0.2811063826084137,
+    "stats_notes": 0.27563512325286865
+  },
+  {
+    "game_id": "espn:401703382",
+    "game_date_et": "2024-11-15",
+    "stats_only": 0.882998526096344,
+    "stats_coverage": 0.8717625141143799,
+    "stats_notes": 0.8785098791122437
+  },
+  {
+    "game_id": "espn:401703386",
+    "game_date_et": "2024-11-15",
+    "stats_only": 0.2325940728187561,
+    "stats_coverage": 0.2281537652015686,
+    "stats_notes": 0.22963446378707886
+  },
+  {
+    "game_id": "espn:401704802",
+    "game_date_et": "2024-11-17",
+    "stats_only": 0.9157506227493286,
+    "stats_coverage": 0.9082047939300537,
+    "stats_notes": 0.9050291776657104
+  },
+  {
+    "game_id": "espn:401704804",
+    "game_date_et": "2024-11-17",
+    "stats_only": 0.670957624912262,
+    "stats_coverage": 0.6667225360870361,
+    "stats_notes": 0.6508118510246277
+  },
+  {
+    "game_id": "espn:401704805",
+    "game_date_et": "2024-11-17",
+    "stats_only": 0.4179549813270569,
+    "stats_coverage": 0.424588680267334,
+    "stats_notes": 0.42693111300468445
+  },
+  {
+    "game_id": "espn:401704807",
+    "game_date_et": "2024-11-17",
+    "stats_only": 0.34851276874542236,
+    "stats_coverage": 0.35511350631713867,
+    "stats_notes": 0.35068243741989136
+  },
+  {
+    "game_id": "espn:401704817",
+    "game_date_et": "2024-11-18",
+    "stats_only": 0.3049009144306183,
+    "stats_coverage": 0.28440189361572266,
+    "stats_notes": 0.31436529755592346
+  },
+  {
+    "game_id": "espn:401703390",
+    "game_date_et": "2024-11-19",
+    "stats_only": 0.51572585105896,
+    "stats_coverage": 0.4942329525947571,
+    "stats_notes": 0.5157184600830078
+  },
+  {
+    "game_id": "espn:401703391",
+    "game_date_et": "2024-11-19",
+    "stats_only": 0.5822919607162476,
+    "stats_coverage": 0.5794162750244141,
+    "stats_notes": 0.5656326413154602
+  },
+  {
+    "game_id": "espn:401703395",
+    "game_date_et": "2024-11-19",
+    "stats_only": 0.8278412818908691,
+    "stats_coverage": 0.8109625577926636,
+    "stats_notes": 0.8092522025108337
+  },
+  {
+    "game_id": "espn:401704818",
+    "game_date_et": "2024-11-20",
+    "stats_only": 0.9516368508338928,
+    "stats_coverage": 0.9422483444213867,
+    "stats_notes": 0.9440329670906067
+  },
+  {
+    "game_id": "espn:401704820",
+    "game_date_et": "2024-11-20",
+    "stats_only": 0.7658772468566895,
+    "stats_coverage": 0.7633371949195862,
+    "stats_notes": 0.755133867263794
+  },
+  {
+    "game_id": "espn:401704822",
+    "game_date_et": "2024-11-20",
+    "stats_only": 0.8552156686782837,
+    "stats_coverage": 0.860171914100647,
+    "stats_notes": 0.840519905090332
+  },
+  {
+    "game_id": "espn:401704824",
+    "game_date_et": "2024-11-20",
+    "stats_only": 0.8038551807403564,
+    "stats_coverage": 0.7908567190170288,
+    "stats_notes": 0.7797428965568542
+  },
+  {
+    "game_id": "espn:401704826",
+    "game_date_et": "2024-11-21",
+    "stats_only": 0.4767252206802368,
+    "stats_coverage": 0.47575950622558594,
+    "stats_notes": 0.4715672433376312
+  },
+  {
+    "game_id": "espn:401703400",
+    "game_date_et": "2024-11-22",
+    "stats_only": 0.8554848432540894,
+    "stats_coverage": 0.8706960678100586,
+    "stats_notes": 0.8574445843696594
+  },
+  {
+    "game_id": "espn:401703402",
+    "game_date_et": "2024-11-22",
+    "stats_only": 0.48740917444229126,
+    "stats_coverage": 0.47686272859573364,
+    "stats_notes": 0.4916399419307709
+  },
+  {
+    "game_id": "espn:401704833",
+    "game_date_et": "2024-11-23",
+    "stats_only": 0.8971744775772095,
+    "stats_coverage": 0.9080835580825806,
+    "stats_notes": 0.8977073431015015
+  },
+  {
+    "game_id": "espn:401704840",
+    "game_date_et": "2024-11-24",
+    "stats_only": 0.3349559009075165,
+    "stats_coverage": 0.3364253640174866,
+    "stats_notes": 0.3269665837287903
+  },
+  {
+    "game_id": "espn:401704841",
+    "game_date_et": "2024-11-24",
+    "stats_only": 0.9195080399513245,
+    "stats_coverage": 0.907020092010498,
+    "stats_notes": 0.908216655254364
+  },
+  {
+    "game_id": "espn:401704848",
+    "game_date_et": "2024-11-25",
+    "stats_only": 0.8382189869880676,
+    "stats_coverage": 0.8355262875556946,
+    "stats_notes": 0.8224738836288452
+  },
+  {
+    "game_id": "espn:401704849",
+    "game_date_et": "2024-11-25",
+    "stats_only": 0.5181540846824646,
+    "stats_coverage": 0.5132584571838379,
+    "stats_notes": 0.5061981081962585
+  },
+  {
+    "game_id": "espn:401704853",
+    "game_date_et": "2024-11-27",
+    "stats_only": 0.9052383899688721,
+    "stats_coverage": 0.8954343199729919,
+    "stats_notes": 0.9011750817298889
+  },
+  {
+    "game_id": "espn:401704854",
+    "game_date_et": "2024-11-27",
+    "stats_only": 0.7091356515884399,
+    "stats_coverage": 0.7086406946182251,
+    "stats_notes": 0.7063853740692139
+  },
+  {
+    "game_id": "espn:401704865",
+    "game_date_et": "2024-11-27",
+    "stats_only": 0.5192244052886963,
+    "stats_coverage": 0.5361278057098389,
+    "stats_notes": 0.5196439027786255
+  },
+  {
+    "game_id": "espn:401703410",
+    "game_date_et": "2024-11-29",
+    "stats_only": 0.22432464361190796,
+    "stats_coverage": 0.21169054508209229,
+    "stats_notes": 0.218052938580513
+  },
+  {
+    "game_id": "espn:401703415",
+    "game_date_et": "2024-11-29",
+    "stats_only": 0.7212682366371155,
+    "stats_coverage": 0.7166151404380798,
+    "stats_notes": 0.7061097025871277
+  },
+  {
+    "game_id": "espn:401704872",
+    "game_date_et": "2024-12-01",
+    "stats_only": 0.7832669615745544,
+    "stats_coverage": 0.7729974985122681,
+    "stats_notes": 0.7670349478721619
+  },
+  {
+    "game_id": "espn:401704873",
+    "game_date_et": "2024-12-01",
+    "stats_only": 0.5811097621917725,
+    "stats_coverage": 0.5619193315505981,
+    "stats_notes": 0.5851937532424927
+  },
+  {
+    "game_id": "espn:401704874",
+    "game_date_et": "2024-12-01",
+    "stats_only": 0.8875752687454224,
+    "stats_coverage": 0.8819186687469482,
+    "stats_notes": 0.8779911994934082
+  },
+  {
+    "game_id": "espn:401704878",
+    "game_date_et": "2024-12-01",
+    "stats_only": 0.2906457483768463,
+    "stats_coverage": 0.30267274379730225,
+    "stats_notes": 0.28560134768486023
+  },
+  {
+    "game_id": "espn:401704882",
+    "game_date_et": "2024-12-02",
+    "stats_only": 0.8096388578414917,
+    "stats_coverage": 0.8037623763084412,
+    "stats_notes": 0.815156102180481
+  },
+  {
+    "game_id": "espn:401704883",
+    "game_date_et": "2024-12-02",
+    "stats_only": 0.5554548501968384,
+    "stats_coverage": 0.5701608061790466,
+    "stats_notes": 0.5740261673927307
+  },
+  {
+    "game_id": "espn:401703420",
+    "game_date_et": "2024-12-03",
+    "stats_only": 0.9552269577980042,
+    "stats_coverage": 0.9440436363220215,
+    "stats_notes": 0.9440927505493164
+  },
+  {
+    "game_id": "espn:401703421",
+    "game_date_et": "2024-12-03",
+    "stats_only": 0.42627525329589844,
+    "stats_coverage": 0.43919864296913147,
+    "stats_notes": 0.42825835943222046
+  },
+  {
+    "game_id": "espn:401703422",
+    "game_date_et": "2024-12-03",
+    "stats_only": 0.5982515215873718,
+    "stats_coverage": 0.6111297011375427,
+    "stats_notes": 0.5863089561462402
+  },
+  {
+    "game_id": "espn:401703425",
+    "game_date_et": "2024-12-03",
+    "stats_only": 0.5549575686454773,
+    "stats_coverage": 0.5618985891342163,
+    "stats_notes": 0.5429999828338623
+  },
+  {
+    "game_id": "espn:401703426",
+    "game_date_et": "2024-12-03",
+    "stats_only": 0.5570855140686035,
+    "stats_coverage": 0.5531662702560425,
+    "stats_notes": 0.5701269507408142
+  },
+  {
+    "game_id": "espn:401703428",
+    "game_date_et": "2024-12-03",
+    "stats_only": 0.4310137629508972,
+    "stats_coverage": 0.4324956238269806,
+    "stats_notes": 0.4100361466407776
+  },
+  {
+    "game_id": "espn:401703429",
+    "game_date_et": "2024-12-03",
+    "stats_only": 0.801642894744873,
+    "stats_coverage": 0.7910425662994385,
+    "stats_notes": 0.7930997610092163
+  },
+  {
+    "game_id": "espn:401704891",
+    "game_date_et": "2024-12-05",
+    "stats_only": 0.7929609417915344,
+    "stats_coverage": 0.773199200630188,
+    "stats_notes": 0.7841320037841797
+  },
+  {
+    "game_id": "espn:401704894",
+    "game_date_et": "2024-12-05",
+    "stats_only": 0.2892656624317169,
+    "stats_coverage": 0.28655487298965454,
+    "stats_notes": 0.2808246612548828
+  },
+  {
+    "game_id": "espn:401704905",
+    "game_date_et": "2024-12-06",
+    "stats_only": 0.5715420842170715,
+    "stats_coverage": 0.5626389384269714,
+    "stats_notes": 0.5653224587440491
+  },
+  {
+    "game_id": "espn:401704906",
+    "game_date_et": "2024-12-07",
+    "stats_only": 0.19906479120254517,
+    "stats_coverage": 0.19494383037090302,
+    "stats_notes": 0.1948384940624237
+  },
+  {
+    "game_id": "espn:401704909",
+    "game_date_et": "2024-12-07",
+    "stats_only": 0.8024780750274658,
+    "stats_coverage": 0.7969644069671631,
+    "stats_notes": 0.8017265796661377
+  },
+  {
+    "game_id": "espn:401704917",
+    "game_date_et": "2024-12-08",
+    "stats_only": 0.3798118233680725,
+    "stats_coverage": 0.3553939163684845,
+    "stats_notes": 0.38140588998794556
+  },
+  {
+    "game_id": "espn:401704924",
+    "game_date_et": "2024-12-08",
+    "stats_only": 0.6754930019378662,
+    "stats_coverage": 0.6633084416389465,
+    "stats_notes": 0.6694526076316833
+  },
+  {
+    "game_id": "espn:401736809",
+    "game_date_et": "2024-12-13",
+    "stats_only": 0.3212629556655884,
+    "stats_coverage": 0.3262096047401428,
+    "stats_notes": 0.32787367701530457
+  },
+  {
+    "game_id": "espn:401736813",
+    "game_date_et": "2024-12-15",
+    "stats_only": 0.7838811278343201,
+    "stats_coverage": 0.773940920829773,
+    "stats_notes": 0.7809934020042419
+  },
+  {
+    "game_id": "espn:401736818",
+    "game_date_et": "2024-12-16",
+    "stats_only": 0.24420613050460815,
+    "stats_coverage": 0.24433255195617676,
+    "stats_notes": 0.23802733421325684
+  },
+  {
+    "game_id": "espn:401704937",
+    "game_date_et": "2024-12-19",
+    "stats_only": 0.2477634698152542,
+    "stats_coverage": 0.25800055265426636,
+    "stats_notes": 0.2563129961490631
+  },
+  {
+    "game_id": "espn:401704946",
+    "game_date_et": "2024-12-21",
+    "stats_only": 0.8960447311401367,
+    "stats_coverage": 0.8892540335655212,
+    "stats_notes": 0.8840316534042358
+  },
+  {
+    "game_id": "espn:401704952",
+    "game_date_et": "2024-12-21",
+    "stats_only": 0.7098982334136963,
+    "stats_coverage": 0.6962071657180786,
+    "stats_notes": 0.6907440423965454
+  },
+  {
+    "game_id": "espn:401704958",
+    "game_date_et": "2024-12-23",
+    "stats_only": 0.9438854455947876,
+    "stats_coverage": 0.9343191385269165,
+    "stats_notes": 0.9379293918609619
+  },
+  {
+    "game_id": "espn:401704959",
+    "game_date_et": "2024-12-23",
+    "stats_only": 0.44422489404678345,
+    "stats_coverage": 0.42204511165618896,
+    "stats_notes": 0.4326968193054199
+  },
+  {
+    "game_id": "espn:401704961",
+    "game_date_et": "2024-12-23",
+    "stats_only": 0.4556496739387512,
+    "stats_coverage": 0.4807566702365875,
+    "stats_notes": 0.43464577198028564
+  },
+  {
+    "game_id": "espn:401704962",
+    "game_date_et": "2024-12-23",
+    "stats_only": 0.7339382171630859,
+    "stats_coverage": 0.7349681258201599,
+    "stats_notes": 0.7211077213287354
+  },
+  {
+    "game_id": "espn:401704963",
+    "game_date_et": "2024-12-23",
+    "stats_only": 0.8885639309883118,
+    "stats_coverage": 0.8856724500656128,
+    "stats_notes": 0.8751950263977051
+  },
+  {
+    "game_id": "espn:401704965",
+    "game_date_et": "2024-12-23",
+    "stats_only": 0.7587672472000122,
+    "stats_coverage": 0.7638559937477112,
+    "stats_notes": 0.7332128882408142
+  },
+  {
+    "game_id": "espn:401704967",
+    "game_date_et": "2024-12-23",
+    "stats_only": 0.8591576218605042,
+    "stats_coverage": 0.8519715666770935,
+    "stats_notes": 0.8446590900421143
+  },
+  {
+    "game_id": "espn:401704969",
+    "game_date_et": "2024-12-23",
+    "stats_only": 0.6428717970848083,
+    "stats_coverage": 0.6504859328269958,
+    "stats_notes": 0.6519966721534729
+  },
+  {
+    "game_id": "espn:401704970",
+    "game_date_et": "2024-12-23",
+    "stats_only": 0.581849992275238,
+    "stats_coverage": 0.5866675972938538,
+    "stats_notes": 0.562384843826294
+  },
+  {
+    "game_id": "espn:401704974",
+    "game_date_et": "2024-12-25",
+    "stats_only": 0.6169741153717041,
+    "stats_coverage": 0.6085367798805237,
+    "stats_notes": 0.6189361810684204
+  },
+  {
+    "game_id": "espn:401704990",
+    "game_date_et": "2024-12-27",
+    "stats_only": 0.32487189769744873,
+    "stats_coverage": 0.3083951473236084,
+    "stats_notes": 0.30769920349121094
+  },
+  {
+    "game_id": "espn:401705000",
+    "game_date_et": "2024-12-28",
+    "stats_only": 0.23645426332950592,
+    "stats_coverage": 0.25593844056129456,
+    "stats_notes": 0.24200841784477234
+  },
+  {
+    "game_id": "espn:401705003",
+    "game_date_et": "2024-12-29",
+    "stats_only": 0.8338327407836914,
+    "stats_coverage": 0.8248445987701416,
+    "stats_notes": 0.8435875773429871
+  },
+  {
+    "game_id": "espn:401705012",
+    "game_date_et": "2024-12-30",
+    "stats_only": 0.2709352672100067,
+    "stats_coverage": 0.26938045024871826,
+    "stats_notes": 0.26280641555786133
+  },
+  {
+    "game_id": "espn:401705020",
+    "game_date_et": "2024-12-31",
+    "stats_only": 0.2984038293361664,
+    "stats_coverage": 0.2909878194332123,
+    "stats_notes": 0.2937045395374298
+  },
+  {
+    "game_id": "espn:401705034",
+    "game_date_et": "2025-01-02",
+    "stats_only": 0.7369930744171143,
+    "stats_coverage": 0.7298958897590637,
+    "stats_notes": 0.7275073528289795
+  },
+  {
+    "game_id": "espn:401705040",
+    "game_date_et": "2025-01-03",
+    "stats_only": 0.34146323800086975,
+    "stats_coverage": 0.34178709983825684,
+    "stats_notes": 0.33925631642341614
+  },
+  {
+    "game_id": "espn:401705049",
+    "game_date_et": "2025-01-04",
+    "stats_only": 0.792931318283081,
+    "stats_coverage": 0.7900329828262329,
+    "stats_notes": 0.7823190689086914
+  },
+  {
+    "game_id": "espn:401705054",
+    "game_date_et": "2025-01-05",
+    "stats_only": 0.9470899105072021,
+    "stats_coverage": 0.9403767585754395,
+    "stats_notes": 0.9343118667602539
+  },
+  {
+    "game_id": "espn:401705059",
+    "game_date_et": "2025-01-06",
+    "stats_only": 0.7286544442176819,
+    "stats_coverage": 0.7278081774711609,
+    "stats_notes": 0.718144953250885
+  },
+  {
+    "game_id": "espn:401705080",
+    "game_date_et": "2025-01-08",
+    "stats_only": 0.40549132227897644,
+    "stats_coverage": 0.41113346815109253,
+    "stats_notes": 0.4124838411808014
+  },
+  {
+    "game_id": "espn:401705083",
+    "game_date_et": "2025-01-09",
+    "stats_only": 0.9599233865737915,
+    "stats_coverage": 0.9548720121383667,
+    "stats_notes": 0.9494816660881042
+  },
+  {
+    "game_id": "espn:401705087",
+    "game_date_et": "2025-01-09",
+    "stats_only": 0.8328976035118103,
+    "stats_coverage": 0.8273155093193054,
+    "stats_notes": 0.8213293552398682
+  },
+  {
+    "game_id": "espn:401705120",
+    "game_date_et": "2025-01-14",
+    "stats_only": 0.31526821851730347,
+    "stats_coverage": 0.31215620040893555,
+    "stats_notes": 0.3066326081752777
+  },
+  {
+    "game_id": "espn:401705141",
+    "game_date_et": "2025-01-16",
+    "stats_only": 0.3273930251598358,
+    "stats_coverage": 0.3551047146320343,
+    "stats_notes": 0.3337787091732025
+  },
+  {
+    "game_id": "espn:401705144",
+    "game_date_et": "2025-01-17",
+    "stats_only": 0.7045110464096069,
+    "stats_coverage": 0.6889374256134033,
+    "stats_notes": 0.6978912353515625
+  },
+  {
+    "game_id": "espn:401705156",
+    "game_date_et": "2025-01-18",
+    "stats_only": 0.31324389576911926,
+    "stats_coverage": 0.2969737648963928,
+    "stats_notes": 0.3171950876712799
+  },
+  {
+    "game_id": "espn:401705157",
+    "game_date_et": "2025-01-18",
+    "stats_only": 0.19525910913944244,
+    "stats_coverage": 0.20509326457977295,
+    "stats_notes": 0.20629051327705383
+  },
+  {
+    "game_id": "espn:401705169",
+    "game_date_et": "2025-01-20",
+    "stats_only": 0.8169578313827515,
+    "stats_coverage": 0.8019514679908752,
+    "stats_notes": 0.8140294551849365
+  },
+  {
+    "game_id": "espn:401705181",
+    "game_date_et": "2025-01-22",
+    "stats_only": 0.4948471486568451,
+    "stats_coverage": 0.4952622354030609,
+    "stats_notes": 0.4811035990715027
+  },
+  {
+    "game_id": "espn:401705197",
+    "game_date_et": "2025-01-24",
+    "stats_only": 0.19538448750972748,
+    "stats_coverage": 0.1962185949087143,
+    "stats_notes": 0.20546329021453857
+  },
+  {
+    "game_id": "espn:401705206",
+    "game_date_et": "2025-01-25",
+    "stats_only": 0.6599313616752625,
+    "stats_coverage": 0.6365284323692322,
+    "stats_notes": 0.6770812273025513
+  },
+  {
+    "game_id": "espn:401705215",
+    "game_date_et": "2025-01-27",
+    "stats_only": 0.8449872732162476,
+    "stats_coverage": 0.8293850421905518,
+    "stats_notes": 0.8389030694961548
+  },
+  {
+    "game_id": "espn:401705216",
+    "game_date_et": "2025-01-27",
+    "stats_only": 0.6738860607147217,
+    "stats_coverage": 0.6542574763298035,
+    "stats_notes": 0.6938137412071228
+  },
+  {
+    "game_id": "espn:401705233",
+    "game_date_et": "2025-01-29",
+    "stats_only": 0.3017536699771881,
+    "stats_coverage": 0.29716891050338745,
+    "stats_notes": 0.29877328872680664
+  },
+  {
+    "game_id": "espn:401705241",
+    "game_date_et": "2025-01-30",
+    "stats_only": 0.839478611946106,
+    "stats_coverage": 0.8368039727210999,
+    "stats_notes": 0.8397070169448853
+  },
+  {
+    "game_id": "espn:401705244",
+    "game_date_et": "2025-01-30",
+    "stats_only": 0.39040789008140564,
+    "stats_coverage": 0.4077483117580414,
+    "stats_notes": 0.38997459411621094
+  },
+  {
+    "game_id": "espn:401705247",
+    "game_date_et": "2025-01-31",
+    "stats_only": 0.3619332015514374,
+    "stats_coverage": 0.36875903606414795,
+    "stats_notes": 0.3651334047317505
+  },
+  {
+    "game_id": "espn:401705255",
+    "game_date_et": "2025-02-01",
+    "stats_only": 0.8784500956535339,
+    "stats_coverage": 0.8838777542114258,
+    "stats_notes": 0.8672765493392944
+  },
+  {
+    "game_id": "espn:401705262",
+    "game_date_et": "2025-02-02",
+    "stats_only": 0.8339096903800964,
+    "stats_coverage": 0.8166598677635193,
+    "stats_notes": 0.8356126546859741
+  },
+  {
+    "game_id": "espn:401705276",
+    "game_date_et": "2025-02-04",
+    "stats_only": 0.6621714234352112,
+    "stats_coverage": 0.6431295871734619,
+    "stats_notes": 0.6557921171188354
+  },
+  {
+    "game_id": "espn:401705284",
+    "game_date_et": "2025-02-05",
+    "stats_only": 0.3212074041366577,
+    "stats_coverage": 0.31308940052986145,
+    "stats_notes": 0.326913058757782
+  },
+  {
+    "game_id": "espn:401705301",
+    "game_date_et": "2025-02-07",
+    "stats_only": 0.1087421253323555,
+    "stats_coverage": 0.10530941188335419,
+    "stats_notes": 0.11072970181703568
+  },
+  {
+    "game_id": "espn:401705306",
+    "game_date_et": "2025-02-07",
+    "stats_only": 0.7581137418746948,
+    "stats_coverage": 0.7467496991157532,
+    "stats_notes": 0.7467809319496155
+  },
+  {
+    "game_id": "espn:401705321",
+    "game_date_et": "2025-02-10",
+    "stats_only": 0.7768124938011169,
+    "stats_coverage": 0.7569361329078674,
+    "stats_notes": 0.7575100660324097
+  },
+  {
+    "game_id": "espn:401705325",
+    "game_date_et": "2025-02-10",
+    "stats_only": 0.3143899142742157,
+    "stats_coverage": 0.3106464743614197,
+    "stats_notes": 0.3224443793296814
+  },
+  {
+    "game_id": "espn:401705331",
+    "game_date_et": "2025-02-11",
+    "stats_only": 0.4319370687007904,
+    "stats_coverage": 0.4283721148967743,
+    "stats_notes": 0.41923952102661133
+  },
+  {
+    "game_id": "espn:401705339",
+    "game_date_et": "2025-02-12",
+    "stats_only": 0.7391412258148193,
+    "stats_coverage": 0.7315256595611572,
+    "stats_notes": 0.7331865429878235
+  },
+  {
+    "game_id": "espn:401705340",
+    "game_date_et": "2025-02-12",
+    "stats_only": 0.15164031088352203,
+    "stats_coverage": 0.15525630116462708,
+    "stats_notes": 0.15724755823612213
+  },
+  {
+    "game_id": "espn:401705346",
+    "game_date_et": "2025-02-12",
+    "stats_only": 0.8324885964393616,
+    "stats_coverage": 0.8133857250213623,
+    "stats_notes": 0.8268992900848389
+  },
+  {
+    "game_id": "espn:401705357",
+    "game_date_et": "2025-02-20",
+    "stats_only": 0.17556901276111603,
+    "stats_coverage": 0.17459899187088013,
+    "stats_notes": 0.18050792813301086
+  },
+  {
+    "game_id": "espn:401705363",
+    "game_date_et": "2025-02-21",
+    "stats_only": 0.7765544652938843,
+    "stats_coverage": 0.7607175707817078,
+    "stats_notes": 0.7805875539779663
+  },
+  {
+    "game_id": "espn:401705378",
+    "game_date_et": "2025-02-23",
+    "stats_only": 0.5796429514884949,
+    "stats_coverage": 0.6029561758041382,
+    "stats_notes": 0.5932962894439697
+  },
+  {
+    "game_id": "espn:401705385",
+    "game_date_et": "2025-02-23",
+    "stats_only": 0.805217444896698,
+    "stats_coverage": 0.8046159148216248,
+    "stats_notes": 0.8022512197494507
+  },
+  {
+    "game_id": "espn:401705393",
+    "game_date_et": "2025-02-24",
+    "stats_only": 0.3963980972766876,
+    "stats_coverage": 0.404296338558197,
+    "stats_notes": 0.39935389161109924
+  },
+  {
+    "game_id": "espn:401705396",
+    "game_date_et": "2025-02-25",
+    "stats_only": 0.2795585095882416,
+    "stats_coverage": 0.27497398853302,
+    "stats_notes": 0.29155489802360535
+  },
+  {
+    "game_id": "espn:401705416",
+    "game_date_et": "2025-02-28",
+    "stats_only": 0.584115743637085,
+    "stats_coverage": 0.602790355682373,
+    "stats_notes": 0.5857924222946167
+  },
+  {
+    "game_id": "espn:401705418",
+    "game_date_et": "2025-02-28",
+    "stats_only": 0.5008159875869751,
+    "stats_coverage": 0.4862152636051178,
+    "stats_notes": 0.5031916499137878
+  },
+  {
+    "game_id": "espn:401705419",
+    "game_date_et": "2025-02-28",
+    "stats_only": 0.42406994104385376,
+    "stats_coverage": 0.44034343957901,
+    "stats_notes": 0.4125019311904907
+  },
+  {
+    "game_id": "espn:401705420",
+    "game_date_et": "2025-02-28",
+    "stats_only": 0.46994146704673767,
+    "stats_coverage": 0.4852369427680969,
+    "stats_notes": 0.47742027044296265
+  },
+  {
+    "game_id": "espn:401705421",
+    "game_date_et": "2025-02-28",
+    "stats_only": 0.6100381016731262,
+    "stats_coverage": 0.6164122223854065,
+    "stats_notes": 0.6051076054573059
+  },
+  {
+    "game_id": "espn:401705422",
+    "game_date_et": "2025-02-28",
+    "stats_only": 0.620212197303772,
+    "stats_coverage": 0.6099995374679565,
+    "stats_notes": 0.6251412034034729
+  },
+  {
+    "game_id": "espn:401705423",
+    "game_date_et": "2025-02-28",
+    "stats_only": 0.7037194967269897,
+    "stats_coverage": 0.6858469247817993,
+    "stats_notes": 0.7044017314910889
+  },
+  {
+    "game_id": "espn:401705424",
+    "game_date_et": "2025-02-28",
+    "stats_only": 0.2995642423629761,
+    "stats_coverage": 0.31514906883239746,
+    "stats_notes": 0.31127259135246277
+  },
+  {
+    "game_id": "espn:401705425",
+    "game_date_et": "2025-02-28",
+    "stats_only": 0.5882783532142639,
+    "stats_coverage": 0.6247798204421997,
+    "stats_notes": 0.5820139646530151
+  },
+  {
+    "game_id": "espn:401705426",
+    "game_date_et": "2025-03-01",
+    "stats_only": 0.4832187294960022,
+    "stats_coverage": 0.4657244384288788,
+    "stats_notes": 0.4734794795513153
+  },
+  {
+    "game_id": "espn:401705428",
+    "game_date_et": "2025-03-01",
+    "stats_only": 0.6005359888076782,
+    "stats_coverage": 0.5774653553962708,
+    "stats_notes": 0.5831667184829712
+  },
+  {
+    "game_id": "espn:401705433",
+    "game_date_et": "2025-03-02",
+    "stats_only": 0.9076796770095825,
+    "stats_coverage": 0.8928130269050598,
+    "stats_notes": 0.8933511972427368
+  },
+  {
+    "game_id": "espn:401705452",
+    "game_date_et": "2025-03-04",
+    "stats_only": 0.17870338261127472,
+    "stats_coverage": 0.17936447262763977,
+    "stats_notes": 0.19036120176315308
+  },
+  {
+    "game_id": "espn:401705457",
+    "game_date_et": "2025-03-05",
+    "stats_only": 0.8694788217544556,
+    "stats_coverage": 0.857795774936676,
+    "stats_notes": 0.8733866214752197
+  },
+  {
+    "game_id": "espn:401705470",
+    "game_date_et": "2025-03-07",
+    "stats_only": 0.11690180748701096,
+    "stats_coverage": 0.11119279265403748,
+    "stats_notes": 0.12465812265872955
+  },
+  {
+    "game_id": "espn:401705474",
+    "game_date_et": "2025-03-07",
+    "stats_only": 0.9105397462844849,
+    "stats_coverage": 0.8920946717262268,
+    "stats_notes": 0.900587260723114
+  },
+  {
+    "game_id": "espn:401705487",
+    "game_date_et": "2025-03-09",
+    "stats_only": 0.5228727459907532,
+    "stats_coverage": 0.5163015127182007,
+    "stats_notes": 0.5064910054206848
+  },
+  {
+    "game_id": "espn:401705492",
+    "game_date_et": "2025-03-09",
+    "stats_only": 0.4397019147872925,
+    "stats_coverage": 0.4602454900741577,
+    "stats_notes": 0.43611782789230347
+  },
+  {
+    "game_id": "espn:401705504",
+    "game_date_et": "2025-03-10",
+    "stats_only": 0.8096882104873657,
+    "stats_coverage": 0.809248149394989,
+    "stats_notes": 0.8059463500976562
+  },
+  {
+    "game_id": "espn:401705506",
+    "game_date_et": "2025-03-11",
+    "stats_only": 0.9487263560295105,
+    "stats_coverage": 0.9427887797355652,
+    "stats_notes": 0.9415037631988525
+  },
+  {
+    "game_id": "espn:401705517",
+    "game_date_et": "2025-03-12",
+    "stats_only": 0.4393618404865265,
+    "stats_coverage": 0.4313889741897583,
+    "stats_notes": 0.4238675832748413
+  },
+  {
+    "game_id": "espn:401705519",
+    "game_date_et": "2025-03-12",
+    "stats_only": 0.33770444989204407,
+    "stats_coverage": 0.3643897473812103,
+    "stats_notes": 0.34912165999412537
+  },
+  {
+    "game_id": "espn:401705528",
+    "game_date_et": "2025-03-14",
+    "stats_only": 0.38237109780311584,
+    "stats_coverage": 0.37801674008369446,
+    "stats_notes": 0.37511146068573
+  },
+  {
+    "game_id": "espn:401705545",
+    "game_date_et": "2025-03-16",
+    "stats_only": 0.869071364402771,
+    "stats_coverage": 0.8608201146125793,
+    "stats_notes": 0.8531161546707153
+  },
+  {
+    "game_id": "espn:401705546",
+    "game_date_et": "2025-03-16",
+    "stats_only": 0.5856409072875977,
+    "stats_coverage": 0.6019284129142761,
+    "stats_notes": 0.5935472249984741
+  },
+  {
+    "game_id": "espn:401705561",
+    "game_date_et": "2025-03-17",
+    "stats_only": 0.7211134433746338,
+    "stats_coverage": 0.7324206829071045,
+    "stats_notes": 0.7281859517097473
+  },
+  {
+    "game_id": "espn:401705563",
+    "game_date_et": "2025-03-18",
+    "stats_only": 0.4031890332698822,
+    "stats_coverage": 0.387323260307312,
+    "stats_notes": 0.38863274455070496
+  },
+  {
+    "game_id": "espn:401705572",
+    "game_date_et": "2025-03-19",
+    "stats_only": 0.52032071352005,
+    "stats_coverage": 0.5008141994476318,
+    "stats_notes": 0.5166487693786621
+  },
+  {
+    "game_id": "espn:401705574",
+    "game_date_et": "2025-03-19",
+    "stats_only": 0.3246862590312958,
+    "stats_coverage": 0.3507988452911377,
+    "stats_notes": 0.32758471369743347
+  },
+  {
+    "game_id": "espn:401705575",
+    "game_date_et": "2025-03-19",
+    "stats_only": 0.37870362401008606,
+    "stats_coverage": 0.3830391764640808,
+    "stats_notes": 0.3686571419239044
+  },
+  {
+    "game_id": "espn:401705587",
+    "game_date_et": "2025-03-21",
+    "stats_only": 0.29950493574142456,
+    "stats_coverage": 0.29448214173316956,
+    "stats_notes": 0.293391615152359
+  },
+  {
+    "game_id": "espn:401705588",
+    "game_date_et": "2025-03-21",
+    "stats_only": 0.356843501329422,
+    "stats_coverage": 0.3623657524585724,
+    "stats_notes": 0.3637600541114807
+  },
+  {
+    "game_id": "espn:401705596",
+    "game_date_et": "2025-03-23",
+    "stats_only": 0.12956012785434723,
+    "stats_coverage": 0.13152079284191132,
+    "stats_notes": 0.1329396367073059
+  },
+  {
+    "game_id": "espn:401705600",
+    "game_date_et": "2025-03-23",
+    "stats_only": 0.27561360597610474,
+    "stats_coverage": 0.2821447253227234,
+    "stats_notes": 0.2797224521636963
+  },
+  {
+    "game_id": "espn:401705617",
+    "game_date_et": "2025-03-25",
+    "stats_only": 0.2217378467321396,
+    "stats_coverage": 0.23462775349617004,
+    "stats_notes": 0.22585201263427734
+  },
+  {
+    "game_id": "espn:401705625",
+    "game_date_et": "2025-03-27",
+    "stats_only": 0.8543992042541504,
+    "stats_coverage": 0.8398651480674744,
+    "stats_notes": 0.8479387164115906
+  },
+  {
+    "game_id": "espn:401705632",
+    "game_date_et": "2025-03-27",
+    "stats_only": 0.61592036485672,
+    "stats_coverage": 0.6062781810760498,
+    "stats_notes": 0.6078131198883057
+  },
+  {
+    "game_id": "espn:401705633",
+    "game_date_et": "2025-03-28",
+    "stats_only": 0.4602770209312439,
+    "stats_coverage": 0.4642958641052246,
+    "stats_notes": 0.4640020728111267
+  },
+  {
+    "game_id": "espn:401705636",
+    "game_date_et": "2025-03-28",
+    "stats_only": 0.5413352847099304,
+    "stats_coverage": 0.547453761100769,
+    "stats_notes": 0.5436965823173523
+  },
+  {
+    "game_id": "espn:401705644",
+    "game_date_et": "2025-03-29",
+    "stats_only": 0.6520236730575562,
+    "stats_coverage": 0.6351256370544434,
+    "stats_notes": 0.6496651768684387
+  },
+  {
+    "game_id": "espn:401705647",
+    "game_date_et": "2025-03-30",
+    "stats_only": 0.7034369707107544,
+    "stats_coverage": 0.6806811690330505,
+    "stats_notes": 0.6792520880699158
+  },
+  {
+    "game_id": "espn:401705648",
+    "game_date_et": "2025-03-30",
+    "stats_only": 0.7854740619659424,
+    "stats_coverage": 0.7592916488647461,
+    "stats_notes": 0.77020663022995
+  },
+  {
+    "game_id": "espn:401705663",
+    "game_date_et": "2025-04-01",
+    "stats_only": 0.625451385974884,
+    "stats_coverage": 0.6268462538719177,
+    "stats_notes": 0.6240937113761902
+  },
+  {
+    "game_id": "espn:401705669",
+    "game_date_et": "2025-04-02",
+    "stats_only": 0.760993242263794,
+    "stats_coverage": 0.7473839521408081,
+    "stats_notes": 0.7488647103309631
+  },
+  {
+    "game_id": "espn:401705680",
+    "game_date_et": "2025-04-03",
+    "stats_only": 0.4673902690410614,
+    "stats_coverage": 0.45327502489089966,
+    "stats_notes": 0.4578559100627899
+  },
+  {
+    "game_id": "espn:401705682",
+    "game_date_et": "2025-04-03",
+    "stats_only": 0.4814777076244354,
+    "stats_coverage": 0.4750349521636963,
+    "stats_notes": 0.4759107828140259
+  },
+  {
+    "game_id": "espn:401705688",
+    "game_date_et": "2025-04-04",
+    "stats_only": 0.6292774677276611,
+    "stats_coverage": 0.6461470127105713,
+    "stats_notes": 0.6506650447845459
+  },
+  {
+    "game_id": "espn:401705690",
+    "game_date_et": "2025-04-04",
+    "stats_only": 0.1999732404947281,
+    "stats_coverage": 0.20953679084777832,
+    "stats_notes": 0.20829875767230988
+  },
+  {
+    "game_id": "espn:401705704",
+    "game_date_et": "2025-04-06",
+    "stats_only": 0.8321953415870667,
+    "stats_coverage": 0.8045659065246582,
+    "stats_notes": 0.8157087564468384
+  },
+  {
+    "game_id": "espn:401705705",
+    "game_date_et": "2025-04-06",
+    "stats_only": 0.5628342032432556,
+    "stats_coverage": 0.5686579942703247,
+    "stats_notes": 0.5753106474876404
+  },
+  {
+    "game_id": "espn:401705706",
+    "game_date_et": "2025-04-06",
+    "stats_only": 0.7410317659378052,
+    "stats_coverage": 0.7385536432266235,
+    "stats_notes": 0.7332959175109863
+  },
+  {
+    "game_id": "espn:401705709",
+    "game_date_et": "2025-04-06",
+    "stats_only": 0.5570718050003052,
+    "stats_coverage": 0.5617932081222534,
+    "stats_notes": 0.5545563697814941
+  },
+  {
+    "game_id": "espn:401705713",
+    "game_date_et": "2025-04-08",
+    "stats_only": 0.8424468040466309,
+    "stats_coverage": 0.8091394901275635,
+    "stats_notes": 0.8262832164764404
+  },
+  {
+    "game_id": "espn:401705717",
+    "game_date_et": "2025-04-08",
+    "stats_only": 0.4853675365447998,
+    "stats_coverage": 0.49235138297080994,
+    "stats_notes": 0.46748483180999756
+  },
+  {
+    "game_id": "espn:401705728",
+    "game_date_et": "2025-04-09",
+    "stats_only": 0.2529749870300293,
+    "stats_coverage": 0.25001633167266846,
+    "stats_notes": 0.26200538873672485
+  },
+  {
+    "game_id": "espn:401705733",
+    "game_date_et": "2025-04-10",
+    "stats_only": 0.42901721596717834,
+    "stats_coverage": 0.42492157220840454,
+    "stats_notes": 0.40795207023620605
+  },
+  {
+    "game_id": "espn:401705734",
+    "game_date_et": "2025-04-10",
+    "stats_only": 0.398293673992157,
+    "stats_coverage": 0.4042229950428009,
+    "stats_notes": 0.3686392903327942
+  }
+]

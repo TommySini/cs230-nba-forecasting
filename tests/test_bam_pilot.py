@@ -3,8 +3,10 @@ import copy
 import json
 from pathlib import Path
 import sys
+import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import bam_bedrock as bedrock
@@ -12,6 +14,7 @@ import bam_concepts as concepts
 import bam_pilot as pilot
 import bam_research as research
 import bam_train_contract as contract
+import local_research
 import test_bam_research as research_fixture
 import test_bam_train_contract as contract_fixture
 
@@ -26,22 +29,10 @@ def role(provider, model, bedrock_id):
 
 def ready_config():
     config = pilot.load_config()
-    config["research_critic"] = {"model_id": "fixture/critic", "model_revision": "c" * 40}
+    config.update(candidate_games=24, pilot_games=16)
     config["teacher"] = role("openai", "gpt-oss-120b", "openai.gpt-oss-120b-1:0")
     config["reviewer"] = role("deepseek", "deepseek-v3.2", "deepseek.v3-2")
     return config
-
-
-def answer_research(request):
-    """What a compliant local model would return for each research stage."""
-    if request["stage"] == "selection":
-        return {"reviewed_chunk_id": request["chunk_id"],
-                "findings": [research_fixture.finding()] if request["coverage"]["lines"] else [],
-                "disposition": "Read the complete chunk."}
-    if request["stage"] in ("module", "module_partial"):
-        return research_fixture.module_output(request["module"])
-    return {"decisions": [dict(research_fixture.review_decision({"id": i})) for i in request["expected_ids"]],
-            "report_verdict": "supported", "report_reason": "Every finding is supported and qualified."}
 
 
 class FakeBedrock:
@@ -71,36 +62,43 @@ class FakeBedrock:
 
 
 class FakeNumeric:
+    def __init__(self, games):
+        self.games = games
+        self.booster_seasons = []
+
     def features(self, game_id):
         features = {name: 0.0 for name in contract.FEATURE_NAMES}
         return features, {"history_max_date": "2024-01-01", "history_game_ids": ["prior-feature-game"],
                           "normalized_history_sha256": "d" * 64, "features_sha256": research.value_hash(features)}
 
     def booster(self, season):
+        self.booster_seasons.append(season)
         return {"training_max_date": "2023-12-01", "imputer_fit_max_date": "2023-12-01", "training_game_ids": ["earlier-game"],
                 "training_inputs_sha256": "b" * 64, "feature_schema_sha256": research.value_hash(list(contract.FEATURE_NAMES)),
                 "model_sha256": "c" * 64}
 
 
-def run_research_rounds(run, config, games):
-    for _ in range(10):
-        progress = pilot.stage_research(run, config, games)
-        if not progress["pending_requests"]:
-            return progress
-        for role_name, directory in progress["rounds_written"].items():
-            spec = json.loads((Path(directory) / "request.json").read_text())
-            output = Path(directory) / "output"; output.mkdir(parents=True)
-            (output / "responses.jsonl").write_text("".join(json.dumps(
-                {"request_id": r["request_id"], "status": "complete", "finish_reason": "stop", "text": json.dumps(answer_research(r))}) + "\n"
-                for r in spec["requests"]))
-            pilot.stage_ingest(run, directory, games)
-    raise AssertionError("research did not converge")
+def run_scouting(run, config, games):
+    prepared = pilot.stage_research(run, config, games)
+    directory = Path(prepared["round"])
+    def generate(batch, limit):
+        # Deliberately short, uncited text checks that raw responses are retained.
+        return [{"text": "  Original writer output.  ", "finish_reason": "length"} for messages in batch]
+    pilot.generate_scouting(directory, pilot.read_json(directory / "request.json"), str.split, generate)
+    return pilot.stage_ingest(run, directory, games)
 
 
 class PilotEndToEndTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.games = {f"g{i}": contract_fixture.fixture_game(f"g{i}") for i in range(16)}
+        for game in cls.games.values():
+            home = game["sources"][0]
+            home["source_kind"] = "pdf"
+            home["pages"][1]["lines"] = [{"line": 1, "text": "Second page of the original notes about the home team."}]
+            away = copy.deepcopy(home)
+            away.update(source_id="s2", publisher="MIA", sha256="b"*64)
+            game["sources"].append(away)
         cls.config = ready_config()
 
     def postgame(self):
@@ -111,51 +109,158 @@ class PilotEndToEndTests(unittest.TestCase):
             records[game_id] = record
         return records
 
-    def test_synthetic_pilot_reaches_a_valid_schema_two_bundle(self):
+    def test_deferred_controller_uses_only_packed_inputs_and_scout_files(self):
+        games = dict(list(self.games.items())[:2])
+        numeric = FakeNumeric({gid: {"season": 2023} for gid in games})
+        with tempfile.TemporaryDirectory() as directory:
+            run, remote = Path(directory) / "local", Path(directory) / "controller"
+            run_scouting(run, self.config, games)
+            pilot.write_json(run / "games.json", {"game_ids": list(games)})
+            (run / "postgame").mkdir()
+            (run / "postgame/records.jsonl").write_bytes(pilot.encode(self.postgame()[gid] for gid in games))
+            with patch.object(pilot, "load_games", return_value=games), patch.object(pilot, "Numeric", return_value=numeric):
+                bundle = pilot.stage_teacher_pack(run, after_scouting=True)
+            with tarfile.open(bundle["input"]) as archive:
+                archive.extractall(remote, filter="data")
+            outputs = Path("research/rounds/000-researcher/output")
+            (remote / outputs).symlink_to(run / outputs, target_is_directory=True)
+            with (patch.dict(sys.modules, {"nba_dataset": None, "pyarrow": None}),
+                  patch.object(pilot, "Numeric", side_effect=AssertionError("unavailable on controller"))):
+                self.assertEqual(pilot.stage_rows(remote, self.config), {"rows": 2})
+            self.assertEqual(list(sorted(pilot.load_rows(remote))), sorted(games))
+
+    def test_pilot_uses_four_teacher_calls_per_game_at_learning_run_size(self):
         with tempfile.TemporaryDirectory() as directory:
             run = Path(directory)
-            progress = run_research_rounds(run, self.config, self.games)
-            self.assertEqual(progress["games"], {"approved": 16})
-            self.assertEqual(pilot.stage_rows(run, self.config, self.games, numeric=FakeNumeric())["rows"], 16)
+            progress = run_scouting(run, self.config, self.games)
+            self.assertEqual(len(progress["reports"]), 16)
+            seasons = [2022, 2023] * 8
+            numeric = FakeNumeric({gid: {"season": season} for gid, season in zip(self.games, seasons)})
+            self.assertEqual(pilot.stage_rows(run, self.config, self.games, numeric=numeric)["rows"], 16)
+            self.assertEqual(numeric.booster_seasons, seasons)
             rows, postgame = pilot.load_rows(run), self.postgame()
             dry = pilot.stage_teacher(run, self.config, dry_run=True, rows=rows, postgame=postgame)
             self.assertTrue(dry["dry_run"]); self.assertEqual(dry["requests"], 16); self.assertGreater(dry["worst_case_cents"], 0)
             client = FakeBedrock()
             result = pilot.stage_teacher(run, self.config, client=client, rows=rows, postgame=postgame)
-            self.assertEqual(result["games"], {"complete": 16})
-            self.assertEqual(len(client.calls), 16 * 4)  # postmortem, gold, review, concepts
-            self.assertEqual(client.calls.count("deepseek.v3-2"), 16)  # reviews only
-            again = pilot.stage_teacher(run, self.config, client=FakeBedrock(), rows=rows, postgame=postgame)
-            self.assertEqual(again["spent_cents"], result["spent_cents"])  # cached answers are never paid twice
-            outcomes = {game_id: i % 2 for i, game_id in enumerate(self.games)}
-            bundle = pilot.stage_assemble(run, self.config, rows=rows, postgame=postgame, outcomes=outcomes, snapshot_sha256="f" * 64)
-            self.assertEqual(bundle["games"], 16)
-            manifest, loaded, _, gold = contract.load_bundle(bundle["bundle"], bundle["manifest_sha256"])
-            self.assertEqual(manifest["schema_version"], 2)
-            labels = contract.load_concepts(bundle["bundle"], manifest, loaded, gold, TAXONOMY)
-            self.assertEqual(len(labels), 16)
-            with self.assertRaisesRegex(ValueError, "immutable"):
-                pilot.stage_assemble(run, self.config, rows=rows, postgame=postgame, outcomes=outcomes, snapshot_sha256="f" * 64)
+            self.assertEqual(result["games"], {"ready_for_manual_review": 16})
+            self.assertEqual(client.calls, [self.config["teacher"]["bedrock_model_id"]] * 64)
+            again = FakeBedrock()
+            self.assertEqual(pilot.stage_teacher(run, self.config, client=again, rows=rows, postgame=postgame), result)
+            self.assertEqual(again.calls, [])
+
+    def test_scouting_completes_once_and_retains_raw_uncited_sections(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)
+            result = run_scouting(run, self.config, {"g0": self.games["g0"]})
+            report = Path(result["reports"][0])
+            self.assertEqual(report.read_text().count("  Original writer output.  "), 3)
+            trace = pilot.read_json(report.with_name("trace.json"))
+            self.assertEqual([r["role"] for r in trace["calls"] if "publisher" not in r],
+                             list(research.SCOUT_ROLES))
+            self.assertEqual(len(trace["calls"]), 7)
+            self.assertFalse((run / "teacher").exists())
+
+    def test_single_selected_game_continues_truncated_output_and_pairs_role_scoped_examples(self):
+        selected = dict(list(self.games.items())[:2])
+
+        class Teacher(FakeBedrock):
+            def converse(self, **params):
+                self.calls.append(params)
+                continuation = len(params["messages"][0]["content"]) > 1
+                return {"output": {"message": {"content": [{"text": "complete." if continuation else "Original <draft> "}] }},
+                        "stopReason": "end_turn" if continuation else "max_tokens",
+                        "usage": {"inputTokens": 100, "outputTokens": 30}}
+
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)
+            run_scouting(run, self.config, selected)
+            pilot.stage_rows(run, self.config, games=selected, numeric=FakeNumeric(selected),
+                             seasons={gid: 2023 for gid in selected})
+            client = Teacher()
+            result = pilot.stage_teacher(run, self.config, client=client, postgame=self.postgame(), game_id="g1")
+            self.assertEqual(result["games"], {"ready_for_manual_review": 1})
+            self.assertEqual(len(client.calls), 8)
+            roots = [json.loads(call["messages"][0]["content"][0]["text"]) for call in client.calls[::2]]
+            self.assertTrue(all(p["game"]["game_id"] == "g1" and p["output_schema"] == "prose" for p in roots))
+            self.assertEqual([p["role"] for p in roots[1:]], list(research.SCOUT_ROLES))
+            for payload in roots[1:]:
+                self.assertEqual(payload["training_only_postmortem"], "Original <draft> complete.")
+                evidence = payload["pregame_evidence"]
+                for team in (payload["game"]["home_abbr"], payload["game"]["away_abbr"]):
+                    self.assertEqual(f"[{team} packet p." in evidence, team in payload["publishers"])
+            review = Path(pilot.stage_inspect(run)["review"]).read_text()
+            self.assertEqual(review.count("Original &lt;draft&gt; complete."), 4)
+            self.assertEqual(review.count("Teacher rewrite"), 3)
+            self.assertNotIn("Concept labels", review)
+            self.assertFalse((run / "teacher/reviews/g0.json").exists())
+            self.assertFalse((run / "bundle").exists())
 
     def test_unready_config_blocks_paid_teacher_work(self):
         config = pilot.load_config()
+        config["teacher"]["price_per_million_input_usd"] = None
         blockers = pilot.readiness(config)
-        self.assertTrue(any("research_critic" in b for b in blockers))
         self.assertTrue(any(b.startswith("teacher") for b in blockers))
         with tempfile.TemporaryDirectory() as directory, self.assertRaisesRegex(ValueError, "not ready"):
             pilot.stage_teacher(directory, config, rows={}, postgame={})
-        same = ready_config(); same["reviewer"] = copy.deepcopy(same["teacher"])
-        self.assertIn("teacher and reviewer must be different models", pilot.readiness(same))
+        self.assertEqual(pilot.readiness(ready_config()), [])
 
     def test_candidate_selection_is_deterministic_and_spread(self):
-        rows = [{"game_id": f"x{i}", "split": "train", "season": 2023, "p_boost": (i % 10) / 10 + .05, "forecast_eligible": True,
-                 "game_date_et": f"2024-01-{i % 28 + 1:02d}",
+        rows = [{"game_id": f"x{i}", "split": "train", "season": 2022 + i % 2, "p_boost": (i % 10) / 10 + .05, "forecast_eligible": True,
+                 "game_date_et": f"{2023 + i % 2}-01-{i % 28 + 1:02d}",
+                 "home_abbr": ["CLE", "DET", "MEM"][i % 3], "away_abbr": "PHI",
                  "sources": [{"publisher": ["CLE", "DET", "MEM"][i % 3], "source_kind": "pdf"}]} for i in range(60)]
+        pairs = {r["game_id"]: {"home": r["home_abbr"], "away": "PHI", "home_format": "pdf", "away_format": "pdf"}
+                 for r in rows[1:]}
+        pairs["x1"]["away_format"] = "pdf_excerpt"
+        pairs["x2"]["away_format"] = "html_notes"
+        for split, season in (("dev", 2024), ("test", 2025)):
+            rows.append(dict(rows[3], game_id=split, split=split, season=season))
+            pairs[split] = pairs["x3"]
         config = dict(self.config, candidate_games=12)
-        first, second = pilot.choose_candidates(rows, config), pilot.choose_candidates(rows, config)
+        first, second = pilot.choose_candidates(rows, config, pairs), pilot.choose_candidates(rows, config, pairs)
         self.assertEqual([r["game_id"] for r in first], [r["game_id"] for r in second])
         self.assertEqual(len({r["sources"][0]["publisher"] for r in first}), 3)
         self.assertLess(min(r["p_boost"] for r in first), .2); self.assertGreater(max(r["p_boost"] for r in first), .8)
+        all_pdf = pilot.choose_candidates(rows, dict(config, candidate_games=57), pairs)
+        self.assertEqual({r["game_id"] for r in all_pdf}, set(pairs) - {"x1", "x2", "dev", "test"})
+        self.assertEqual({r["season"] for r in all_pdf}, {2022, 2023})
+        all_formats = pilot.choose_candidates(rows, dict(config, candidate_games=59, pdf_only=False), pairs)
+        self.assertEqual({r["game_id"] for r in all_formats}, set(pairs) - {"dev", "test"})
+
+    def test_one_publisher_cannot_be_used_for_both_teams(self):
+        game = self.games["g0"]
+        source = game["sources"][0]
+        with self.assertRaisesRegex(ValueError, "requires both teams"):
+            pilot.with_team_notes(dict(game, sources=[source, dict(source, source_id="second")]))
+
+    def test_local_research_keeps_role_evidence_separate(self):
+        calls = []
+        def answer(requests, limit, **context):
+            calls.append(requests)
+            if "publisher" not in context:
+                return {role: "supported " * 155 + "[CLE p.1] [PHI p.1]" for role in requests}
+            return {role: f"observation by {role} from {context.get('publisher', 'final')}" for role in requests}
+        local_research.research({"home_abbr": "CLE", "away_abbr": "PHI", "game_date_et": "2024-02-12"},
+                                {"CLE": ["home source"], "PHI": ["away source"]}, str.split, answer)
+        self.assertEqual([list(c) for c in calls], [["Home team", "Matchup"], ["Away team", "Matchup"],
+                                                   ["Home team", "Away team", "Matchup"]])
+        for call in calls[:2]:
+            a, b = call.values()
+            self.assertEqual(a.split("End of source.")[0], b.split("End of source.")[0])
+        self.assertNotIn("away source", calls[2]["Home team"])
+        self.assertNotIn("home source", calls[2]["Away team"])
+        self.assertIn("Passage: home source", calls[2]["Matchup"])
+        self.assertIn("Passage: away source", calls[2]["Matchup"])
+        self.assertNotIn("observation by", calls[2]["Matchup"])
+
+    def test_mostly_unreadable_pdf_stops_local_scouting(self):
+        pages = [{"lines": [{"text": line}]} for line in
+                 ("➢", "%26\x02\x07\x01" * 250, "Boston 11–5 at Golden State 8–8 " * 5)]
+        source = {"publisher": "PHI", "source_kind": "pdf", "pages": pages}
+        with patch.object(local_research, "with_team_notes", return_value={"sources": [source]}):
+            with self.assertRaisesRegex(ValueError, "2/3 PDF pages"):
+                local_research.packets_for({})
 
 
 class BedrockTransportTests(unittest.TestCase):
@@ -190,6 +295,10 @@ class BedrockTransportTests(unittest.TestCase):
                                     sleep=lambda seconds: None)
             self.assertEqual((record["status"], record["cost_cents"], Failing.calls), ("error", 0, 4))
             self.assertIn("ThrottlingException", record["error"])
+            recovered = bedrock.submit(self.request, self.spec, self.registry, directory, cap_cents=100,
+                                       client=FakeBedrock(), retry_throttled=True)
+            self.assertEqual(recovered["status"], "complete")
+            self.assertEqual(recovered["prior_errors"][0]["error"], record["error"])
 
     def test_unauthorized_requests_never_reach_bedrock(self):
         client = FakeBedrock()

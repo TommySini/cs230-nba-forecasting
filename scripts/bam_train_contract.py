@@ -185,7 +185,9 @@ def validate_pregame(row):
             "Cutoff must be tipoff minus 60 minutes")
     for source in row["pregame_sources"]:
         _keys(source, SOURCE_KEYS, "pregame source", exact=False)
-        require(source.get("source_kind", "pdf") in {"pdf", "html"}, "Only audited normalized pregame notes permitted")
+        image_excerpt = (source.get("source_kind") == "image" and source.get("pagination") == "first_page_excerpt"
+                         and [page["page"] for page in source["pages"]] == [1])
+        require(source.get("source_kind", "pdf") in {"pdf", "html"} or image_excerpt, "Only audited normalized pregame notes permitted")
         for page in source["pages"]:
             _keys(page, PAGE_KEYS, "source page", exact=False)
             for line in page["lines"]:
@@ -221,9 +223,12 @@ def validate_pregame(row):
         _digest(booster[field], field)
     require(booster["feature_schema_sha256"] == research.value_hash(list(FEATURE_NAMES)), "Booster feature schema must match forecaster numeric context")
     provenance = row["research_provenance"]
-    _keys(provenance, {"mode", "training_game_ids", "training_max_date", "adapter_sha256",
-                       "model_id", "model_revision", "completed_at_utc", "module_artifact_hashes",
-                       "module_artifacts", "module_review_artifacts"}, "frozen researcher provenance")
+    raw_writers = "source_pages" in row["packet_coverage"]
+    provenance_keys = {"mode", "training_game_ids", "training_max_date", "adapter_sha256", "model_id",
+                       "model_revision", "completed_at_utc", "module_artifact_hashes", "module_artifacts"}
+    if not raw_writers:
+        provenance_keys.add("module_review_artifacts")
+    _keys(provenance, provenance_keys, "frozen researcher provenance")
     require(provenance["mode"] == "cold_prompted" and provenance["training_game_ids"] == [] and
             provenance["training_max_date"] is None and provenance["adapter_sha256"] is None,
             "Researcher must be frozen with no learned adapters")
@@ -234,13 +239,31 @@ def validate_pregame(row):
             "Three distinct ordinary module artifact hashes required")
     for digest in provenance["module_artifact_hashes"]:
         _digest(digest, "module artifact")
-    brief = {"modules": row["ordinary_brief"]}
-    checked = research.validate_output({"stage": "gold"}, brief, game)
-    require(research._compact_report(checked) == brief, "Ordinary brief must retain canonical citations and coverage unknowns")
-    _validate_ordinary_reports(row)
+    if raw_writers:
+        expected_pages = {src["publisher"]: [p["page"] for p in src["pages"]] for src in game["sources"]}
+        require(row["packet_coverage"] == {"source_pages": expected_pages}
+                and set(expected_pages) == {game["home_abbr"], game["away_abbr"]}, "Scouting source pages differ")
+        artifacts = provenance["module_artifacts"]
+        require(len(artifacts) == 3 and [a["output"]["module"] for a in artifacts] == list(research.SCOUT_ROLES),
+                "Expected the three original writer sections")
+        require([a["output"] for a in artifacts] == row["ordinary_brief"], "Report differs from original writers")
+        for artifact, digest in zip(artifacts, provenance["module_artifact_hashes"], strict=True):
+            _intact(artifact)
+            require(artifact["artifact_hash"] == digest and artifact["game_id"] == game["game_id"]
+                    and artifact["source_hash"] == research.value_hash(game["sources"]) and artifact["split"] == "train"
+                    and artifact["model"] == RESEARCH_MODEL_ID + "@" + RESEARCH_MODEL_REVISION
+                    and artifact["stage"] == "scouting_section" and artifact["status"] == "generated"
+                    and artifact["model_role"] == "research_student" and artifact["finish_reason"] in ("stop", "length")
+                    and set(artifact["output"]) == {"module", "text"} and artifact["output"]["text"].strip(),
+                    "Scouting output identity or completion mismatch")
+    else:
+        brief = {"modules": row["ordinary_brief"]}
+        checked = research.validate_output({"stage": "gold"}, brief, game)
+        require(research._compact_report(checked) == brief, "Ordinary brief must retain canonical citations and coverage unknowns")
+        _validate_ordinary_reports(row)
+        validate_packet_coverage(row)
     require(row["messages"] == forecast_messages(row), "Predictor messages differ from canonical pregame context")
     training.validate_prediction_rows([row])
-    validate_packet_coverage(row)
     return row
 
 
@@ -293,10 +316,10 @@ def _validate_teacher_request(row, request):
     require(request["parent_hashes"][:-1] == row["research_provenance"]["module_artifact_hashes"] and len(request["parent_hashes"]) == 4,
             "Gold teacher requires three ordinary modules and separate postmortem")
     game = _game(row)
-    findings = research.all_findings({"modules": row["ordinary_brief"]})
+    context, table_ids = research.teacher_evidence(game, row["ordinary_brief"])
     tables, failures = research.code_tables(game)
-    expected_tables = [t for t in tables if t["id"] in {f.get("decoded_table_id") for f in findings}]
-    require(payload["pregame_source_context"] == research._evidence_for(game, findings) and
+    expected_tables = [t for t in tables if t["id"] in table_ids]
+    require(payload["pregame_source_context"] == context and
             payload["code_decoded_tables"] == expected_tables and payload["undecoded_tables"] == failures and
             payload["page_coverage_gaps"] == research.page_coverage_gaps(game),
             "Teacher pregame evidence differs from frozen sources")
@@ -306,7 +329,9 @@ def _validate_teacher_request(row, request):
     # Their hashes come from the pinned ordinary-research receipts; this does not
     # create or approve any new artifact or establish semantic quality by itself.
     shared = {"game_id": row["game_id"], "split": "train", "source_hash": research.value_hash(game["sources"])}
-    module_descriptors = [dict(shared, stage="module", status="approved", output=module, artifact_hash=digest)
+    raw_writers = "source_pages" in row["packet_coverage"]
+    module_descriptors = [dict(shared, stage="scouting_section" if raw_writers else "module",
+                               status="generated" if raw_writers else "approved", output=module, artifact_hash=digest)
                           for module, digest in zip(row["ordinary_brief"], row["research_provenance"]["module_artifact_hashes"])]
     postmortem_descriptor = dict(shared, stage="postmortem", status="mechanically_valid",
                                 output=payload["training_only_postmortem"], artifact_hash=request["parent_hashes"][-1])

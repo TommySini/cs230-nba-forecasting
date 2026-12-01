@@ -650,7 +650,7 @@ def stage_dataset(root, stage_dir, hooks=()):
     boxes = read_rows(record(box_dir / "games.jsonl"))
     if sources[str((box_dir / "games.jsonl").relative_to(root))] != box_manifest["artifact_sha256"]["games.jsonl"]:
         raise ValueError("Frozen normalized box scores differ from their manifest")
-    boxes_by_id = _unique(boxes, "game_id", "box score")
+    _unique(boxes, "game_id", "box score")
     feature_order = {row["game_id"]: i for i, row in enumerate(inputs)}
     split_for_season = {season: split for split, (first, last) in config["split_seasons"].items() for season in range(first, last + 1)}
     from collect_rich_stats import NBA_FRANCHISES

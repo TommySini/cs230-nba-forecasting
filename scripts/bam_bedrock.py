@@ -61,9 +61,9 @@ def cost_cents(spec, input_tokens, output_tokens):
 
 
 def reservation_cents(envelope, spec):
-    """Worst case: about three characters per input token, plus the full output budget."""
-    characters = sum(len(m["content"]) for m in envelope["messages"])
-    return cost_cents(spec, math.ceil(characters / 3), envelope["max_output_tokens"])
+    """Allow up to one token per UTF-8 byte, message overhead and the full output budget."""
+    input_bound = 128 + sum(len(m["content"].encode("utf-8")) for m in envelope["messages"])
+    return cost_cents(spec, input_bound, envelope["max_output_tokens"])
 
 
 def spent_cents(directory):
@@ -82,7 +82,8 @@ def _error_name(error):
     return response.get("Error", {}).get("Code") or type(error).__name__
 
 
-def submit(request, spec, registry, directory, *, cap_cents, client=None, targets=None, dry_run=False, attempts=4, sleep=time.sleep):
+def submit(request, spec, registry, directory, *, cap_cents, client=None, targets=None, dry_run=False, attempts=4,
+           sleep=time.sleep, retry_throttled=False):
     """Send one authorized request (or return its cached response).
 
     Returns the stored record: text, finish_reason, usage and cost. Errors that survive
@@ -92,11 +93,15 @@ def submit(request, spec, registry, directory, *, cap_cents, client=None, target
     role_spec(spec)
     directory = Path(directory)
     path = directory / f"{request['request_id']}.json"
+    prior_errors = []
     if path.exists():
         saved = json.loads(path.read_text())
         _require(saved["request_sha256"] == research.value_hash(request) and saved["model"] == identity(spec),
                  "Cached Bedrock response belongs to a different request or model")
-        return saved
+        if not (retry_throttled and saved["status"] == "error" and saved.get("error", "").startswith("ThrottlingException:")):
+            return saved
+        prior_errors = [*saved.get("prior_errors", []),
+                        {k: saved[k] for k in ("submitted_at_utc", "finished_at_utc", "error", "usage", "cost_cents")}]
     envelope = api.api_payload(request, spec["api"], registry, targets=targets)
     reserve = reservation_cents(envelope, spec)
     spent = spent_cents(directory)
@@ -109,6 +114,8 @@ def submit(request, spec, registry, directory, *, cap_cents, client=None, target
     record = {"request_id": request["request_id"], "request_sha256": research.value_hash(request), "stage": request["stage"],
               "game_id": request["game_id"], "model": identity(spec), "bedrock_model_id": spec["bedrock_model_id"],
               "region": spec["region"], "submitted_at_utc": started}
+    if prior_errors:
+        record["prior_errors"] = prior_errors
     for attempt in range(attempts):
         try:
             response = client.converse(**params)

@@ -7,3 +7,6 @@ __pycache__/
 /data
 # Pilot runs: outcomes, teacher answers and bundles stay local / in S3
 /runs
+# Local agent session memory and workspace attachments
+/.remember/
+/.paradev/

@@ -14,7 +14,7 @@ import re
 import numpy as np
 
 from collect_pilot import ROOT, stamp
-from evaluate_orthogonality import SPLITS, REPORT_DIR, boosting_forecasts, bootstrap, day_folds, logit, sigmoid, statistics
+from evaluate_orthogonality import SPLITS, RESULTS_DIR, boosting_forecasts, bootstrap, day_folds, logit, sigmoid, statistics
 
 INJURIES = ROOT / "data/processed/injury_full/injuries.jsonl"
 WEIGHTS = {"Out": 1.0, "Doubtful": 0.5, "Questionable": 0.5}
@@ -79,8 +79,8 @@ def main():
             pooled.extend(rows)
     if len(results) > 1:
         results["pooled"] = analyse("pooled", pooled, sum(r["games_in_split"] for r in results.values()))
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    (REPORT_DIR / "injury_text_full.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    (RESULTS_DIR / "injury_text_full.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     for name, p in results.items():
         iv = p["intervals"]
         ci = lambda k: f"[{iv[k][0]:+.3f}, {iv[k][1]:+.3f}]"

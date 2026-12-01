@@ -1,10 +1,7 @@
-"""Resumable, free-source NBA data feasibility audit. No model training."""
+"""Collect NBA schedules and outcomes. Share cached source and injury-report readers."""
 import argparse
-from collections import Counter
-import csv
 from datetime import datetime, timedelta, timezone
 import hashlib
-from html.parser import HTMLParser
 import io
 import json
 from pathlib import Path
@@ -143,14 +140,7 @@ def sample_windows(config):
     return windows
 
 
-def output_paths(config):
-    name = config.get("output_name", "")
-    if name and not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name):
-        raise ValueError("output_name must be a simple lowercase directory name")
-    return ROOT / "data/processed" / name, ROOT / "reports" / name
-
-
-def collect_games(cache, config):
+def collect_games(cache, config, *, failure_path=None):
     games, failures = {}, []
     windows = sample_windows(config)
     for season in config["seasons"]:
@@ -170,11 +160,12 @@ def collect_games(cache, config):
             if day.day % 10 == 0:
                 print(f"Schedules through {day.date()}: {len(games)} completed regular-season games", flush=True)
             day += timedelta(days=1)
-    failure_path = output_paths(config)[1] / "schedule_failures.json"
     if failures:
-        write_json(failure_path, failures)
-        raise RuntimeError(f"Incomplete schedule history; resolve {failure_path} before deriving features")
-    failure_path.unlink(missing_ok=True)
+        if failure_path is not None:
+            write_json(failure_path, failures)
+        raise RuntimeError(f"Incomplete schedule history: {len(failures)} missing days. First failure: {failures[0]}")
+    if failure_path is not None:
+        failure_path.unlink(missing_ok=True)
     return sorted(games.values(), key=lambda x: (x["scheduled_start_utc"], x["game_id"]))
 
 
@@ -286,137 +277,24 @@ def get_injuries(cache, game, cutoff):
     return None, attempts
 
 
-class TextOnly(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.parts = []
-
-    def handle_data(self, data):
-        self.parts.append(data)
-
-
-def preview_decision(article, game, cutoff):
-    if not article:
-        return "missing_article"
-    if article.get("type", "").lower() != "preview":
-        return "rejected_not_preview"
-    if str(article.get("gameId", "")) != game["espn_id"]:
-        return "rejected_game_mismatch"
-    for field in ("published", "lastModified"):
-        if not article.get(field):
-            return "rejected_missing_timestamp"
-        try:
-            dt = stamp(article[field])
-            if dt.tzinfo is None:
-                return "rejected_missing_timezone"
-            if dt > cutoff:
-                return "rejected_after_cutoff"
-        except ValueError:
-            return "rejected_invalid_timestamp"
-    if not article.get("story"):
-        return "rejected_empty_text"
-    return "candidate_requires_content_audit"
-
-
-def get_preview(cache, game, cutoff):
-    url = f'https://cdn.espn.com/core/nba/preview?xhr=1&gameId={game["espn_id"]}'
-    body, meta = cache.get(url, "previews", ".json")
-    result = {"source": meta, "decision": "fetch_failed", "included_in_inputs": False}
-    if body:
-        article = json.loads(body).get("gamepackageJSON", {}).get("article", {})
-        result.update(decision=preview_decision(article, game, cutoff),
-                      article_type=article.get("type"), published=article.get("published"),
-                      last_modified=article.get("lastModified"))
-        if result["decision"] == "candidate_requires_content_audit":
-            parser = TextOnly()
-            parser.feed(article["story"])
-            result["candidate_text"] = " ".join(" ".join(parser.parts).split())
-    return result
-
-
-def get_notes(cache, game, processed_dir=None):
-    # One team's known dated archive pattern, explicitly not a leaguewide audit.
-    if "CLE" not in (game["home_abbr"], game["away_abbr"]):
-        return {"decision": "not_attempted_no_adapter", "included_in_inputs": False}
-    day = datetime.fromisoformat(game["game_date_et"])
-    pair = (game["away_abbr"] + game["home_abbr"]).lower()
-    url = f'https://cdn.nba.com/teams/uploads/sites/1610612739/{day:%Y/%m/%y%m%d}-{pair}-notes.pdf'
-    body, meta = cache.get(url, "team_notes", ".pdf")
-    result = {"source": meta, "decision": "fetch_failed", "included_in_inputs": False}
-    if body:
-        try:
-            reader = PdfReader(io.BytesIO(body))
-            text = "\n\n".join(p.extract_text() or "" for p in reader.pages)
-            path = (processed_dir or ROOT / "data/processed") / "narrative_candidates" / (game["espn_id"] + "-CLE.txt")
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text)
-            result.update(decision="candidate_requires_matchup_and_publication_audit", pages=len(reader.pages),
-                          text_path=str(path.relative_to(ROOT)),
-                          pdf_metadata={str(k): str(v) for k, v in (reader.metadata or {}).items()})
-        except Exception as exc:
-            result.update(decision="parse_error", error=str(exc))
-    return result
-
-
-def write_report(summary, inputs, audit, history_count, report_dir):
-    lines = ["# NBA dataset pilot findings", "",
-             "This is a feasibility audit, not a training-ready text dataset or a forecasting benchmark.", "",
-             f'- Sample: **{summary["games"]} games**, **{summary["teams"]} teams**. {summary["scope"]}.',
-             f'- Historical results retained for prior-game features: **{history_count}**.',
-             f'- Matched injury excerpts with internal timestamps at or before the cutoff: **{summary["injury_reports_matched"]}/{summary["games"]}**.',
-             f'- Matched reports containing a NOT YET SUBMITTED entry: **{summary["injury_not_yet_submitted"]}**.',
-             '- Purchases and paid API calls: **none**.', "",
-             "## Coverage by season", "", "| Season | Games | Matched injuries |", "| --- | ---: | ---: |"]
-    for year in sorted(summary["seasons"]):
-        subset = [a for a in audit if str(a["season"]) == year]
-        lines.append(f'| {year}–{str(int(year)+1)[-2:]} | {len(subset)} | {sum(a["injury_available"] for a in subset)} |')
-    lines.extend(["", "## Coverage by window", "", "| Season | Window | Dates | Games | Matched injuries |", "| --- | --- | --- | ---: | ---: |"])
-    for window in summary["windows"]:
-        lines.append(f'| {window["season"]} | {window["name"]} | {window["start"]} to {window["end"]} | {window["games"]} | {window["injury_reports_matched"]} |')
-    lines.extend(["", "## Narrative audit", "", "ESPN preview-route results:", ""])
-    lines.extend(f'- `{key}`: {value}' for key, value in summary["preview_decisions"].items())
-    lines.extend(["", "A preview URL is not evidence of pregame content. The responses are checked using the article's actual type, game ID, publication time and modification time. No rejected article or surrounding current-news feed enters the inputs.", "",
-                  "Dated Cavaliers PDF results (only this team's archive pattern was tested):", ""])
-    lines.extend(f'- `{key}`: {value}' for key, value in summary["team_note_decisions"].items())
-    lines.extend(["", "Downloaded narrative candidates:", "", "| Game | PDF pages | Source |", "| --- | ---: | --- |"])
-    for row in audit:
-        note = row["team_notes"]
-        if note["decision"].startswith("candidate"):
-            record = next(r for r in inputs if r["game_id"] == row["game_id"])
-            lines.append(f'| {record["game_date_et"]} {record["away_abbr"]}@{record["home_abbr"]} | {note["pages"]} | [Original PDF]({note["source"]["url"]}) |')
-    lines.extend(["", "These PDFs are stored separately pending matchup/content and publication-time review. PDF metadata alone is not proof of pregame public availability. No narrative candidates are approved as model inputs yet.", "",
-                  "## What the files can support now", "",
-                  "The pilot provides final-outcome labels, prior-game team features, and timestamp-filtered injury text. Inputs and labels are separate Parquet tables. Every injury excerpt links to raw source bytes with a checksum and retrieval metadata. This is sufficient to prototype the loader and a structured-data baseline; it does not yet establish the rich-text dataset proposed for the LLM experiment.", "",
-                  "## Limits and next actions", "",
-                  "1. These bounded windows do not establish full-season coverage; compare the early-season and seasonal audits before expanding.",
-                  "2. Expand dated team-note discovery beyond Cleveland. The unattempted teams are not counted as missing archives.",
-                  "3. Verify narrative publication timing and extract relevant sections; keep unverified documents quarantined.",
-                  "4. Choose the backbone and ensure the held-out games are after its training cutoff. No train/validation/test split is assigned here.",
-                  "5. Injury URL probing is bounded and may not locate the latest available report. Missing candidates would not establish absence of an archive.",
-                  "6. Historical scheduled starts are retrieved retrospectively; rescheduled games need a final timing audit.",
-                  "7. No paid odds, player-level box scores, teacher-generated targets, or recurring future-game capture have been added.", "",
-                  "## Reproduce and validate", "", "```bash", f'.venv/bin/python scripts/collect_pilot.py --config {summary["config_path"]} --output <empty-collection-directory> --offline', ".venv/bin/python -m unittest discover -s tests -v", "```", "",
-                  "See `game_audit.csv` for per-game decisions, `coverage.json` for counts, and the repository README for source and schema details.", ""])
-    (report_dir / "pilot_findings.md").write_text("\n".join(lines))
-
-
 def main():
     from nba_dataset import write_table
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--offline", action="store_true", help="Rebuild entirely from saved source responses")
-    parser.add_argument("--stage", choices=("schedules", "audit"), default="audit")
-    parser.add_argument("--limit", type=int, help="Audit only the first N sampled games for debugging")
-    parser.add_argument("--config", default="config/pilot.json", help="Config path relative to repository root")
+    parser.add_argument("--stage", choices=("schedules",), default="schedules", help=argparse.SUPPRESS)
+    parser.add_argument("--config", required=True, help="Config path relative to repository root")
     parser.add_argument("--output", required=True, type=Path, help="Empty unpublished collection directory")
     args = parser.parse_args()
     config = json.loads((ROOT / args.config).read_text())
-    _, report_dir = output_paths(config)
     processed_dir = args.output.resolve()
-    if processed_dir == (ROOT / "data/processed").resolve() or (processed_dir.exists() and any(processed_dir.iterdir())):
+    failure_path = processed_dir / "schedule_failures.json"
+    if processed_dir.is_relative_to((ROOT / "data/processed").resolve()):
+        parser.error("Use an unpublished output directory outside the frozen dataset")
+    if processed_dir.exists() and (not processed_dir.is_dir() or failure_path.is_symlink()
+            or any(entry != failure_path or not entry.is_file() for entry in processed_dir.iterdir())):
         parser.error("Use an empty unpublished output directory; existing shared datasets are immutable")
-    report_dir.mkdir(parents=True, exist_ok=True)
     cache = Cache(offline=args.offline)
-    games = collect_games(cache, config)
+    games = collect_games(cache, config, failure_path=failure_path)
     selected = select_sample(games, config)
     write_table(processed_dir / "games.parquet", [
         {k: v for k, v in game.items() if k not in ("home_score", "away_score")} for game in games])
@@ -425,60 +303,7 @@ def main():
          "home_win": int(game["home_score"] > game["away_score"])} for game in games])
     write_table(processed_dir / "sample_manifest.parquet", [
         {k: v for k, v in game.items() if k not in ("home_score", "away_score")} for game in selected])
-    if args.stage == "schedules":
-        print(f"Saved {len(selected)} sampled games and {len(games)} historical results", flush=True)
-        return
-    if args.limit:
-        selected = selected[:args.limit]
-    inputs, labels, audit = [], [], []
-    for i, game in enumerate(selected, 1):
-        cutoff = stamp(game["scheduled_start_utc"]) - timedelta(minutes=config["cutoff_minutes"])
-        injuries, attempts = get_injuries(cache, game, cutoff)
-        preview = get_preview(cache, game, cutoff)
-        notes = get_notes(cache, game, processed_dir)
-        record = {k: game[k] for k in ("game_id", "season", "scheduled_start_utc", "game_date_et", "home_team", "away_team", "home_abbr", "away_abbr")}
-        record.update(cutoff_utc=iso(cutoff),
-                      home_features=prior_features(game, games, "home"),
-                      away_features=prior_features(game, games, "away"),
-                      injury_report=injuries, narrative_text=None,
-                      model_contamination_status="not_checked_model_not_selected")
-        inputs.append(record)
-        labels.append({"game_id": game["game_id"], "home_win": int(game["home_score"] > game["away_score"]),
-                       "home_score": game["home_score"], "away_score": game["away_score"]})
-        audit.append({"game_id": game["game_id"], "season": game["season"],
-                      "injury_available": injuries is not None,
-                      "injury_not_yet_submitted": injuries["not_yet_submitted"] if injuries else None,
-                      "injury_attempts": attempts, "preview": preview, "team_notes": notes})
-        # Checkpoint after every game; interrupted runs reuse all raw responses.
-        write_table(processed_dir / "pilot_inputs.parquet", inputs)
-        write_table(processed_dir / "pilot_labels.parquet", labels)
-        write_json(processed_dir / "pilot_audit.json", audit)
-        print(f'[{i}/{len(selected)}] {game["game_date_et"]} {game["away_abbr"]}@{game["home_abbr"]}: injury={injuries is not None}; preview={preview["decision"]}; notes={notes["decision"]}', flush=True)
-    summary = {"games": len(inputs), "seasons": dict(Counter(str(g["season"]) for g in inputs)),
-               "teams": len({g[s + "_abbr"] for g in inputs for s in ("home", "away")}),
-               "injury_reports_matched": sum(a["injury_available"] for a in audit),
-               "injury_not_yet_submitted": sum(bool(a["injury_not_yet_submitted"]) for a in audit),
-               "preview_decisions": dict(Counter(a["preview"]["decision"] for a in audit)),
-               "team_note_decisions": dict(Counter(a["team_notes"]["decision"] for a in audit)),
-               "narrative_inputs_approved": 0,
-               "scope": config.get("scope", "November 1-10 in each configured season; early-season feasibility sample, not a train/test benchmark"),
-               "injury_selection": "Verified internal timestamp <= cutoff; bounded URL probes, not guaranteed latest snapshot",
-               "config": config, "config_path": args.config, "windows": []}
-    for window in sample_windows(config):
-        subset = [r for r in inputs if r["season"] == window["season"] and window["start"] <= r["game_date_et"] <= window["end"]]
-        summary["windows"].append(dict(window, games=len(subset),
-                                      injury_reports_matched=sum(r["injury_report"] is not None for r in subset)))
-    write_json(report_dir / "coverage.json", summary)
-    with (report_dir / "game_audit.csv").open("w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["game_id", "date_et", "away", "home", "cutoff_utc", "injury_report_utc",
-                         "injury_not_yet_submitted", "preview_decision", "team_notes_decision"])
-        for record, row in zip(inputs, audit):
-            writer.writerow([record["game_id"], record["game_date_et"], record["away_abbr"], record["home_abbr"],
-                             record["cutoff_utc"], (record["injury_report"] or {}).get("report_time_utc"),
-                             row["injury_not_yet_submitted"], row["preview"]["decision"], row["team_notes"]["decision"]])
-    write_report(summary, inputs, audit, len(games), report_dir)
-    print(json.dumps(summary, indent=2), flush=True)
+    print(f"Saved {len(selected)} sampled games and {len(games)} historical results", flush=True)
 
 
 if __name__ == "__main__":

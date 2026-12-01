@@ -82,11 +82,6 @@ FEATURE_DEFINITIONS = {
     "team_boxscore_coverage": "Fraction of actual team games in the window with a valid team box score; team statistics pool only those games",
     "team_boxscore_missing": "1 if any actual team game in the window lacks a valid team box score; all team statistics are missing if none has one",
 }
-AVAILABILITY_LIMITATION = (
-    "Historical box scores were retrieved retrospectively. Earlier ET game dates are used, "
-    "with explicit stat_available_at_utc/completed_at_utc enforced when present; historical "
-    "correction times and exact result availability are not independently archived."
-)
 
 
 class RichFeatureError(ValueError):

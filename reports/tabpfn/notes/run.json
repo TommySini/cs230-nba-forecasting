@@ -1,0 +1,122 @@
+{
+  "status": "complete",
+  "stage": "notes-dev",
+  "model": {
+    "package_version": "9.2.0",
+    "version": "v2.5",
+    "repository": "Prior-Labs/tabpfn_2_5",
+    "revision": "6c45f3a6d0d07c6c5f62572e04a0c2929de91b8b",
+    "filename": "tabpfn-v2.5-classifier-v2.5_default-2.ckpt",
+    "checkpoint_path": "data/models/tabpfn/tabpfn-v2.5-classifier-v2.5_default-2.ckpt",
+    "sha256": "2d0fbd257a5a274f2a219836d5a68e9c27224845936b4685d85dd42e2b8092aa",
+    "max_context_rows": 50000,
+    "device": "mps",
+    "n_estimators": 4
+  },
+  "versions": {
+    "tabpfn": "9.2.0",
+    "torch": "2.15.0",
+    "numpy": "2.5.4",
+    "scikit-learn": "1.9.1"
+  },
+  "manifest_sha256": "c9afde2a9926608f84891428250cacef25850180838fc2a016401f76be096a0d",
+  "predictions_sha256": "8123c2672cfc8d1a62340da753425cd2eb8dc79a548427dc36dcbdad03f6c77b",
+  "created_at_utc": "2026-11-11T00:32:43.027004+00:00",
+  "context_audit": {
+    "stats_coverage": {
+      "submitted_rows": 13457,
+      "model_n_train_samples": 13457,
+      "row_subsampling_applied": false,
+      "features": 254
+    },
+    "stats_notes": {
+      "submitted_rows": 13457,
+      "model_n_train_samples": 13457,
+      "row_subsampling_applied": false,
+      "features": 318
+    }
+  },
+  "runtime_seconds": {
+    "stats_coverage": 80.82521112500399,
+    "stats_notes": 98.89408629100217
+  },
+  "fit_games": 13457,
+  "query_games": 182,
+  "query_days": 104,
+  "interpretation": "Exploratory DEV, one fixed lexical representation/seed; no TEST inference or scoring",
+  "metrics": {
+    "stats_only": {
+      "games": 182,
+      "brier": 0.19581361739746625,
+      "log_loss": 0.5743221450494935,
+      "roc_auc": 0.7557100297914597,
+      "accuracy": 0.6868131868131868,
+      "mean_home_probability": 0.5683374944460261,
+      "observed_home_win_rate": 0.5824175824175825
+    },
+    "stats_coverage": {
+      "games": 182,
+      "brier": 0.19535590501508532,
+      "log_loss": 0.5740288571329732,
+      "roc_auc": 0.7567030784508441,
+      "accuracy": 0.6868131868131868,
+      "mean_home_probability": 0.5649778074943103,
+      "observed_home_win_rate": 0.5824175824175825
+    },
+    "stats_notes": {
+      "games": 182,
+      "brier": 0.19660071886487268,
+      "log_loss": 0.576533165172854,
+      "roc_auc": 0.7548411122144985,
+      "accuracy": 0.6868131868131868,
+      "mean_home_probability": 0.5637271963878647,
+      "observed_home_win_rate": 0.5824175824175825
+    }
+  },
+  "uncertainty": {
+    "method": "paired ET-calendar-day cluster bootstrap, percentile 95% interval",
+    "replicates": 2000,
+    "days": 104,
+    "seed": 230,
+    "reference": "stats_only",
+    "brier_intervals": {
+      "stats_only": [
+        0.16630153210253187,
+        0.22607912374249461
+      ],
+      "stats_coverage": [
+        0.16587427132151802,
+        0.224759998109871
+      ],
+      "stats_notes": [
+        0.16699224812221278,
+        0.22639355371981626
+      ]
+    },
+    "difference_vs_reference": {
+      "stats_coverage": [
+        -0.0022755654011681983,
+        0.0011028897444699654
+      ],
+      "stats_notes": [
+        -0.0006520316761919866,
+        0.0023341489442293617
+      ]
+    },
+    "limitations": "Conditional on the fitted models; no training uncertainty or dependence across days"
+  },
+  "primary_comparison": {
+    "brier_difference": 0.0007871014674064314,
+    "difference_95_interval": [
+      -0.0006520316761919866,
+      0.0023341489442293617
+    ]
+  },
+  "text_vs_coverage": {
+    "brier_difference": 0.0012448138497873629,
+    "difference_95_interval": [
+      -0.0004578422936206444,
+      0.0032028454263955653
+    ]
+  }
+}

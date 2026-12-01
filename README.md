@@ -19,18 +19,16 @@ pipeline **BAM** (`scripts/bam_*.py`), after the paper's authors.
    $p_{\text{stats}}$.
 2. **Pregame evidence.** Team game notes whose bytes are shown to be public before the cutoff
    (scheduled tipoff minus 60 minutes): archived captures, publisher timestamps or article dates.
-3. **Research.** A frozen Qwen2.5-14B reads every page of the notes and writes a cited brief.
-4. **Teacher gold (training only).** A stronger model that can see the outcome and box score
-   explains what was foreseeable, then rewrites the brief as if still before the game; a second
-   model reviews it against the pregame sources.
-5. **Forecaster.** Qwen2.5-14B with LoRA reads the brief and predicts a correction to the
-   statistical log-odds, trained jointly on Brier loss and the gold explanations:
-
-   $$\hat p = \sigma\big(\mathrm{logit}\,p_{\text{stats}} + \Delta_\theta(\text{stats}, \text{text})\big),\qquad
-   \mathcal{L} = \overline{\mathrm{Brier}} + \lambda\,\overline{\mathrm{CE}}_{\text{gold}}$$
-
-6. **Evaluation.** Identical held-out games after the model's knowledge cutoff; Brier with a paired
-   day-clustered bootstrap, against boosting and the market price at note-publication time.
+3. **Research.** The scouting pilot selects games with verified pregame notes from both teams. The primary run uses two full PDF packets. Frozen Qwen2.5-14B researchers write similarly sized home, away and matchup sections. Each team researcher reads its own team's notes and the matchup researcher reads both.
+4. **TRAIN supervision.** A teacher reads the outcome and normalized box score, then proposes
+   a pregame rewrite for each scout using the evidence that scout saw. Human review selects
+   targets for scout fine-tuning.
+5. **Planned forecast comparison.** The current design combines a frozen report embedding
+   with standardized pregame statistics in a prediction head trained on Brier loss. Compare
+   it with a matched stats-only head, boosting and a direct probability from the scout model.
+   The existing joint-loss LoRA forecaster implements an earlier design.
+6. **Evaluation.** Compare forecasts on identical games using a paired day-clustered bootstrap.
+   The first learning trial uses TRAIN games. See the [pilot protocol](docs/bam_training_first.md).
 
 ## Results so far
 
@@ -59,7 +57,7 @@ Read the reports for the methods, exact populations and limitations:
 - [Statistical and market baselines](reports/baselines.md)
 - [Text experiments and lessons](reports/text_experiments.md)
 
-**TabPFN experiments.** The `tabpfn-implementation` branch compares the same frozen
+**TabPFN experiments.** The local study compares the same frozen
 252 features on 13,457 TRAIN and 1,123 DEV games. Original TabPFN-2.5 (fixed weights,
 four estimators) achieved DEV Brier **0.20783**, versus boosting's **0.21033**;
 the paired 95% difference interval **[-0.00512, +0.00015]** includes zero.
@@ -72,7 +70,14 @@ gradient updates. The official synthetic tool generated 1,024 rows using TRAIN-o
 categorical bins; its continuous regressor checkpoint was unavailable. Checkpoint
 selection used the final TRAIN season, with DEV and TEST excluded from fitting.
 These are bounded exploratory results, not a rejection of every possible configuration.
-Details and limitations: [TabPFN](reports/tabpfn/findings.md).
+Details and limitations: [statistical baselines](reports/baselines.md#tabpfn-on-the-same-dev-games).
+
+A separate local game-note comparison kept all 13,457 TRAIN rows and evaluated
+182 note-covered DEV games. Stats-only TabPFN scored Brier **0.19581**; adding
+TRAIN-fitted TF-IDF/SVD note features scored **0.19660**, with a paired difference
+interval spanning zero. This lexical test found no demonstrated gain; it does
+not evaluate semantic embeddings or LLM-extracted concepts. See
+[the text report](reports/text_experiments.md#tabpfn-plus-game-notes-2026-11-10).
 
 ## Data
 
@@ -82,7 +87,7 @@ into its local `data/`. The checked-in `config/dataset_release.json` pins every
 archive's URL, size and SHA-256 checksum. Maintainer worktrees continue sharing
 the canonical checkout's data directory.
 
-The `data-reconstruction` branch reads one shared Parquet dataset. Start with the
+The collectors and models share one Parquet dataset. Start with the
 [data guide](docs/data_reconstruction.md) for the table map, feature dictionary and
 a real game traced back to its sources. Features, outcomes and predictions have
 separate tables; original downloads remain in raw, saved models in `data/models/`,
@@ -92,7 +97,7 @@ still read them; local raw regrouping and deletion are deferred.
 
 | Dataset | Coverage | Built by |
 | --- | --- | --- |
-| ESPN schedules and results | 16,829 source rows, including 16,821 NBA franchise games, 2012–13 to 2025–26 | `collect_pilot.py --stage schedules` (configs `history_2012`, `seasonal`) |
+| ESPN schedules and results | 16,829 source rows, including 16,821 NBA franchise games, 2012–13 to 2025–26 | `collect_pilot.py --config config/<name>.json --output <empty-dir>` (configs `history_2012`, `seasonal`) |
 | ESPN box scores (NBA.com where ESPN is empty or invalid) | 16,810 of 16,821 games, 2012–13 to 2025–26 | `collect_rich_stats.py` |
 | Game notes v2 | 2,144 team documents for 1,997 games, 2012–26 | `collect_notes_v2.py` ([findings](reports/data.md)) |
 | Polymarket prices and trades | 2,410 games, 2024–25 onward | `collect_polymarket.py`, `collect_polymarket_trades.py` |
@@ -114,7 +119,8 @@ scripts/
   download_data.py           verified dataset download for new clones; optional raw source bundle
   package_data.py            build the versioned release archives from validated data
   nba_dataset.py             shared Parquet readers, feature dictionary, migration and integrity checks
-  collect_pilot.py            shared download cache and time helpers; ESPN schedule collector
+  collect_pilot.py            ESPN schedules, shared source cache and injury-report parsing
+  capture_pregame_notes.py    stage prospective pregame PDFs separately from released data
   collect_notes_v2.py         game notes; validate_notes_v2.py, postgame_screen.py
   collect_rich_stats.py       box scores; box_score_features.py turns them into prior-game features
   run_gradient_boosting.py    the baseline: fit on TRAIN, select on DEV, score TEST; validate_gradient_boosting.py
@@ -122,6 +128,7 @@ scripts/
   collect_polymarket*.py      market prices and trades; evaluate_polymarket*.py
   evaluate_*orthogonality.py  does market, note or injury text add to boosting? (collect_injuries.py)
   bam_data.py                 shared notes/pages + frozen boosting -> verified BAM inputs
+  local_research.py           home, away and matchup scouting prompts and local MLX runner
   bam_research.py             research prompts and claim checks (bam_claim_guards, bam_note_tables, game_note_tables)
   bam_postgame.py             outcome-side evidence for the teacher (training only)
   bam_api_teacher.py          teacher/reviewer request payloads
@@ -134,7 +141,7 @@ config/                       one config per dataset or experiment
 tests/                        unit and leakage tests
 reports/                      three research reports, a reading guide, and the run records the
                               dataset release pins (gradient_boosting/, polymarket/, tabpfn/)
-results/                      archived metrics of finished text pilots
+results/                      archived pilot metrics and orthogonality evaluation outputs
 docs/                         proposal, AWS plan (bam_aws_architecture, bam_training_first,
                               aws_toolkit_setup), BAM design notes in docs/bam/
 infra/aws/                    IAM CloudFormation template
@@ -152,7 +159,6 @@ uv pip install --python .venv/bin/python --group local
 .venv/bin/python scripts/nba_dataset.py validate
 .venv/bin/python scripts/validate_tabpfn.py --stage train-smoke
 .venv/bin/python scripts/validate_tabpfn.py --stage dev
-.venv/bin/python -m unittest discover -s tests
 ```
 
 The default download contains the shared Parquets, audit metadata and saved boosting
@@ -186,6 +192,7 @@ Select the dependency group for the environment:
 | `training` | GPU training worker | `uv pip install --python .venv/bin/python --group training` |
 | `research` | GPU research generation with vLLM | `uv pip install --python .venv/bin/python --group research` |
 | `tabpfn` | Optional TabPFN baseline and adaptation (add to `local`) | `uv pip install --python .venv/bin/python --group local --group tabpfn` |
+| `controller` | CPU pilot controller | `uv pip install --python .venv/bin/python --group controller` |
 | `validation` | Optional CloudFormation linting | `uv pip install --python .venv/bin/python --group validation` |
 
 GPU workers use separate environments on Linux/CUDA instances: Python 3.12 for `training`
@@ -196,36 +203,26 @@ The `local`, `training`, and `research` groups pin
 incompatible package versions. Install only one of those groups per environment;
 `validation` can be added when needed. The install commands resolve only the selected group.
 
-The user authorized local compute specifically for TabPFN. In its worktree, install
-the `local` and `tabpfn` groups into `.venv`. The checked-in config pins the package, checkpoint
-revision and SHA256, four estimators, and the Apple Silicon `mps` device.
-The baseline is complete; inspect it with:
+The complete test suite exercises Torch-based BAM code. Use the local and TabPFN groups together.
 
 ```bash
 uv pip install --python .venv/bin/python --group local --group tabpfn
-.venv/bin/python scripts/validate_tabpfn.py --stage train-smoke
-.venv/bin/python scripts/validate_tabpfn.py --stage dev
+.venv/bin/python -m unittest discover -s tests
 ```
 
-The complete unit suite also exercises Torch-based BAM code. With the optional
-TabPFN dependencies installed, run `.venv/bin/python -m unittest discover -s tests`.
-
-Preparation records cohort IDs and dataset hashes without copying features or labels.
-Completed runs are protected from overwrite; repeat a model stage only to resume
-an interrupted run. DEV is exploratory because the
-boosting settings were already selected using DEV. These forecasts are not wired into BAM
-unless a later model-selection decision authorizes that change. TabPFN-2.5 weights permit
-[academic research](https://huggingface.co/Prior-Labs/tabpfn_2_5/blob/6c45f3a6d0d07c6c5f62572e04a0c2929de91b8b/LICENSE.txt).
+The local TabPFN configuration pins the [academic checkpoint](https://huggingface.co/Prior-Labs/tabpfn_2_5/blob/6c45f3a6d0d07c6c5f62572e04a0c2929de91b8b/LICENSE.txt),
+its checksum and the Apple Silicon MPS device. Completed model stages protect their saved outputs.
 
 The adaptation study is configured in `config/tabpfn_adaptation.json` and uses the
 same runner (`adapt-prepare`, `adapt-generate`, `adapt-fit`, `adapt-dev`, `adapt-report`
 stages; variants `synthetic`, `finetune`, `combined`). Existing outputs are immutable.
-Validate the completed study without running models:
+The following saved-result checks require the local adaptation and notes artifacts plus Git history for their pinned source revisions.
 
 ```bash
 .venv/bin/python scripts/validate_tabpfn.py --variant synthetic
 .venv/bin/python scripts/validate_tabpfn.py --variant finetune
 .venv/bin/python scripts/validate_tabpfn.py --variant combined
+.venv/bin/python scripts/validate_tabpfn.py --notes
 ```
 
 Current status and next steps: [`HANDOFF.md`](HANDOFF.md).

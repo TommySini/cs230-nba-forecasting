@@ -92,17 +92,6 @@ def table_facts(unit):
     return facts
 
 
-def table_context(unit):
-    facts = table_facts(unit)
-    if not facts:
-        return ''
-    lines = ['<checked_table_context>', 'The following facts were decoded and calculated by code from the explicit source headers and dated rows. They are already retained separately; do not repeat or recalculate them.']
-    for fact in facts:
-        lines.append(f"{fact['claim']} {fact['caveat']} Source lines: {[c['line'] for c in fact['citations']]}")
-    lines.append('</checked_table_context>')
-    return '\n'.join(lines)
-
-
 def mechanical_claim_check(fact, unit):
     # Language-model interpretations of dense raw tables are not trusted. The
     # supported adapter above supplies canonical workload/status facts instead.

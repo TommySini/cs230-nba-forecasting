@@ -6,7 +6,6 @@ authorized local compute for this additional baseline. No TEST stage exists.
 from __future__ import annotations
 
 import argparse
-import csv
 from datetime import datetime, timedelta, timezone
 import hashlib
 from importlib.metadata import version
@@ -23,10 +22,12 @@ import numpy as np
 
 from collect_pilot import ROOT, write_json
 from run_gradient_boosting import (FEATURE_NAMES, bootstrap_brier, new_model,
-                                   score_predictions, season_splits)
+                                   score_predictions, season_splits, write_csv)
 
 CONFIG_PATH = ROOT / "config/tabpfn.json"
 BASELINE_REVISION = "768163157c971beefe5a4c8f5b47ccfefc00e85a"
+ADAPTATION_REVISION = "dedf2c548a05ef92bc945a12bd1e22997d145092"
+NOTES_REVISION = "4a8a1694df7079972b7df0a8c0f3221c6e1341eb"
 ADAPTATION_CONFIG_PATH = ROOT / "config/tabpfn_adaptation.json"
 NOTES_CONFIG_PATH = ROOT / "config/tabpfn_notes.json"
 STAGES = ("train-smoke", "dev")
@@ -72,17 +73,21 @@ def verify_hashes(expected, directory=None, *, source_revision=None):
             if Path(name).name != name:
                 raise ValueError("Bundle artifact names must be plain filenames")
             path = directory / name
-        if sha256(path) != expected_hash:
-            # Completed runs bind their original source, which remains in git.
-            # This opt-in is only for inspection; model stages use current code.
-            historical_source = (directory is None and source_revision == BASELINE_REVISION
-                                 and name in {"scripts/run_tabpfn.py", "scripts/validate_tabpfn.py",
-                                              "requirements-tabpfn.txt"})
-            if historical_source:
-                blob = subprocess.check_output(["git", "show", f"{source_revision}:{name}"], cwd=ROOT)
-                if hashlib.sha256(blob).hexdigest() == expected_hash:
-                    continue
-            raise ValueError(f"Changed frozen artifact: {name}")
+        if path.is_file() and sha256(path) == expected_hash:
+            continue
+        # Saved-result inspection can verify the exact code used by the run.
+        # Execution always requires the working files to match the manifest.
+        source_files = {"scripts/run_tabpfn.py", "scripts/validate_tabpfn.py"}
+        if source_revision in (BASELINE_REVISION, ADAPTATION_REVISION):
+            source_files.add("requirements-tabpfn.txt")
+        if source_revision == ADAPTATION_REVISION:
+            source_files.add("config/tabpfn.json")
+        if (directory is None and source_revision in (BASELINE_REVISION, ADAPTATION_REVISION, NOTES_REVISION)
+                and name in source_files):
+            blob = subprocess.check_output(["git", "show", f"{source_revision}:{name}"], cwd=ROOT)
+            if hashlib.sha256(blob).hexdigest() == expected_hash:
+                continue
+        raise ValueError(f"Changed frozen artifact: {name}")
 
 
 def load_config(path):
@@ -376,39 +381,6 @@ def load_progress(path, manifest_sha256, query_rows, versions):
     return progress
 
 
-def write_report(config, manifest, result):
-    report = repo_path(config["report_dir"])
-    report.mkdir(parents=True, exist_ok=True)
-    write_json(report / "metrics.json", result)
-    primary = result["primary_comparison"]
-    low, high = primary["difference_95_interval"]
-    stage = result["stage"]
-    interpretation = ("This small TRAIN diagnostic checks that the pipeline works. It does not measure generalization."
-                      if stage == "train-smoke" else
-                      "The paired DEV interval favors TabPFN." if high < 0 else
-                      "The paired DEV interval favors gradient boosting." if low > 0 else
-                      "The paired DEV interval includes zero; this run does not establish an advantage.")
-    lines = ["# TabPFN statistical baseline", "", f"Stage: **{stage}**. {interpretation}", "",
-             f"Both models predict the same {len(manifest['query_game_ids']):,} query games using "
-             f"{len(manifest['feature_names'])} frozen pregame features. TabPFN context: "
-             f"{len(manifest['fit_game_ids']):,} earlier TRAIN games. TEST is excluded.", "",
-             "| Model | Brier | Log loss | Accuracy |", "| --- | ---: | ---: | ---: |"]
-    for name, metrics in result["metrics"].items():
-        lines.append(f"| {name} | {metrics['brier']:.6f} | {metrics['log_loss']:.6f} | {metrics['accuracy']:.1%} |")
-    lines += ["", f"Brier difference (TabPFN minus boosting): {primary['brier_difference']:+.6f}; "
-              f"paired ET-date bootstrap 95% interval [{low:+.6f}, {high:+.6f}]. Negative favors TabPFN.", "",
-              "TabPFN uses the pinned synthetic-only v2.5 default-2 checkpoint with fixed pretrained weights, "
-              f"{config['model']['n_estimators']} ensemble members and no fine-tuning. Model inputs contain "
-              "only the baseline feature matrix; outcomes serve as context for earlier TRAIN games and "
-              "as separate evaluation targets for query games.", "",
-              "Comparator: " + manifest["baseline_comparison"] + ". "
-              "DEV is exploratory: the saved booster's settings were selected on DEV. "
-              "The bootstrap is conditional on these fitted models and does not include training uncertainty.", "",
-              f"Local device: {config['model']['device']}; recorded elapsed time: {result['runtime_seconds']:.1f} s. "
-              "The source manifest, checkpoint, packages, cohort and per-game forecasts are pinned in the run artifacts.", ""]
-    (report / "findings.md").write_text("\n".join(lines))
-
-
 def fit_and_predict(config, stage):
     if (ROOT / config.get("dataset_dir", "data/processed")).resolve() != (ROOT / "data/processed").resolve():
         raise ValueError("Inference writes to the published shared dataset; staged datasets are validation-only")
@@ -497,7 +469,7 @@ def fit_and_predict(config, stage):
               "interpretation": "TRAIN diagnostic only; not generalization evidence" if stage == "train-smoke" else "Exploratory DEV comparison; baseline settings previously selected on DEV; TEST remains excluded"}
     write_json(output / "run.json", result)
     progress_path.unlink(missing_ok=True)
-    write_report(config, manifest, result)
+    write_json(repo_path(config["report_dir"]) / "metrics.json", result)
     print(json.dumps({"stage": stage, "metrics": metrics, "primary_comparison": result["primary_comparison"]}, indent=2), flush=True)
     return result
 
@@ -559,14 +531,26 @@ def prepare_adaptation():
     return protocol
 
 
-def load_adaptation():
+def load_adaptation(*, saved_run=False):
     config = adaptation_config()
     output = repo_path(config["output_dir"])
     protocol = json.loads((output / "manifest.json").read_text())
     if protocol["config"] != config or protocol["baseline_revision"] != BASELINE_REVISION:
         raise ValueError("Adaptation protocol changed")
-    verify_hashes(protocol["source_sha256"])
     baseline = load_config(repo_path(config["baseline_config"]))
+    sources = protocol["source_sha256"].copy()
+    legacy = "data/processed/tabpfn/dev/"
+    if saved_run and legacy + "predictions.csv" in sources:
+        # The migration preserved the JSON records byte-for-byte. validate_run
+        # checks the shared forecast rows against the imported prediction digest.
+        from validate_tabpfn import validate_run
+        run = json.loads((record_directory(baseline, "dev") / "run.json").read_text())
+        if sources.pop(legacy + "predictions.csv") != run["artifact_sha256"]["predictions.csv"]:
+            raise ValueError("Adaptation baseline prediction source changed")
+        validate_run(baseline, "dev")
+        for name in ("manifest.json", "run.json"):
+            verify_hashes({name: sources.pop(legacy + name)}, record_directory(baseline, "dev"))
+    verify_hashes(sources, source_revision=ADAPTATION_REVISION if saved_run else None)
     manifest, inputs, labels = load_prepared(baseline, "dev")
     if protocol["baseline_manifest_sha256"] != sha256(record_directory(baseline, "dev") / "manifest.json"):
         raise ValueError("Frozen baseline manifest changed")
@@ -699,7 +683,7 @@ def run_adaptation(stage, variant):
     # Evaluation outcomes are accessed only after forecasts have been persisted.
     y_dev = np.asarray([row["home_win"] for row in labels[len(x_train):]], dtype=int)
     # Frozen baseline TabPFN and comparator forecasts now live in the shared predictions table.
-    original = load_comparison_rows(load_config(repo_path(config["baseline_config"])), "dev", manifest)
+    original = load_comparison_rows(baseline, "dev", manifest)
     if [row["game_id"] for row in original] != manifest["query_game_ids"]:
         raise ValueError("Frozen comparator query membership changed")
     probabilities = {variant: p, **{name: np.asarray([float(row[name]) for row in original])
@@ -727,57 +711,26 @@ def run_adaptation(stage, variant):
 def report_adaptation():
     config = adaptation_config()
     root = repo_path(config["output_dir"])
-    baseline = json.loads((root.parent / "dev/run.json").read_text())
+    base = load_config(repo_path(config["baseline_config"]))
+    baseline = json.loads((record_directory(base, "dev") / "run.json").read_text())
     variants = {}
     from validate_tabpfn import validate_adaptation
     for variant in ("synthetic", "finetune", "combined"):
-        if (root / variant / "run.json").exists():
-            validate_adaptation(variant)
-            variants[variant] = json.loads((root / variant / "run.json").read_text())
-    report = ROOT / "reports/tabpfn"
-    write_json(report / "metrics.json", {"baseline": baseline, "adaptation": variants})
-    lines = ["# TabPFN statistical experiments", "",
-             "All comparisons use the same 1,123 DEV games (2024–25) and 252 frozen pregame features. "
-             "TRAIN is 2012–24; TEST is excluded. Lower Brier/log loss is better.", "",
-             "| Model | Brier | Log loss | AUC | Accuracy | Brier difference vs frozen TabPFN (95% interval) |",
-             "| --- | ---: | ---: | ---: | ---: | --- |"]
-    for name in ("rich_gradient_boosting", "tabpfn"):
-        m = baseline["metrics"][name]
-        lines.append(f"| {name} | {m['brier']:.6f} | {m['log_loss']:.6f} | {m['roc_auc']:.4f} | {m['accuracy']:.1%} | — |")
-    for name, run in variants.items():
-        m, comparison = run["metrics"][name], run["primary_comparison"]
-        low, high = comparison["difference_95_interval"]
-        lines.append(f"| {name} | {m['brier']:.6f} | {m['log_loss']:.6f} | {m['roc_auc']:.4f} | {m['accuracy']:.1%} | "
-                     f"{comparison['brier_difference']:+.6f} [{low:+.6f}, {high:+.6f}] |")
-    lines += ["", "## Protocol", "",
-              "The original TabPFN-2.5 result used fixed pretrained weights and all 13,457 TRAIN games as context, "
-              "with four estimators on Apple MPS. Its Brier difference versus boosting was -0.002500 "
-              "(paired 95% interval [-0.005122, +0.000148]); this did not establish an advantage.", "",
-              "The adaptation study uses the official TabPFN unsupervised generation and fine-tuning tools. "
-              "Synthetic-only and combined share 1,024 generated rows, using a deterministic sample of "
-              "1,024 real 2012–22 TRAIN games as the generator context. The continuous regressor checkpoint "
-              "could not be downloaded (HuggingFace TLS timeouts; official fallback HTTP404), so the official "
-              "classifier-only joint sampler uses up to eight TRAIN-fitted quantile bins per primitive feature. "
-              "Bin medians are decoded and engineered arithmetic/missingness identities reconstructed. This is "
-              "a coarse binned generation experiment, not an evaluation of the continuous-regressor generator. "
-              "Fine-tuning uses the earlier TRAIN seasons for weight updates and "
-              "the 2023–24 TRAIN season for checkpoint selection by log loss. Final prediction context includes "
-              "all original TRAIN games, plus the same synthetic rows in augmentation arms. "
-              "Both fine-tuning arms use the same fixed training settings and budget.", "",
-              "Fine-tuning is bounded to five epochs, learning rate 1e-5, 256-row meta-batches, one estimator "
-              "during updates/inner validation, patience two, and four estimators for final prediction. "
-              "The selected checkpoint may remain the original pretrained weights if no epoch improves "
-              "inner-TRAIN log loss; per-run metadata records that explicitly.", "",
-              "Official documentation: [data generation](https://docs.priorlabs.ai/capabilities/data-generation), "
-              "[fine-tuning](https://docs.priorlabs.ai/capabilities/fine-tuning).", "",
-              "Intervals use 2,000 paired ET-calendar-day bootstrap replicates. These are exploratory, "
-              "unadjusted comparisons of three variants, conditional on the fitted models; they do not include "
-              "training/generation seed uncertainty or dependence across days. DEV had already been inspected "
-              "and used to select the booster. Synthetic rows are model-generated examples, not new observed games.", "",
-              "Frozen baseline forecasts are in the shared `predictions.parquet` (records in `reports/tabpfn/dev/`); experiment manifests, "
-              "separate synthetic features/labels, training checkpoints and per-game predictions are under "
-              "`data/processed/tabpfn/adaptation/`. Recompute scores with `validate_tabpfn.py --variant <name>`.", ""]
-    (report / "findings.md").write_text("\n".join(lines))
+        path = root / variant / "run.json"
+        if not path.exists():
+            continue
+        validate_adaptation(variant)
+        record = json.loads(path.read_text())
+        training = record["training"]
+        if training:
+            training["real_fit_games"] = len(training.pop("fit_game_ids"))
+            training["validation_games"] = len(training.pop("validation_game_ids"))
+        record["complete_audit_path"] = str(path.relative_to(ROOT))
+        record["complete_audit_sha256"] = sha256(path)
+        variants[variant] = record
+    write_json(repo_path(base["report_dir"]) / "metrics.json", {
+        "baseline": baseline, "adaptation": variants,
+        "report_scope": "Summary; complete membership and training provenance remain in the hash-bound local run artifacts."})
     print(json.dumps({name: run["primary_comparison"] for name, run in variants.items()}, indent=2))
 
 
@@ -909,12 +862,12 @@ def prepare_notes():
           f"{len(FEATURE_NAMES)} stats + {len(names)} text/coverage features", flush=True)
 
 
-def load_notes():
+def load_notes(*, saved_run=False):
     settings, base, output, artifacts = notes_settings()
     manifest = json.loads((output / "manifest.json").read_text())
     if manifest["settings"] != settings or manifest["model"] != base["model"] or manifest["seed"] != base["seed"]:
         raise ValueError("Notes experiment configuration changed")
-    verify_hashes(manifest["source_sha256"])
+    verify_hashes(manifest["source_sha256"], source_revision=NOTES_REVISION if saved_run else None)
     verify_hashes(manifest["artifact_sha256"])
     dataset = shared_dataset(base)
     original = json.loads((record_directory(base, "dev") / "manifest.json").read_text())

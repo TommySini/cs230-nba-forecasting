@@ -218,7 +218,7 @@ def validate_adaptation(variant):
 
     if variant not in ADAPTATION_VARIANTS:
         raise ValueError("Expected synthetic, finetune or combined; TEST is excluded")
-    protocol, manifest, inputs, labels = load_adaptation()
+    protocol, manifest, inputs, labels = load_adaptation(saved_run=True)
     validate_adaptation_protocol(protocol, manifest, inputs)
     directory = ROOT / "data/processed/tabpfn/adaptation"
     output = directory / variant
@@ -275,7 +275,7 @@ def validate_adaptation(variant):
 
 def validate_notes():
     from run_tabpfn import load_notes, notes_comparison, prediction_digest
-    settings, base, output, dataset, manifest, inputs, text = load_notes()
+    settings, base, output, dataset, manifest, inputs, text = load_notes(saved_run=True)
     run = json.loads((output / "run.json").read_text())
     rows = json.loads((output / "predictions.json").read_text())
     if run.get("status") != "complete" or run.get("stage") != "notes-dev":
