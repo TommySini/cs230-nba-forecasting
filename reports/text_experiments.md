@@ -49,6 +49,15 @@ uses DEV Brier before the 336-game refit and single holdout evaluation.
 The earlier 209-game writer saw some reassigned held-out games and cannot be
 used for this comparison. No held-out result from the new experiment is available.
 
+The superseded 25-game DEV pilot completed report generation and encoding with
+that earlier writer. All 75 sections stopped naturally; the 25×5120 vectors are
+finite and normalized. Exact source-request hashes, report rendering and writer
+identity passed verification. The legacy vector archive contains no writer hash;
+its provenance is established by the saved traces and checksum-pinned worker
+inputs. Its worker terminated, the fleet expired, and usage was reconciled to a
+$2.20 estimate including ancillary costs. These are pilot artifacts only, saved
+under `runs/full_forecast/dev/`; no outcomes were scored.
+
 An initial assistant spot review of all three targets for `espn:400489436` and
 `espn:400579267` found source-grounding errors. The Indiana target converts two
 consecutive series wins into two home wins, which its supplied excerpt does not

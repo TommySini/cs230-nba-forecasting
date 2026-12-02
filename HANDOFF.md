@@ -3,18 +3,15 @@
 ## Current work as of December 2, 2026
 
 The active experiment uses the locked **277 TRAIN / 59 DEV / 60 TEST** cohort in
-`runs/full_forecast/report_cohort.json`. The Stanford subscription teacher is
-paused under `runs/full_forecast/mixed/` at the Stanford five-hour subscription
-limit, with a reset at **3:10 p.m. Pacific on December 2**. The 22:33 UTC check
-verified 55 of 108 website TRAIN games with three completed sections each,
-223 saved `claude-sonnet-4-6` responses, and the unchanged 507 sections from
-169 PDF TRAIN games. The writer exited and its `.writer.lock` is free. Resume
-after the reset, rechecking the lock and reusing the saved requests and responses.
-Completion requires 831 rows with three distinct roles for every exact TRAIN ID;
-the gold file is still absent. The original `/tmp/mixed-queue.sh` is waiting for
-complete gold and AWS sign-in before invoking the idempotent `launch_fit.py`.
-AWS still returns an expired-session error. The existing `aws login` process
-is open; the prior fleet's post-expiry termination and artifacts remain unverified.
+`runs/full_forecast/report_cohort.json`. The Stanford subscription teacher resumed
+under `runs/full_forecast/mixed/` at 23:18 UTC after the five-hour limit reset.
+The 23:39 UTC check verified 62 of 108 website TRAIN games with three completed
+sections each, 252 saved `claude-sonnet-4-6` responses, and the unchanged 507
+sections from 169 PDF TRAIN games. Writer PID 94971 holds `.writer.lock`; do not
+start another writer. Completion requires 831 rows with three distinct roles
+for every exact TRAIN ID; the gold file is still absent. The original
+`/tmp/mixed-queue.sh` is waiting for complete gold before invoking the idempotent
+`launch_fit.py`. Both local `cs230` and connected AWS MCP authentication now work.
 See `runs/full_forecast/mixed/monitor-status.json` for timestamped local checks
 and the initial two-game spot review. Citation, player-attribution and availability
 errors remain in the preserved targets; the spot review is not human approval.
@@ -22,9 +19,14 @@ errors remain in the preserved targets; the spot review is not human approval.
 Follow the [locked protocol](docs/bam_training_first.md#forecast-cohort-and-writer-supervision-decision-december-2):
 verify the clean writer, exclude reassigned DEV/TEST games from supervised
 boosting, generate ordinary reports and full vectors, select the head on DEV,
-then refit on 336 and evaluate the 60-game holdout once. Monitor the old
-`cs230-dev-report-vectors` fleet through termination and reconcile its reservation;
-its vectors are pilot artifacts. Keep this experiment's automation active until
+then refit on 336 and evaluate the 60-game holdout once. The old
+`cs230-dev-report-vectors` pilot is verified and reconciled: 25 reports, 75
+naturally completed sections and finite normalized 25×5120 vectors. Its sole
+worker terminated at 20:11:32 UTC, the fleet is deleted and no EBS volumes remain
+in `us-east-1`. The $2.20 estimate includes a $1 ancillary allowance; the ledger
+has $123.17 available under the $200 cap, not an invoice balance. Pilot artifacts
+and checks are under `runs/full_forecast/dev/`; do not reuse its old-writer vectors
+for the mixed cohort. Keep this experiment's automation active until
 final verification. Do not start another local writer or duplicate paid jobs.
 
 The earlier 209-game scout and report-network diagnostic is complete, with
