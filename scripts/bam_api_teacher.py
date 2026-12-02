@@ -194,7 +194,8 @@ def validate_training_request(request, registry, *, targets=None, purpose='train
         teams = {'Home team': [game['home_abbr']], 'Away team': [game['away_abbr']],
                  'Matchup': [game['home_abbr'], game['away_abbr']]}
         _require(payload.get('publishers') == teams[role] and payload.get('pregame_evidence')
-                 and payload.get('training_only_postmortem') and payload.get('original_section'),
+                 and payload.get('training_only_postmortem')
+                 and (payload.get('original_section') or payload.get('target_mode') == 'direct'),
                  "Each scout rewrite needs its own evidence, original section and training postmortem")
     if stage in ('gold', 'concept_labels'):
         modules = payload.get('forecasting_context',{}).get('researcher_outputs',[])

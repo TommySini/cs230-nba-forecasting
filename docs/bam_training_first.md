@@ -3,6 +3,18 @@
 Use six TRAIN games with full notes from both teams for the AWS inspection pilot. Review the original scouting sections, a shared postmortem, the three proposed rewrites, runtime and cost before the 16–32-game learning diagnostic.
 Use the fixed splits and frozen inputs. Defer DEV and exclude TEST from this phase.
 
+## Full teacher-first run
+
+The production supervision pool contains 209 forecast-eligible TRAIN games. Keep
+the 48 approved targets from the 16-game pilot. For each remaining game, use
+`bam_pilot.py direct-teacher` to produce one normalized postmortem and three
+pregame report targets directly. Pregame page excerpts come from the relevant
+team packet for each team role and from both packets for the matchup role.
+The teacher can read the postmortem. Each student example contains the
+pregame messages and the target prose. Fit Qwen from the base checkpoint on
+the combined 627 examples. Use `teacher_first: true` in the scouting request
+configuration to reproduce the direct-target prompt at inference.
+
 ## Model and review
 
 1. Select individual games across all TRAIN seasons from the [verified two-team index](../data/supplements/opponent_notes/pairs.csv).

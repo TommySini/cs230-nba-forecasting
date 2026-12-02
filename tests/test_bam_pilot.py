@@ -101,6 +101,20 @@ class PilotEndToEndTests(unittest.TestCase):
             game["sources"].append(away)
         cls.config = ready_config()
 
+    def test_teacher_first_inference_reuses_exact_pregame_messages(self):
+        games = {"g0": self.games["g0"]}
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(pilot.stage_research(temp, self.config, games)["round"])
+            spec = pilot.read_json(directory / "request.json")
+            spec["config"]["teacher_first"] = True
+            game = spec["games"][0]
+            expected = [pilot.direct_scout_messages(game, game["packets"], role)[0]
+                        for role in research.SCOUT_ROLES]
+            def final(batch, limit):
+                self.assertEqual(batch, expected)
+                return [{"text": "scout report", "finish_reason": "stop"} for _ in batch]
+            pilot.generate_scouting(directory, spec, str.split, self.fail, generate_final=final)
+
     def test_production_writer_keeps_base_reads_and_adapts_all_three_final_sections(self):
         games = {"g0": self.games["g0"]}
         with tempfile.TemporaryDirectory() as temp:
