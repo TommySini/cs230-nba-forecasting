@@ -15,6 +15,17 @@ pregame messages and the target prose. Fit Qwen from the base checkpoint on
 the combined 627 examples. Use `teacher_first: true` in the scouting request
 configuration to reproduce the direct-target prompt at inference.
 
+The full run hands off to Qwen through the AWS Step Functions execution
+`cs230-full-scout-fit/teacher-to-fit-209` in `us-east-1`. It polls the Oregon
+teacher completion receipt every two minutes, verifies the 209 game IDs and
+all three roles, then requests one GPU across the eligible subnets. The GPU
+checks the training file digest, saves optimizer checkpoints, and uploads the
+fitted adapter and training receipt. The workflow allows one replacement
+worker to resume after an interruption. Each attempt has a six-hour external
+shutdown limit. The local execution ARN, storage prefixes, and deployed stack
+specification are under `runs/full_forecast/fit/`. The Paradev babysitter
+checks both stages every 15 minutes and handles failures requiring investigation.
+
 ## Model and review
 
 1. Select individual games across all TRAIN seasons from the [verified two-team index](../data/supplements/opponent_notes/pairs.csv).
