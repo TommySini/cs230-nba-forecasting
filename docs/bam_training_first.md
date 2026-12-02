@@ -3,9 +3,9 @@
 Use six TRAIN games with full notes from both teams for the AWS inspection pilot. Review the original scouting sections, a shared postmortem, the three proposed rewrites, runtime and cost before the 16–32-game learning diagnostic.
 Use the fixed splits and frozen inputs. Defer DEV and exclude TEST from this phase.
 
-## Full teacher-first run
+## Earlier PDF-only teacher run
 
-The production supervision pool contains 209 forecast-eligible TRAIN games. Keep
+The earlier PDF-only supervision pool contained 209 forecast-eligible TRAIN games. Keep
 the 48 approved targets from the 16-game pilot. For each remaining game, use
 `bam_pilot.py direct-teacher` to produce one normalized postmortem and three
 pregame report targets directly. Pregame page excerpts come from the relevant
@@ -53,18 +53,27 @@ Reproduce the manifest with
 The ordered space-separated game ID and split lines, each newline-terminated,
 hash to `90c38fdc4a09fc6280ec102519fbd792c1ae82cb69edfbeef24d9c4d90ba15fc` (SHA-256).
 
-The earlier 209-game adapter saw 11 new DEV and 29 new TEST games.
-Train replacement writers from the pinned base checkpoint, using only gold
-from the new TRAIN set. The PDF writer can reuse 507 existing targets for 169
-games. A mixed writer adds 324 targets from 108 TRAIN website games (831 total).
-Compare fixed-writer heads on 169 versus 277 games; compare PDF and mixed
-writers at 277 head-training games. Regenerate the reports and vectors with
-each corresponding clean writer. Treat earlier writer outputs as pilot artifacts.
-Use Stanford Claude Code Sonnet 4.6 as the preferred new teacher, recording
-the model ID, provider and exact prompts. Use matched TRAIN examples for
-human comparison; recurring material differences in factual grounding or
-use of hindsight justify switching to the established Bedrock path. Do not
-treat different phrasing alone as a reason to change providers.
+The selected experiment fits one mixed-source writer from the pinned Qwen base.
+The earlier 209-game adapter saw 11 new DEV and 29 new TEST games. Reuse the
+507 existing teacher sections for the 169 retained PDF games; generate 108
+TRAIN postmortems and 324 new sections for website games, giving 831 targets.
+Generate the new targets with `bam_pilot.py direct-teacher --stanford`,
+using the verified Stanford first-party Claude Code seat, exact Sonnet 4.6
+model ID, isolated sessions, and the direct teacher prompts. Preserve the
+provider and per-request receipts. The three matched TRAIN comparisons cover
+home, away and matchup roles. Brooklyn's Stanford section inverted the meaning
+of the 33–45 series record; the Philadelphia Bedrock section inferred Embiid's
+absence from inadequate pregame evidence. Both Detroit–Charlotte sections
+emphasized the documented Cunningham absence. Their differences do not
+establish a systematic provider effect. Keep the prompts and the 507 retained
+targets. Review the first mixed-source outputs manually.
+
+Use the clean 277-game adapter for the full-vector head experiment.
+Compare a 20→8 head, a smaller 12→4 head, and the 20→8 head with 30% dropout;
+use the same 5,120 input coordinates, boosting offset, fixed seed, TRAIN-only
+feature scaling, optimizer, and update budget. Select by DEV Brier, with
+results split out by source format. Keep the held-out outcomes sealed until
+the selection and final refit are recorded.
 Before evaluating a hybrid head, exclude reassigned DEV/TEST games from
 all supervised upstream fits, including the booster used for prior probabilities.
 Audit hyperparameter selection and prior inspection when interpreting the holdout.

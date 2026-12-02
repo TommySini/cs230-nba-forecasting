@@ -50,7 +50,7 @@ def handler(event, context):
             return {"status": "waiting_for_fitted_writer"}
         training = json.loads(read(upstream + "/training.json"))
         digest = training["adapter_files_sha256"]
-        if (len(expected) != 209 or set(training["training_game_ids"]) != expected
+        if (len(expected) != int(os.environ.get("EXPECTED_GAMES", "209")) or set(training["training_game_ids"]) != expected
                 or training["rows"] != 3 * len(expected) or len(digest) != 64):
             raise ValueError("Writer fit receipt differs from requested TRAIN games")
     else:
@@ -62,7 +62,7 @@ def handler(event, context):
         rows = [json.loads(line) for line in raw.splitlines()]
         pairs = {(r["game_id"],r["module"]) for r in rows}
         required = {(gid,role) for gid in expected for role in ("Home team","Away team","Matchup")}
-        if (pairs != required or len(rows) != len(required) or len(expected) != 209 or
+        if (pairs != required or len(rows) != len(required) or len(expected) != int(os.environ.get("EXPECTED_GAMES", "209")) or
             any(r["split"] != "train" or [m["role"] for m in r["messages"]] != ["system","user","assistant"] for r in rows)):
             raise ValueError("Teacher examples differ from the selected TRAIN games and roles")
         digest = hashlib.sha256(raw).hexdigest()
