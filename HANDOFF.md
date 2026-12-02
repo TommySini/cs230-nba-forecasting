@@ -4,13 +4,17 @@
 
 The active experiment uses the locked **277 TRAIN / 59 DEV / 60 TEST** cohort in
 `runs/full_forecast/report_cohort.json`. The Stanford subscription teacher is
-running under `runs/full_forecast/mixed/`, using `claude-sonnet-4-6` for 108
-website TRAIN games and reusing exactly 507 sections from 169 PDF TRAIN games.
-Completion requires 831 rows with three distinct roles for every exact TRAIN ID.
-The local teacher owns `.writer.lock`; `/tmp/mixed-queue.sh` is waiting for the
-complete gold file and AWS sign-in before invoking the idempotent `launch_fit.py`.
-The December 2 midday check received an expired-session error from AWS. An
-existing `aws login` process was open; current AWS state remains unverified.
+paused under `runs/full_forecast/mixed/` at the Stanford five-hour subscription
+limit, with a reset at **3:10 p.m. Pacific on December 2**. The 22:33 UTC check
+verified 55 of 108 website TRAIN games with three completed sections each,
+223 saved `claude-sonnet-4-6` responses, and the unchanged 507 sections from
+169 PDF TRAIN games. The writer exited and its `.writer.lock` is free. Resume
+after the reset, rechecking the lock and reusing the saved requests and responses.
+Completion requires 831 rows with three distinct roles for every exact TRAIN ID;
+the gold file is still absent. The original `/tmp/mixed-queue.sh` is waiting for
+complete gold and AWS sign-in before invoking the idempotent `launch_fit.py`.
+AWS still returns an expired-session error. The existing `aws login` process
+is open; the prior fleet's post-expiry termination and artifacts remain unverified.
 See `runs/full_forecast/mixed/monitor-status.json` for timestamped local checks
 and the initial two-game spot review. Citation, player-attribution and availability
 errors remain in the preserved targets; the spot review is not human approval.
