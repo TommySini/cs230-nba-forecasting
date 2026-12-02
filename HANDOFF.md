@@ -14,6 +14,9 @@ evaluation. [Methods and limitations](reports/text_experiments.md#scout-and-repo
 Artifacts are under `runs/full_forecast/{fit,reports}/`; each workflow receipt
 pins its AWS execution and S3 prefixes. The verification and operating record is
 [monitor-status.json](runs/full_forecast/fit/monitor-status.json).
+Both workflows succeeded, both GPU workers terminated and their root volumes
+were deleted. Usage estimates are reconciled; only the training babysitter is
+disabled. Pregame-note collection and the GitHub checkpoint remain enabled.
 Review the preserved prose defects before planning a held-out comparison:
 one matchup section repeats to the token cap (`espn:401469090`), and a spot
 review flagged a team-record attribution error (`espn:400489136`). The prior

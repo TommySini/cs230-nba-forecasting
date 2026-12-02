@@ -3,7 +3,7 @@
 The current TabPFN notes comparison and three historical small pilots found
 **no demonstrated improvement from adding pregame text**. These results concern
 the tested representations, not whether text can ever add predictive value.
-The new comparison uses the fixed season splits and 182 DEV games. The older
+The TabPFN comparison uses the fixed season splits and 182 DEV games. The older
 pilots used different splits and only 14–18 TEST games each. The full BAM
 forecaster with joint probability and explanation training has not yet run.
 
