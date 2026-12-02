@@ -48,8 +48,10 @@ The full statistical baseline scores 0.2058 on 1,137 games. Different cohorts
 explain the slightly different baseline scores.
 
 Three text pilots, each with only 14–18 test games, found no demonstrated gain.
-The full BAM forecaster has not been trained. The 2025–26 season was previously
-inspected, so these are exploratory backtests.
+A separate scout-and-report network has been fitted on 209 TRAIN games and its
+saved head passed a reload check (in-sample Brier 0.123993). It has no held-out
+result yet; the joint probability/explanation forecaster remains untested.
+The 2025–26 season was previously inspected, so these are exploratory backtests.
 
 Read the reports for the methods, exact populations and limitations:
 

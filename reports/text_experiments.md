@@ -7,6 +7,38 @@ The new comparison uses the fixed season splits and 182 DEV games. The older
 pilots used different splits and only 14–18 TEST games each. The full BAM
 forecaster with joint probability and explanation training has not yet run.
 
+## Scout and report-network fit (2026-12-02)
+
+The separate report-network pipeline completed a TRAIN-only fitting diagnostic on
+209 forecast-eligible games with both teams' packets. Qwen2.5-14B was fine-tuned
+for one epoch on 627 teacher targets: three roles per game, including the 48
+approved targets from the 16-game pilot. The completion-only fit took 314
+optimizer steps and recorded mean token cross entropy 1.115443.
+
+The full adapter then generated home, away and matchup sections from the direct
+pregame prompts for these same 209 games. A frozen base reader produced 209
+finite, normalized 5,120-dimensional report vectors. TRAIN-fitted PCA retained
+16 components; these joined the 252 pregame numeric features after imputation
+and standardization. A 16-unit neural head learned a correction to the boosting
+logit for 60 epochs with Brier loss.
+
+The saved head scored **TRAIN Brier 0.123993**, log loss **0.411148** and accuracy
+**84.69%**. Reloading the saved vectors, preprocessing and head on the local CPU
+without refitting reproduced every recorded metric within `1e-6`. Exact game
+IDs, all 627 role prompts and report formatting, adapter identity, vector shape
+and artifact hashes passed validation. Run inputs and results are under local
+`runs/full_forecast/{fit,reports}/`; the validation record is
+`runs/full_forecast/fit/monitor-status.json`, and each workflow receipt identifies
+its S3 source.
+
+These are in-sample diagnostics: the scout and head both learned from these
+TRAIN games. No DEV, TEST or prospective games were evaluated, and no matched
+stats-only head comparison was made. This run does not establish forecasting
+improvement. Provenance checks also do not certify prose quality: 626 sections
+stopped naturally, while the matchup section for `espn:401469090` repeated text
+until its 4,096-token limit. A spot review also flagged a team-record attribution
+error for `espn:400489136`. Both original outputs are preserved for review.
+
 ## TabPFN plus game notes (2026-11-10)
 
 This local experiment asks whether lexical features from admitted pregame notes
@@ -166,11 +198,12 @@ historical season untouched.
 
 ## What the next experiment must establish
 
-The immediate unanswered question is whether the intended BAM implementation can
-learn on a small, audited TRAIN cohort at all. The existing
-[TRAIN-first plan](../docs/bam_training_first.md) starts with 16–32 TRAIN games,
-reviewed research and gold, a frozen statistical forecast, and bounded spending.
-It defers DEV and excludes TEST. No new split or result is implied here.
+The report-network pipeline now passes an in-sample fitting and reload check.
+The unanswered question is whether its reports improve forecasts beyond matched
+statistical controls on games outside scout and head training. The separate
+joint probability/explanation objective remains untested. Follow the
+[TRAIN-first plan](../docs/bam_training_first.md), review the preserved prose
+defects, and keep DEV and TEST deferred until a later evaluation is authorized.
 
 TRAIN-only postgame information may guide target explanations, while the actual
 forecast input remains the ordinary pregame brief. Reviewed gold is supervision,
