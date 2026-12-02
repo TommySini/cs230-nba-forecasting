@@ -851,19 +851,9 @@ def _offset(rows):
 
 
 
-def fit_report_network(root, config):
-    """Fit a home-win network from the approved scout's prose and TRAIN game outcomes."""
+def encode_report_vectors(root, config, rows):
     import numpy as np
     import torch
-    from sklearn.decomposition import PCA
-    from sklearn.impute import SimpleImputer
-    from sklearn.preprocessing import StandardScaler
-    from joblib import dump
-    root = Path(root)
-    rows = read_rows(root / 'head_inputs.jsonl')
-    labels = _labels(root, 'train', [r['game_id'] for r in rows])
-    if len(rows) < 2 or any(r['split'] != 'train' for r in rows):
-        raise ValueError('Report network fitting requires TRAIN-only rows')
     model, tokenizer = _load_model(config)
     vectors = []
     for row in rows:
@@ -882,6 +872,108 @@ def fit_report_network(root, config):
     del model
     _release()
     np.savez_compressed(root / 'report_vectors.npz', game_ids=[r['game_id'] for r in rows], embeddings=vectors)
+    return np.stack(vectors)
+
+
+def forecast_dev_heads(root, config):
+    """Freeze predictions for the fixed DEV cohort before scoring any outcomes."""
+    import joblib
+    import numpy as np
+    import torch
+
+    train = read_rows(root / 'head_inputs.jsonl')
+    dev = read_rows(root / 'head_dev.jsonl')
+    ids = [r['game_id'] for r in train]
+    dev_ids = [r['game_id'] for r in dev]
+    if (len(set(ids)) != len(ids) or len(set(dev_ids)) != len(dev_ids) or set(ids) & set(dev_ids)
+            or any(r['split'] != 'train' for r in train) or any(r['split'] != 'dev' for r in dev)):
+        raise ValueError('Invalid TRAIN or DEV cohort')
+    labels = _labels(root, 'train', ids)
+    saved = np.load(root / 'train_vectors.npz')
+    if list(saved['game_ids']) != ids:
+        raise ValueError('Training vector order changed')
+    dev_vectors = encode_report_vectors(root, config, dev)
+    prep = joblib.load(root / 'report_preprocess.joblib')
+
+    def inputs(rows, vectors):
+        names = prep['names']
+        if any(set(row['features']) != set(names) for row in rows):
+            raise ValueError('Unexpected forecast feature schema')
+        numeric = prep['imputer'].transform([[row['features'][k] for k in names] for row in rows])
+        text = prep['reduction'].transform(vectors)
+        matrix = prep['scaler'].transform(np.column_stack([numeric, text]))
+        return (torch.tensor(matrix, dtype=torch.float32),
+                torch.logit(torch.tensor([r['p_boost'] for r in rows], dtype=torch.float32)))
+
+    x, prior = inputs(train, saved['embeddings'])
+    dx, dp = inputs(dev, dev_vectors)
+    y = torch.tensor([labels[g] for g in ids], dtype=torch.float32)
+    predictions = {g: {'boosting': row['p_boost']} for g, row in zip(dev_ids, dev)}
+    train_scores = {'boosting': metrics([r['p_boost'] for r in train], y.int().tolist())}
+    for name, units, dropout, decay in [('original', 16, 0, .01), ('smaller', 4, 0, .01),
+                                        ('regularized', 16, .30, .10), ('stats_only', 16, 0, .01)]:
+        width = len(prep['names']) if name == 'stats_only' else x.shape[1]
+        torch.manual_seed(230)
+        layers = [torch.nn.Linear(width, units), torch.nn.ReLU()]
+        if dropout:
+            layers.append(torch.nn.Dropout(dropout))
+        head = torch.nn.Sequential(*layers, torch.nn.Linear(units, 1))
+        if name == 'original':
+            head.load_state_dict(torch.load(root / 'report_head.pt', map_location='cpu', weights_only=True))
+        else:
+            torch.nn.init.zeros_(head[-1].weight)
+            torch.nn.init.zeros_(head[-1].bias)
+            optimizer = torch.optim.AdamW(head.parameters(), lr=.001, weight_decay=decay)
+            for _ in range(60):
+                optimizer.zero_grad()
+                (torch.sigmoid(prior + head(x[:, :width]).flatten()) - y).square().mean().backward()
+                optimizer.step()
+            torch.save(head.state_dict(), root / f'{name}.pt')
+        head.eval()
+        with torch.inference_mode():
+            train_scores[name] = metrics(torch.sigmoid(prior + head(x[:, :width]).flatten()).tolist(), y.int().tolist())
+            probs = torch.sigmoid(dp + head(dx[:, :width]).flatten()).tolist()
+        for gid, prob in zip(dev_ids, probs, strict=True):
+            predictions[gid][name] = prob
+    write_json(root / 'dev_predictions.json', predictions)
+    write_json(root / 'train_comparison.json', train_scores)
+    return {'dev_predictions': len(predictions)}
+
+
+def score_dev_heads(root, config):
+    """Join frozen DEV forecasts with outcomes after all writers and heads finish."""
+    predictions = json.loads((root / 'dev_predictions.json').read_bytes())
+    rows = read_rows(root / 'head_dev.jsonl')
+    ids = [row['game_id'] for row in rows]
+    if len(ids) != len(set(ids)) or set(ids) != set(predictions):
+        raise ValueError('DEV predictions differ from the eligible games')
+    labels = _labels(root, 'dev', ids)
+    cohort = {r['game_id']: r for r in read_rows(root / 'dev_dates.jsonl')}
+    outcomes = [labels[gid] for gid in ids]
+    comparison = {}
+    for name in ('boosting', 'stats_only', 'original', 'smaller', 'regularized'):
+        probs = [predictions[gid][name] for gid in ids]
+        paired_rows = [dict(row, game_date_et=cohort[row['game_id']]['game_date_et']) for row in rows]
+        comparison[name] = dict(metrics(probs, outcomes),
+                                paired_vs_boost=paired_date_bootstrap(paired_rows, probs, labels))
+    write_json(root / 'dev_comparison.json', comparison)
+    return comparison
+
+
+def fit_report_network(root, config):
+    """Fit a home-win network from the approved scout's prose and TRAIN game outcomes."""
+    import numpy as np
+    import torch
+    from sklearn.decomposition import PCA
+    from sklearn.impute import SimpleImputer
+    from sklearn.preprocessing import StandardScaler
+    from joblib import dump
+    root = Path(root)
+    rows = read_rows(root / 'head_inputs.jsonl')
+    labels = _labels(root, 'train', [r['game_id'] for r in rows])
+    if len(rows) < 2 or any(r['split'] != 'train' for r in rows):
+        raise ValueError('Report network fitting requires TRAIN-only rows')
+    vectors = encode_report_vectors(root, config, rows)
     reduction = PCA(n_components=min(16, len(rows)-1), random_state=230)
     text = reduction.fit_transform(np.stack(vectors))
     names = sorted(rows[0]['features'])
@@ -1453,7 +1545,7 @@ def smoke_resume(run_dir, config):
 def main():
     global _WORKER_DEADLINE
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--stage',required=True,choices=['report-network','research-train','research-generate','research-repair','encode','forecast-train','evaluate','smoke','smoke-resume'])
+    parser.add_argument('--stage',required=True,choices=['score-dev-heads','dev-heads','report-network','research-train','research-generate','research-repair','encode','forecast-train','evaluate','smoke','smoke-resume'])
     parser.add_argument('--run-dir',type=Path,required=True)
     parser.add_argument('--config',type=Path,required=True)
     parser.add_argument('--budget-seconds',type=int)
@@ -1462,7 +1554,7 @@ def main():
     if args.budget_seconds is not None:
         if not 180 <= args.budget_seconds <= 21300: raise ValueError('Invalid bounded worker runtime')
         _WORKER_DEADLINE = time.monotonic() + args.budget_seconds
-    functions = {'report-network':fit_report_network,'research-train':train_research,'research-generate':generate_research,'encode':encode_reports,
+    functions = {'score-dev-heads':score_dev_heads,'dev-heads':forecast_dev_heads,'report-network':fit_report_network,'research-train':train_research,'research-generate':generate_research,'encode':encode_reports,
                  'forecast-train':train_forecaster,'evaluate':evaluate,'smoke':smoke_training,'smoke-resume':smoke_resume,'research-repair':repair_research}
     print(json.dumps(functions[args.stage](args.run_dir,config),indent=2),flush=True)
 
