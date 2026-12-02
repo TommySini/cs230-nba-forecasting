@@ -24,7 +24,17 @@ fitted adapter and training receipt. The workflow allows one replacement
 worker to resume after an interruption. Each attempt has a six-hour external
 shutdown limit. The local execution ARN, storage prefixes, and deployed stack
 specification are under `runs/full_forecast/fit/`. The Paradev babysitter
-checks both stages every 15 minutes and handles failures requiring investigation.
+checks the fit and its downstream report workflow every 15 minutes while the host is available.
+
+The independent AWS workflow `cs230-full-scout-reports/fit-to-reports-and-head-209`
+waits for the 209-game fit receipt. It passes the fitted adapter digest to the report
+worker, which verifies the downloaded weights and writes the three pregame sections
+using the direct-target prompts. It restores completed reports from S3 on replacement.
+After report generation, the same worker loads the 209 matched TRAIN feature rows and
+labels, freezes the base encoder, and fits the report network. The output prefix in
+`runs/full_forecast/reports/workflow-receipt.json` contains the reports, vectors,
+preprocessor, trained head and training metrics. Scores from this job describe the
+training sample. AWS owns polling, capacity retries and worker timeouts across both stages.
 
 ## Model and review
 

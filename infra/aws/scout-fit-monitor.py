@@ -43,19 +43,29 @@ def handler(event, context):
         return {"status":"complete"}
     if time.time() >= deadline:
         return {"status":"expired"}
-    if not read(teacher + "/complete.txt"):
-        return {"status":"waiting_for_teacher"}
-    raw = read(teacher + "/research_examples.jsonl")
-    if not raw:
-        raise ValueError("Teacher marker has no training dataset")
-    rows = [json.loads(line) for line in raw.splitlines()]
     expected = set(json.loads(read(fit + "/expected.json")))
-    pairs = {(r["game_id"],r["module"]) for r in rows}
-    required = {(gid,role) for gid in expected for role in ("Home team","Away team","Matchup")}
-    if (pairs != required or len(rows) != len(required) or len(expected) != 209 or
-        any(r["split"] != "train" or [m["role"] for m in r["messages"]] != ["system","user","assistant"] for r in rows)):
-        raise ValueError("Teacher examples differ from the selected TRAIN games and roles")
-    digest = hashlib.sha256(raw).hexdigest()
+    upstream = os.environ.get("UPSTREAM_FIT")
+    if upstream:
+        if not read(upstream + "/complete.txt"):
+            return {"status": "waiting_for_fitted_writer"}
+        training = json.loads(read(upstream + "/training.json"))
+        digest = training["adapter_files_sha256"]
+        if (len(expected) != 209 or set(training["training_game_ids"]) != expected
+                or training["rows"] != 3 * len(expected) or len(digest) != 64):
+            raise ValueError("Writer fit receipt differs from requested TRAIN games")
+    else:
+        if not read(teacher + "/complete.txt"):
+            return {"status":"waiting_for_teacher"}
+        raw = read(teacher + "/research_examples.jsonl")
+        if not raw:
+            raise ValueError("Teacher marker has no training dataset")
+        rows = [json.loads(line) for line in raw.splitlines()]
+        pairs = {(r["game_id"],r["module"]) for r in rows}
+        required = {(gid,role) for gid in expected for role in ("Home team","Away team","Matchup")}
+        if (pairs != required or len(rows) != len(required) or len(expected) != 209 or
+            any(r["split"] != "train" or [m["role"] for m in r["messages"]] != ["system","user","assistant"] for r in rows)):
+            raise ValueError("Teacher examples differ from the selected TRAIN games and roles")
+        digest = hashlib.sha256(raw).hexdigest()
     if old and old["digest"] != digest:
         raise ValueError("Training data changed between attempts")
     pending = old and "pool" in old
