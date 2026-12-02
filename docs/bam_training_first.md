@@ -99,15 +99,10 @@ training sample. AWS owns polling, capacity retries and worker timeouts across b
 
 ## Validation and prospective evaluation
 
-For the 25 paired-note 2024–25 DEV games, freeze the 209-game adapter,
-the TRAIN-fitted imputer, scaler, and PCA, and the 209-game encoder recipe.
-Compare the saved 16-unit head, a 4-unit head, and a 16-unit head with
-30% hidden dropout and AdamW weight decay of 0.10. Run a 16-unit stats-only
-control and the frozen boosting forecast on the same games. All new heads
-use seed 230, 60 full-batch TRAIN updates, and the original Brier-loss
-correction to the boosting logit. The AWS worker saves per-game probabilities
-before DEV labels are joined. Report paired date-bootstrap Brier differences
-against boosting. Treat model selection on 25 games as exploratory.
+The 25 paired-note 2024–25 DEV games use the frozen 209-game writer and the same
+frozen report encoder as TRAIN. Save the three pregame sections and the full
+5,120-dimensional vector per game. The PCA comparison was canceled before
+GPU allocation. Downstream head architecture is pending discussion.
 
 Keep the researcher frozen for the timing trial. Fix the pilot settings before
 examining DEV. If later training needs model selection, predeclare a small set
