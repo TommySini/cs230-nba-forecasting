@@ -284,7 +284,7 @@ def stage_research(run, config, games=None):
     return {"games": len(games), "round": str(directory)}
 
 
-def generate_scouting(round_dir, spec, encode, generate):
+def generate_scouting(round_dir, spec, encode, generate, *, generate_final=None):
     from local_research import chat_messages, research as write_report
     from bam_training import write_json as save_trace
     output = Path(round_dir) / "output"
@@ -304,7 +304,8 @@ def generate_scouting(round_dir, spec, encode, generate):
             requests = [{"role": role, **context, "messages": chat_messages(prompt), "max_tokens": limit}
                         for role, prompt in prompts.items()]
             if offset == len(calls):
-                responses = generate([r["messages"] for r in requests], limit)
+                writer = generate_final if generate_final is not None and "publisher" not in context else generate
+                responses = writer([r["messages"] for r in requests], limit)
                 _require(len(responses) == len(requests), "Incomplete GPU batch")
                 for req, response in zip(requests, responses, strict=True):
                     _require(isinstance(response["text"], str) and response["text"].strip()
@@ -326,7 +327,7 @@ def generate_scouting(round_dir, spec, encode, generate):
     return {"reports": len(spec["games"])}
 
 
-def stage_infer(round_dir, snapshot_path, *, cpu_offload_gb=0, writer_adapter=None):
+def stage_infer(round_dir, snapshot_path, *, cpu_offload_gb=0, writer_adapter=None, adapted_only=False):
     from time import monotonic
     from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
@@ -356,6 +357,14 @@ def stage_infer(round_dir, snapshot_path, *, cpu_offload_gb=0, writer_adapter=No
                  "prompt_tokens": len(ids), "output_tokens": len(r.outputs[0].token_ids), "batch_seconds": seconds}
                 for r, ids in zip(results, inputs, strict=True)]
 
+    if adapted_only:
+        from bam_training import _adapter_hash
+        from vllm.lora.request import LoRARequest
+        _require(writer_adapter is not None, "Adapted-only inference requires a writer adapter")
+        spec["config"]["writer_adapter_sha256"] = _adapter_hash(writer_adapter)
+        adapter = LoRARequest("scout_writer", 1, str(writer_adapter.resolve()))
+        return generate_scouting(directory, spec, tokenizer.encode, generate,
+                                 generate_final=lambda batch, limit: generate(batch, limit, adapter))
     result = generate_scouting(directory, spec, tokenizer.encode, generate)
     if writer_adapter is not None:
         from vllm.lora.request import LoRARequest
@@ -934,6 +943,7 @@ def main():
     parser.add_argument("--snapshot-path", type=Path, help="downloaded checkpoint directory (infer)")
     parser.add_argument("--cpu-offload-gb", type=int, default=0, help="vLLM weight offload for smaller GPUs")
     parser.add_argument("--writer-adapter", type=Path, help="infer: compare adapted and original final writers on identical passages")
+    parser.add_argument("--adapted-only", action="store_true", help="Use the approved adapter for each final section")
     parser.add_argument("--game-id", help="limit teacher generation to this selected TRAIN game")
     parser.add_argument("--dry-run", action="store_true", help="teacher: write requests and worst-case cost only")
     parser.add_argument("--retry-throttled", action="store_true", help="teacher: retry previously rate-limited calls")
@@ -946,7 +956,7 @@ def main():
     stages = {"export-scouts": lambda: export_scout_examples(args.run, args.decisions), "check": lambda: {"teacher_blockers": readiness(config)},
               "select": lambda: stage_select(args.run, config), "inspect": lambda: stage_inspect(args.run),
               "research": lambda: stage_research(args.run, config),
-              "infer": lambda: stage_infer(args.round, args.snapshot_path, cpu_offload_gb=args.cpu_offload_gb, writer_adapter=args.writer_adapter),
+              "infer": lambda: stage_infer(args.round, args.snapshot_path, cpu_offload_gb=args.cpu_offload_gb, writer_adapter=args.writer_adapter, adapted_only=args.adapted_only),
               "ingest": lambda: stage_ingest(args.run, args.round),
               "rows": lambda: stage_rows(args.run, config),
               "postgame": lambda: stage_postgame(args.run),

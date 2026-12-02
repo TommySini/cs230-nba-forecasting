@@ -850,6 +850,71 @@ def _offset(rows):
     return np.array([math.log(r['p_boost'])-math.log1p(-r['p_boost']) for r in rows])
 
 
+
+def fit_report_network(root, config):
+    """Fit a home-win network from the approved scout's prose and TRAIN game outcomes."""
+    import numpy as np
+    import torch
+    from sklearn.decomposition import PCA
+    from sklearn.impute import SimpleImputer
+    from sklearn.preprocessing import StandardScaler
+    from joblib import dump
+    root = Path(root)
+    rows = read_rows(root / 'head_inputs.jsonl')
+    labels = _labels(root, 'train', [r['game_id'] for r in rows])
+    if len(rows) < 2 or any(r['split'] != 'train' for r in rows):
+        raise ValueError('Report network fitting requires TRAIN-only rows')
+    model, tokenizer = _load_model(config)
+    vectors = []
+    for row in rows:
+        report_path = root / 'output' / row['game_id'].replace(':', '_') / 'research-report.md'
+        trace = json.loads(report_path.with_name('trace.json').read_bytes())
+        if trace['config'].get('writer_adapter_sha256') != config['writer_adapter_sha256']:
+            raise ValueError('Report writer checkpoint differs from approved checkpoint')
+        report = report_path.read_text()
+        ids = tokenizer.encode(report, add_special_tokens=False)
+        if not ids or len(ids) > model.config.max_position_embeddings:
+            raise ValueError('Empty or oversized report')
+        with torch.inference_mode():
+            state = model.base_model(input_ids=torch.tensor([ids], device=model.device),
+                                     use_cache=False).last_hidden_state[0, -1].float()
+            vectors.append(torch.nn.functional.normalize(state, dim=0).cpu().numpy())
+    del model
+    _release()
+    np.savez_compressed(root / 'report_vectors.npz', game_ids=[r['game_id'] for r in rows], embeddings=vectors)
+    reduction = PCA(n_components=min(16, len(rows)-1), random_state=230)
+    text = reduction.fit_transform(np.stack(vectors))
+    names = sorted(rows[0]['features'])
+    if len(names) != 252 or any(sorted(r['features']) != names for r in rows):
+        raise ValueError('Unexpected numeric feature schema')
+    numeric = [[r['features'][k] for k in names] for r in rows]
+    imputer = SimpleImputer(strategy='median', keep_empty_features=True)
+    scaler = StandardScaler()
+    inputs = scaler.fit_transform(np.column_stack([imputer.fit_transform(numeric), text]))
+    x = torch.tensor(inputs, dtype=torch.float32)
+    y = torch.tensor([labels[r['game_id']] for r in rows], dtype=torch.float32)
+    prior = torch.logit(torch.tensor([r['p_boost'] for r in rows], dtype=torch.float32))
+    torch.manual_seed(230)
+    head = torch.nn.Sequential(torch.nn.Linear(x.shape[1], 16), torch.nn.ReLU(), torch.nn.Linear(16, 1))
+    torch.nn.init.zeros_(head[-1].weight)
+    torch.nn.init.zeros_(head[-1].bias)
+    opt = torch.optim.AdamW(head.parameters(), lr=0.001, weight_decay=0.01)
+    for _ in range(60):
+        opt.zero_grad()
+        loss = (torch.sigmoid(prior + head(x).squeeze(-1)) - y).square().mean()
+        loss.backward()
+        opt.step()
+    with torch.no_grad():
+        fitted = torch.sigmoid(prior + head(x).squeeze(-1)).tolist()
+    dump(dict(names=names, imputer=imputer, scaler=scaler, reduction=reduction), root / 'report_preprocess.joblib')
+    torch.save(head.state_dict(), root / 'report_head.pt')
+    result = {'train_games':len(rows), 'feature_count':len(names), 'embedding_dimensions':len(vectors[0]),
+              'report_components':text.shape[1], 'hidden_units':16, 'epochs':60,
+              'train_only_metrics':metrics(fitted,y.int().tolist()), 'writer_adapter_sha256':config['writer_adapter_sha256']}
+    write_json(root / 'report_fit.json', result)
+    return result
+
+
 def fit_frozen_control(features, rows, train_labels, dev_labels, penalties):
     """Original control recipe: log loss + L2, dev Brier; zero correction always competes."""
     import numpy as np
@@ -1388,7 +1453,7 @@ def smoke_resume(run_dir, config):
 def main():
     global _WORKER_DEADLINE
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--stage',required=True,choices=['research-train','research-generate','research-repair','encode','forecast-train','evaluate','smoke','smoke-resume'])
+    parser.add_argument('--stage',required=True,choices=['report-network','research-train','research-generate','research-repair','encode','forecast-train','evaluate','smoke','smoke-resume'])
     parser.add_argument('--run-dir',type=Path,required=True)
     parser.add_argument('--config',type=Path,required=True)
     parser.add_argument('--budget-seconds',type=int)
@@ -1397,7 +1462,7 @@ def main():
     if args.budget_seconds is not None:
         if not 180 <= args.budget_seconds <= 21300: raise ValueError('Invalid bounded worker runtime')
         _WORKER_DEADLINE = time.monotonic() + args.budget_seconds
-    functions = {'research-train':train_research,'research-generate':generate_research,'encode':encode_reports,
+    functions = {'report-network':fit_report_network,'research-train':train_research,'research-generate':generate_research,'encode':encode_reports,
                  'forecast-train':train_forecaster,'evaluate':evaluate,'smoke':smoke_training,'smoke-resume':smoke_resume,'research-repair':repair_research}
     print(json.dumps(functions[args.stage](args.run_dir,config),indent=2),flush=True)
 

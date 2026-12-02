@@ -101,6 +101,20 @@ class PilotEndToEndTests(unittest.TestCase):
             game["sources"].append(away)
         cls.config = ready_config()
 
+    def test_production_writer_keeps_base_reads_and_adapts_all_three_final_sections(self):
+        games = {"g0": self.games["g0"]}
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(pilot.stage_research(temp, self.config, games)["round"])
+            spec = pilot.read_json(directory / "request.json")
+            def response(text):
+                return lambda batch, limit: [{"text": text, "finish_reason": "stop"} for _ in batch]
+            pilot.generate_scouting(directory, spec, str.split, response("source reading"),
+                                    generate_final=response("adapted report"))
+            trace = pilot.read_json(directory / "output/g0/trace.json")
+            self.assertTrue(all(c["text"] == "source reading" for c in trace["calls"] if "publisher" in c))
+            final = [c["text"] for c in trace["calls"] if "publisher" not in c]
+            self.assertEqual(final, ["adapted report"] * 3)
+
     def postgame(self):
         records = {}
         for game_id in self.games:
