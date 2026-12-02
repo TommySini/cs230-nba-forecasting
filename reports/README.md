@@ -5,17 +5,16 @@ baselines](baselines.md), then [Text experiments and lessons](text_experiments.m
 Together they explain what the project can measure, the benchmark text must beat,
 and what the completed pilots actually established.
 
-Current metrics are the run records pinned by the dataset release:
-[`gradient_boosting/metrics.json`](gradient_boosting/metrics.json),
-[`polymarket/metrics.json`](polymarket/metrics.json),
-[`polymarket/horizon_metrics.json`](polymarket/horizon_metrics.json) and
-[`tabpfn/metrics.json`](tabpfn/metrics.json). Finished text pilots' metrics are in
-[`results/`](../results/). Frozen
-datasets and their manifests remain in the canonical checkout's git-ignored
-`data/`; linked local data files require that directory. Design lives in
-[`docs/bam/`](../docs/bam/), operational setup in
-[`docs/aws_toolkit_setup.md`](../docs/aws_toolkit_setup.md), and next steps in
-[`HANDOFF.md`](../HANDOFF.md).
+The statistical report covers boosting, the market and TabPFN. Its saved scores
+are in [boosting metrics](gradient_boosting/metrics.json), [cutoff market metrics](polymarket/metrics.json),
+[horizon metrics](polymarket/horizon_metrics.json) and the [TabPFN summary](tabpfn/metrics.json).
+The [notes comparison](tabpfn/notes/run.json) accompanies the text report.
+
+The release installs specific records under `polymarket/` and `tabpfn/` and
+preserves the original boosting metrics in the dataset manifest. Keep those paths
+stable. Archived pilot metrics and new orthogonality results belong in
+[`results/`](../results/). See the [data guide](../docs/data_reconstruction.md)
+for the shared tables and [handoff](../HANDOFF.md) for current work.
 
 Maintain one report per research question. Explain the finding, method, evidence
 and limitations; name the cohort behind every comparison. Update existing prose

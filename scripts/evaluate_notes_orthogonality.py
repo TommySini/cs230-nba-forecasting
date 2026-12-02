@@ -24,7 +24,7 @@ from sklearn.linear_model import RidgeCV
 
 from bam_data import read_snapshot_inputs
 from collect_pilot import ROOT, stamp
-from evaluate_orthogonality import SPLITS, REPORT_DIR, bootstrap, day_folds, join_forecasts, logit, sigmoid, statistics
+from evaluate_orthogonality import SPLITS, RESULTS_DIR, bootstrap, day_folds, join_forecasts, logit, sigmoid, statistics
 from nba_dataset import Dataset
 
 SCALE = 1.0
@@ -122,8 +122,8 @@ def main():
     if len(rows) < 30:
         raise SystemExit(f"Only {len(rows)} games; too few")
     result = analyse(rows, args)
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    (REPORT_DIR / "game_notes_tfidf.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    (RESULTS_DIR / "game_notes_tfidf.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     iv = result["intervals"]
     ci = lambda k: f"[{iv[k][0]:+.3f}, {iv[k][1]:+.3f}]"
     print(f"game notes (TF-IDF ridge, out-of-fold): {result['games']} games {result['by_split']}")

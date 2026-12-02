@@ -13,7 +13,7 @@ import bam_research as research
 
 
 PROVIDERS = {"openai", "anthropic", "deepseek"}  # Bedrock-served gpt-oss, Claude, DeepSeek
-TARGET_STAGES = {"postmortem", "gold", "semantic_review", "concept_labels"}
+TARGET_STAGES = {"postmortem", "scout_target", "gold", "semantic_review", "concept_labels"}
 FORBIDDEN_REVIEW_KEYS = {"training_only_postmortem", "normalized_postgame_sources", "home_win"}
 ORIGINAL_COMPARISON_MANIFEST_SHA256 = 'f39ec6410ad9281ca7235d21d8a384ce8ffe090e5f7152c5786295f5cec8c133'
 
@@ -178,7 +178,7 @@ def validate_training_request(request, registry, *, targets=None, purpose='train
     authorization = registry.get('authorized_training_requests',{}).get(request['request_id'])
     _require(authorization is not None and authorization.get('request_sha256') == research.value_hash(request)
              and all(authorization.get(k) == request.get(k) for k in ('request_id','game_id','stage','source_hash')), "Stage payload is not authorized by the trusted request manifest")
-    if stage in ('postmortem','gold','concept_labels'):
+    if stage in ('postmortem','gold','concept_labels','scout_target'):
         _require(request.get('model_role') == 'gold_teacher', "API target generation requires its explicit training teacher role")
     if stage == 'postmortem':
         _require(set(payload) <= {'game','instruction','normalized_postgame_sources','output_schema'} and payload.get('normalized_postgame_sources'), "Only normalized postgame evidence is allowed")
@@ -187,13 +187,23 @@ def validate_training_request(request, registry, *, targets=None, purpose='train
             for page in source['pages']:
                 _require(set(page) <= {'page','page_kind','section','label','flags','method','lines'}, "Unexpected normalized postgame page fields")
                 _require(all(isinstance(line,dict) and set(line) == {'line','text'} for line in page['lines']), "Postgame model input must contain normalized line/text only")
-    if stage == 'gold':
+    if stage == 'scout_target':
+        role = request['module']
+        game = payload['game']
+        _require(role in research.SCOUT_ROLES and payload.get('role') == role, "Unknown scout role")
+        teams = {'Home team': [game['home_abbr']], 'Away team': [game['away_abbr']],
+                 'Matchup': [game['home_abbr'], game['away_abbr']]}
+        _require(payload.get('publishers') == teams[role] and payload.get('pregame_evidence')
+                 and payload.get('training_only_postmortem') and payload.get('original_section'),
+                 "Each scout rewrite needs its own evidence, original section and training postmortem")
+    if stage in ('gold', 'concept_labels'):
         modules = payload.get('forecasting_context',{}).get('researcher_outputs',[])
-        _require(len(modules) == 3 and {m.get('module') for m in modules} == set(research.MODULES), "Gold must combine all three real researcher outputs")
+        names = [m.get('module') for m in modules]
+        _require(len(names) == 3 and (names == list(research.SCOUT_ROLES) or set(names) == set(research.MODULES)),
+                 "Training targets must see all three real researcher outputs")
+    if stage == 'gold':
         _require('training_only_postmortem' in payload, "Combined gold requires its separate TRAIN postmortem")
     if stage == 'concept_labels':
-        modules = payload.get('forecasting_context',{}).get('researcher_outputs',[])
-        _require(len(modules) == 3 and {m.get('module') for m in modules} == set(research.MODULES), "Concept labels must see all three real researcher outputs")
         _require('training_only_postmortem' in payload and payload.get('concept_definitions'), "Concept labels require the TRAIN postmortem and concept definitions")
         _require(isinstance(request.get('concept_pool_sha256'),str) and len(request['concept_pool_sha256']) == 64, "Concept labels must bind their concept pool")
     if stage == 'semantic_review':

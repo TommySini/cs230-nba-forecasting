@@ -1,10 +1,13 @@
 """Launcher: termination armed first, role-scoped S3 paths, and receipts the TRAIN worker accepts."""
 from datetime import datetime, timedelta, timezone
+import base64
 import json
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+from subprocess import CompletedProcess
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import bam_aws_launch as launch
@@ -20,6 +23,34 @@ def config():
 
 
 class UserDataTests(unittest.TestCase):
+    def test_scout_queue_waits_for_one_worker_and_expires(self):
+        pools = [{"type": "g6e.2xlarge", "subnet": "a", "cpu_offload_gb": 0, "priority": 1},
+                 {"type": "g5.2xlarge", "subnet": "b", "cpu_offload_gb": 17, "priority": 2}]
+        template = launch.research_fleet_template(config(), run_id="pilot", round_name="000-researcher",
+            code_key="c.tar.gz", ami_id="ami-pilot", root_device="/dev/xvda", profile_arn="scoped-role",
+            pools=pools, expires_at="2030-01-01T00:00:00Z", max_hourly_usd="2.25")
+        resources = template["Resources"]
+        fleet = resources["ScoutFleet"]["Properties"]
+        self.assertEqual(fleet["Type"], "request")
+        self.assertTrue(fleet["TerminateInstancesWithExpiration"])
+        self.assertEqual(fleet["TargetCapacitySpecification"]["TotalTargetCapacity"], 1)
+        for group in fleet["LaunchTemplateConfigs"]:
+            key = group["LaunchTemplateSpecification"]["LaunchTemplateId"]["Ref"]
+            data = resources[key]["Properties"]["LaunchTemplateData"]
+            script = base64.b64decode(data["UserData"]).decode()
+            self.assertIn("--cpu-offload-gb " + key.removeprefix("ScoutTemplate"), script)
+            self.assertNotIn("SubnetId", data)
+            self.assertEqual(data["InstanceInitiatedShutdownBehavior"], "terminate")
+
+    def test_dry_run_reports_permission_only_for_ec2_dry_run_response(self):
+        with patch.object(launch.subprocess, "run") as call:
+            call.return_value = CompletedProcess([], 254, "", "(DryRunOperation) Request would have succeeded")
+            result = launch.aws_json(["aws"], "ec2", "run-instances", "--dry-run", allow_dry_run=True)
+            self.assertTrue(result["would_succeed"])
+            call.return_value = CompletedProcess([], 254, "", "(UnauthorizedOperation) Access denied")
+            with self.assertRaisesRegex(RuntimeError, "UnauthorizedOperation"):
+                launch.aws_json(["aws"], "ec2", "run-instances", "--dry-run", allow_dry_run=True)
+
     def test_shutdown_is_armed_before_any_work_and_instances_terminate(self):
         for job, extra in (("smoke", {}), ("research", {"round_name": "000-researcher"}), ("train", {"manifest_sha256": "a" * 64})):
             script = launch.user_data(config(), job, code_key="abc123.tar.gz", run_id="pilot-1", **extra)
@@ -36,11 +67,13 @@ class UserDataTests(unittest.TestCase):
 
     def test_jobs_only_touch_prefixes_their_iam_role_allows(self):
         prefix = "s3://cs230-artifacts-example/train/pilot-20261108/"
-        research = launch.user_data(config(), "research", code_key="c.tar.gz", run_id="r1", round_name="001-critic")
-        self.assertIn(prefix + "pregame/r1/rounds/001-critic/request.json", research)
-        self.assertIn(prefix + "research/r1/rounds/001-critic/output", research)
+        research = launch.user_data(config(), "research", code_key="c.tar.gz", run_id="r1", round_name="000-researcher")
+        self.assertIn(prefix + "pregame/r1/rounds/000-researcher/request.json", research)
+        self.assertIn(prefix + "research/r1/rounds/000-researcher/output", research)
         self.assertNotIn("targets/", research); self.assertNotIn("metrics/", research)
         self.assertIn("--group research", research); self.assertIn("--python 3.13", research)
+        self.assertLess(research.index('export PATH="/opt/repo/.venv/bin:$PATH"'), research.index("ninja --version"))
+        self.assertLess(research.index("VLLM_USE_FLASHINFER_SAMPLER=0"), research.index("bam_pilot.py infer"))
         train = launch.user_data(config(), "train", code_key="c.tar.gz", run_id="r1", manifest_sha256="b" * 64)
         for part in ("targets/r1/bundle", "targets/r1/admission.json", "checkpoints/r1", "metrics/r1"):
             self.assertIn(prefix + part, train)
@@ -52,7 +85,7 @@ class UserDataTests(unittest.TestCase):
             launch.user_data(config(), "smoke", code_key="c.tar.gz", run_id="x; rm -rf /")
         with self.assertRaises(ValueError):
             launch.user_data(config(), "train", code_key="c.tar.gz", run_id="r1")
-        self.assertTrue(launch.readiness(launch.load_config()))  # repository config has no bucket yet
+        self.assertTrue(launch.readiness(dict(config(), bucket=None)))
         self.assertEqual(launch.readiness(config()), [])
 
 

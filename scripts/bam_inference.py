@@ -11,6 +11,23 @@ import time
 from bam_training import chat_token_ids, file_hash, value_hash, write_json, write_rows
 
 
+def direct_forecast_request(row):
+    """Outcome-blind probability readout using the existing pregame context allowlist."""
+    from bam_train_contract import forecast_messages
+    messages = forecast_messages(row)
+    messages[0] = {"role": "system", "content": "Estimate the probability that the home team wins, using only "
+                   "the supplied pregame scouting report and statistics. p_boost is the statistical baseline. "
+                   "Return one decimal probability from 0 to 1. Do not use remembered outcomes."}
+    messages[-1]["content"] += "\n\nWhat is your home-win probability? Reply with ONLY the number, e.g. 0.50."
+    return {"request_id": value_hash(messages), "game_id": row["game_id"], "messages": messages, "max_tokens": 64}
+
+
+def parse_direct_probability(text, finish_reason):
+    if finish_reason != "stop" or not re.fullmatch(r"(?:0(?:\.\d+)?|1(?:\.0+)?)", text.strip()):
+        raise ValueError(f"Expected a naturally completed probability in [0,1], received {text!r}")
+    return float(text.strip())
+
+
 def validate_requests(requests):
     seen = set()
     for row in requests:

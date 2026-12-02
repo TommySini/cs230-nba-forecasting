@@ -129,5 +129,5 @@ preflight. Use the Linux `training` dependency group.
 
 The end-to-end AWS procedure (game selection, research rounds, Bedrock teacher, bundle,
 admission and launch) is in [`aws_pilot_runbook.md`](aws_pilot_runbook.md). Still undecided:
-the research critic model and current Bedrock prices; the teacher and reviewer default to
+current Bedrock prices for training. The teacher and training-target reviewer default to
 the models the deployed IAM permits (Sonnet 4.6 and Opus 4.6).

@@ -21,6 +21,20 @@ and a prediction from a model that did not fit that game.
 | Frozen `bam_notes_v2` snapshot | 2,064 | 1,922 | Excludes 80 HTML revisions modified after their prediction cutoff |
 | Forecast-eligible snapshot games | — | 1,768 | Have both accepted notes and an eligible boosting probability |
 
+The [two-team notes index](../data/supplements/opponent_notes/pairs.csv) covers **427 of 1,922 games**. Of these, **398** have an eligible statistical forecast. The frozen snapshot supplies both teams’ notes for 142 games, and the [opponent supplement](../data/supplements/opponent_notes/approved.jsonl) adds the second publisher for 285 games.
+
+| Sources available for both teams | Games |
+| --- | ---: |
+| Full PDF packets from both teams | 257 |
+| Full PDF and website notes, or website notes from both teams | 168 |
+| A first-page excerpt on one side | 2 |
+
+The index gives the date, split, both publishers, source formats, raw file paths and SHA-256 checksums. Its `new_pair` column marks games completed by the supplement across all collection passes. Two full-PDF pairs share one file, with each team’s pages identified in the index. Website coverage ranges from dedicated game-notes articles to shorter sections such as Indiana’s *Noteworthy* and Orlando’s *Key Stats* and *In and Out*. Use the selected text identified in the supplement when reading website notes. Raw pages and API responses can contain unrelated stories or later material.
+
+Each supplemental record identifies the exact source and the evidence it was available by tipoff minus 60 minutes. Accepted evidence includes a pre-cutoff capture, the original file’s modification time or the publisher’s article revision time. The recovery search screened 571 archived versions of the NBA’s rolling notes URLs and 40,592 pages in 1,549 PDFs for embedded opponent packets. A subsequent pass checked 975 selected archive versions and [resolved all 33 outstanding directory searches](../data/supplements/opponent_notes/archive_searches.jsonl). The directory searches yielded 1,274 PDF index rows and no new pairs. Of the 975 versions, 24 were checked for Brooklyn and 42 for Golden State. Neither search recovered a missing packet from that publisher. A further check of 710 Dallas and Cleveland URLs retrieved four control PDFs and completed no additional game. Some dated sources still returned HTTP 403.
+
+Validate the sources and index with `.venv/bin/python scripts/validate_notes_v2.py --dataset data/supplements/opponent_notes --history-dataset data/processed`. Add `--rebuild-pairs` to regenerate the index from the verified supplement and frozen snapshot.
+
 Removing 80 document versions removes 75 games entirely; some games still have
 another eligible document. Of the 154 snapshot games without a forecast, 138
 lack sufficient earlier games and 16 belong to the first TRAIN season, for which
@@ -118,7 +132,7 @@ sources and snapshot; they do not collect data or fit models:
 
 ```bash
 .venv/bin/python scripts/validate_notes_v2.py
-.venv/bin/python scripts/bam_data.py validate data/processed/bam_pipeline/bam_notes_v2
+.venv/bin/python scripts/bam_data.py validate data/processed
 ```
 
 The first checks the collection's policy; the second checks the stricter frozen

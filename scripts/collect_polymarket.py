@@ -500,7 +500,7 @@ def main():
     games = load_games(config)
     markets, failures = discover_markets(cache, config, games)
     if failures:
-        write_json(REPORT_DIR / "listing_failures.json", failures)
+        write_json(args.output / "listing_failures.json", failures)
         raise RuntimeError("Incomplete market listing; retry before matching games")
     index = index_markets(markets)
     print(f"Listed {len(markets)} NBA moneyline markets for {len(games)} games", flush=True)
@@ -540,9 +540,9 @@ def main():
         if OUTCOME_FIELDS.intersection(record):
             raise ValueError("Outcome fields leaked into market probabilities")
     write_market_tables(args.output, records, audit)
-    (REPORT_DIR / "listing_failures.json").unlink(missing_ok=True)
+    (args.output / "listing_failures.json").unlink(missing_ok=True)
     summary = summarize(records, audit, games, failures, config)
-    write_json(REPORT_DIR / "coverage.json", summary)
+    write_json(args.output / "coverage.json", summary)
     print(json.dumps({k: v for k, v in summary.items() if k != "config"}, indent=2), flush=True)
 
 

@@ -346,6 +346,41 @@ class SyntheticFeatureTests(unittest.TestCase):
 
 
 class CombinedTrainingBoundaryTests(unittest.TestCase):
+    def test_completed_synthetic_batch_exports_predictions_without_refitting(self):
+        protocol, manifest, inputs, labels, baseline, rows = fixture("synthetic")
+        config = protocol["config"]
+        config.update(output_dir="adaptation", baseline_config="config/tabpfn.json")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            run_dir = root / "adaptation"
+            output = run_dir / "synthetic"
+            output.mkdir(parents=True)
+            (run_dir / "manifest.json").write_text(json.dumps(protocol))
+            synthetic_dir = run_dir / "synthetic_data"
+            synthetic_dir.mkdir()
+            synthetic = {"input_partition_game_ids": protocol["inner_fit_game_ids"],
+                         "source_game_ids": protocol["inner_fit_game_ids"]}
+            (synthetic_dir / "manifest.json").write_text(json.dumps(synthetic))
+            probabilities = [row["synthetic"] for row in rows]
+            progress = {
+                "binding": {"variant": "synthetic", "manifest_sha256": sha256(run_dir / "manifest.json"),
+                            "checkpoint_sha256": "checkpoint",
+                            "synthetic_manifest_sha256": sha256(synthetic_dir / "manifest.json")},
+                "probabilities": probabilities, "runtime_seconds": 1, "context_audit": {},
+                "probabilities_sha256": hashlib.sha256(json.dumps(probabilities).encode()).hexdigest()}
+            (output / "prediction_progress.json").write_text(json.dumps(progress))
+            generated = np.zeros((3, len(FEATURE_NAMES))), np.zeros(3), synthetic
+            with patch.object(runner, "ROOT", root), patch.object(
+                    runner, "load_adaptation", return_value=(protocol, manifest, inputs, labels)), patch.object(
+                    runner, "load_config", return_value={"model": {"sha256": "checkpoint"}}), patch.object(
+                    runner, "adaptation_synthetic", return_value=generated), patch.object(
+                    runner, "load_comparison_rows", return_value=baseline), patch.object(runner, "version", return_value="fixture"):
+                result = runner.run_adaptation("adapt-dev", "synthetic")
+            path = output / "predictions.csv"
+            self.assertEqual(result["artifact_sha256"]["predictions.csv"], sha256(path))
+            with path.open(newline="") as stream:
+                self.assertEqual(list(csv.DictReader(stream)), [{k: str(v) for k, v in row.items()} for row in rows])
+
     def test_combined_adds_only_generated_rows_to_earlier_train_and_keeps_validation_real(self):
         protocol, manifest, inputs, labels, _, _ = fixture()
         config = {"output_dir": "data/processed/tabpfn/adaptation", "baseline_config": "config/tabpfn.json",

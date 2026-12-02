@@ -54,6 +54,7 @@ training = [
 # Separate Linux/CUDA research worker, Python 3.13+ with these pins.
 research = [
     "vllm==0.32.0",
+    "ninja==1.13.2",
     "transformers==5.19.0",
     "numpy==2.4.6",
     "tokenizers==0.23.3",
@@ -67,6 +68,8 @@ research = [
 
 # Optional CloudFormation linting tools.
 validation = ["cfn-lint==1.60.0"]
+# The scoped CPU controller calls Bedrock and reads prepared TRAIN rows.
+controller = ["boto3>=1.42,<2", "scikit-learn==1.9.1", "pypdf==6.21.4", "joblib==1.6.0"]
 
 [tool.uv]
 package = false

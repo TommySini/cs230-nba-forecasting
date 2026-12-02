@@ -1,141 +1,157 @@
-# BAM training-first phase
+# BAM training-first pilot
 
-Updated 2026-11-07 following the user's instruction to establish that the model
-learns on TRAIN before using DEV, and to leave TEST out of the current work.
-This document supersedes the execution order in the November 3 budget proposal.
-It records a protocol; it does not certify a prepared dataset or a completed fit.
+Use six TRAIN games with full notes from both teams for the AWS inspection pilot. Review the original scouting sections, a shared postmortem, the three proposed rewrites, runtime and cost before the 16–32-game learning diagnostic.
+Use the fixed splits and frozen inputs. Defer DEV and exclude TEST from this phase.
 
-**AWS-only update, approximately 20:40 America/New_York:** the user requested the
-complete architecture before execution and specified all compute on AWS. Follow
-[`bam_aws_architecture.md`](bam_aws_architecture.md): Bedrock teacher/reviewer,
-EC2 processing/research/training and S3 artifacts. No launch or paid request is
-authorized by this architecture-review step; prior Modal/direct-provider launch
-instructions are superseded for new work.
+## Model and review
 
-## Current budget and priorities
+1. Select individual games across all TRAIN seasons from the [verified two-team index](../data/supplements/opponent_notes/pairs.csv).
+   The primary pilot requires a full PDF packet from each team. Run the frozen
+   researcher in three roles. The home researcher reads the home notes, the away
+   researcher reads the away notes, and the matchup researcher reads both.
+   Final sections have no target word count. Develop each distinct, supported basketball implication
+   and stop when the analysis is complete. Report relevant game-day availability from the notes.
+   Concatenate home, away and matchup sections in that order for manual review
+   and as the ordinary report for the forecaster. Run the local pilot with
+   `.venv/bin/python scripts/local_research.py <selected-run-directory>`.
+   The team and matchup researchers read the same source tokens under different
+   instructions. The local runner processes their common prefix once and discards
+   the first role's generated answer before starting the second. The timing file
+   beside the report records input, reused and generated tokens for each request,
+   loading time, and total scouting time. `research-requests.json` contains the
+   exact prompts and output limits for a GPU replay. Time source reading first
+   and then final writing to preserve their dependency. Measure warm wall time
+   and peak memory before testing throughput on three different packet lengths.
+   Use `--redraft` on the local runner to revise writing instructions while
+   reusing reading outputs for identical prompts, budgets and model revision.
+   Each reading selects a passage from its original chunk by vocabulary overlap.
+   The writer receives those source passages and labeled roster and lineup
+   excerpts. Tommaso inspects the original draft alongside both PDFs. The writers may cite
+   pages for his convenience. The code preserves their wording and records the
+   finish reason, including a draft that reaches its token limit.
+   The saved final prompts use the local reading outputs. Measure the complete
+   GPU pipeline separately with its own reading outputs feeding the final prompts.
+   A check of the current 209 forecast-eligible two-PDF TRAIN games found 46
+   where at least half of one team's pages had fewer than 40 non-whitespace
+   characters (33 Philadelphia packets and 13 Milwaukee packets). Review or
+   OCR those sources before running inference. Keep the raw PDF and verify the
+   page-aligned text against it. The local runner checks for this failure.
+   Reuse the existing extraction wherever it is legible. Check table alignment
+   and the printed matchup heading when text disagrees with the cover. Once
+   both packets for a TRAIN game pass review, its three researchers can start
+   while other packets are being prepared.
+2. On TRAIN only, the teacher writes one postmortem from normalized postgame records.
+   It then writes three prose targets. Each target uses the original section, the passages its
+   scout actually saw and the postmortem as a guide to salience. Home and away scouts draw on
+   their own teams’ evidence; matchup draws on both. Tommaso compares each target with the
+   original before deciding which examples to use for a later scout fine-tuning experiment.
+   The student receives only its pregame input. This review stage does not fit a model.
+3. The next experiment measures what the three student reports add to a game forecast.
+   Freeze the approved scout. For each training game, use a scout whose fine-tuning
+   excluded that game's teacher target and future games. For the report-only representation,
+   pass the three labeled sections to the frozen reader and cache one 5,120-dimensional
+   vector per game. The current encoder reads the whole prepared forecast prompt, so
+   isolate the prose before interpreting a difference as the contribution of the reports.
+   Use the same 252 pregame statistics, boosting prior, games and fitting procedure for
+   both forecast heads. Give one head the additional report vector. Start with a
+   regularized linear correction. A small nonlinear head is a follow-up if warranted
+   by TRAIN. Compare saved home-win probabilities using paired Brier scores. A direct
+   Qwen probability is an optional benchmark.
+4. For game one, inspect the inputs and target, confirm parameter updates in
+   each stage, and reproduce the forecast after checkpoint reload. Three games
+   exercise batching and alignment. The 16–32-game run tests small-sample
+   learning. Held-out forecast quality is a later question.
 
-The user set the current experiment budget to **$200** on November 7 at about
-20:34 America/New_York. This supersedes the earlier $100 feasibility proposal
-and $150 compute authorization. Conservatively include the existing tracked
-completed estimates and uncertain reservations inside $200; do not reset them
-or present this as a verified total of all historical project bills.
+## Validation and prospective evaluation
 
-The current budget configuration is `config/bam_budget_200_20261107.json`.
-It uses the same ledger under its original filename, with an audited cap change
-and a byte-preserved backup. At revision, $6.77 completed estimates and $1.82
-uncertain costs remain accounted for, plus the existing $5 buffer, leaving
-$186.41 admissible for new calls. These are estimates, not invoices. Refresh
-provider quotes before admitting paid work; the new configuration has no GPU
-cost policy yet, so it cannot silently reuse old rates to launch jobs.
+Keep the researcher frozen for the timing trial. Fix the pilot settings before
+examining DEV. If later training needs model selection, predeclare a small set
+of learning rates or stopping epochs and compare paired Brier scores against a
+stats-only model on the same games. The historical comparison fits on TRAIN.
+After all choices are locked, a separate final model and its stats-only control
+may both be refit on TRAIN plus DEV for a prospective evaluation. DEV then
+belongs to the fit and its previous scores describe the earlier model. Record
+the training cutoff and the frozen models before evaluating the new holdout.
 
-First fund the representative 16–32-game TRAIN proof of learning, including
-reviewed research/gold, actual joint loss reduction and measured throughput.
-The pilot must be admitted against bounded API-token and GPU-time reservations.
-Use its quality and cost measurements to allocate the remaining budget between
-broader accepted gold coverage and full-TRAIN fitting. No larger gold count,
-extra model family, researcher fine-tuning or completed full-corpus run is
-promised merely because the cap increased. DEV remains deferred and TEST excluded.
+The 2025–26 season was inspected during earlier experiments. Collect later
+games prospectively for an additional holdout, keeping the original splits
+and released data intact. Run `.venv/bin/python scripts/capture_pregame_notes.py`
+before games reach tipoff minus 60 minutes. The capture stages team PDFs and
+schedule evidence in `data/supplements/prospective_notes/YYYY-MM-DD/`. Its
+manifest records the URL, receipt time, checksum, page count and header check.
+The local Paradev job runs the same script with `--scheduled-pass` at 10:10 a.m.,
+2:10 p.m., 5:10 p.m., and 8:10 p.m. Eastern each day while the Mac and workspace
+are available. It retries the current slate and collects final scores for unfinished
+prior slates.
+Review flagged mastheads against the pregame schedule, then run the same
+command with `--date YYYY-MM-DD --validate` to verify the files offline. The schedule is raw
+provenance. Only reviewed game notes and cutoff-safe historical features may
+enter research or forecasting. Count forecast-ready games after verifying
+numeric inputs and a locked stats-only comparison. Choose the collection
+window or sample-size target in advance using uncertainty in the paired Brier
+difference estimated on development data. Evaluate the holdout once.
 
-The planned forecaster remains the already integrated Qwen2.5-14B-Instruct with
-LoRA and a residual probability head. It is an instruction model, not a model
-with a separate extended-thinking mode. A stronger reasoning-capable API teacher
-is a candidate for TRAIN gold and checking; the revised teacher has not been
-selected or qualified. No reasoning-token budget is assumed to be free.
+After the slate finishes, use `--date YYYY-MM-DD --outcomes` to match the
+final scoreboard to the captured game IDs and save `outcomes.jsonl`. For
+November 23, [the page text](../data/supplements/prospective_notes/2026-11-23/pages.jsonl)
+records each page's publisher, original PDF checksum, page number and extraction
+method. The final scoreboard and outcomes are scoring inputs only. Forecasts
+first generated after the games count as retrospective.
 
-## Gold reports are auxiliary supervision
+For a retrospective dry run on completed 2026–27 games, the [recent notes manifest](../data/supplements/recent_notes/manifest.json)
+lists both teams’ full packets, their publisher or archive timestamps, and each
+game’s prediction cutoff. The separate `outcomes.jsonl` contains all 303 regular-season
+finals through November 30, 2026, including games with no paired notes. Join by game ID
+for scoring after predictions are saved. Verify the manifest against the PDFs and
+scoreboards with `scripts/capture_pregame_notes.py --validate-recent`. Record these
+runs as backtests. December 1 and December 2 pregame captures live in their respective
+prospective slate directories. `pending.jsonl` indexes verified single-team packets for
+future pairing. `archive_retry.jsonl` identifies indexed archive captures still awaiting
+replay. Neither file contributes games to the paired evaluation count.
 
-The earlier proposal of about 200 accepted gold reports was a budget allocation,
-not a scientific optimum, a limit on outcome-training examples, or an approved
-fixed sample size. First measure research quality, accepted-target cost and actual
-training throughput on TRAIN. Then size gold coverage within the existing budget;
-do not silently increase spending or promise gold for every training game.
+## Execution status and spending
 
-Every eligible TRAIN game contributes its actual home-win outcome to Brier loss.
-Games with an accepted gold report additionally contribute explanation loss. For
-the provisional 1,506-game training cohort and 200 accepted gold examples, this
-would mean 1,506 outcome targets and 200 explanation targets, not 200 training
-games. The same forecaster and probability head are shared across all games.
+The local exception covers the one-game pilot on Apple silicon. Use Bedrock
+for the teacher. The report pilot uses the completion-only research trainer in `bam_training.py`.
+The forecasting head has a separate training objective.
 
-Use the objective
+The cumulative experiment cap is $200, including earlier estimates and
+reservations in the existing budget ledger. For AWS work, check eligible
+credits, current regional rates and quota, reserve a bounded amount, and
+verify worker termination after saving outputs. Follow the Stanford AWS guide
+for billing alerts, private networking and checking GPU access in the model
+environment. See [AWS setup](aws_toolkit_setup.md) for infrastructure history.
 
-    mean_TRAIN((p_home - home_win)^2)
-      + explanation_weight * mean_GOLD(per-example completion cross-entropy)
+## First scout-learning trial and direct forecast comparison
 
-Normalize the two terms separately. Missing gold means no explanation target;
-it does not mean dropping that game's outcome, assigning an empty target, or
-silently diluting the explanation objective by the fraction of games with gold.
-Track Brier, explanation cross-entropy and the weighted total separately. Keep
-the weight fixed when comparing total-loss curves; changing the weight alone
-must not count as improved learning.
+The report-learning pilot in `runs/scout_learning_pilot/` uses 16 TRAIN games for target generation
+and four other TRAIN games for report comparison. Both groups have readable home and away PDFs.
+Keep the four reserved games out of teacher supervision and adapter fitting. For each
+training role, record the game ID, role, response_ids from its teacher review receipt,
+and decision (accept, edit or skip). An edit also supplies the replacement text.
+`bam_pilot.py export-scouts --run <training-run> --decisions <decisions.json>` exports
+the accepted completions with the exact pregame student messages to `research_examples.jsonl`.
+The December 1 batch approval covers all 48 rewrites after the one-game quality review.
+Use `bam_training.py --stage research-train` with the saved fit configuration. One shuffled pass
+uses rank-8 LoRA, a learning rate of 0.00005 and two examples per optimizer update.
+For the four-game reading, `bam_pilot.py infer --writer-adapter` reuses the original
+writers’ exact pregame prompts and decoding settings. Run `bam_pilot.py inspect` on
+the blind directory after collecting the outputs. The page labels both writers directly.
 
-Gold is created from the researcher's pregame output and a separate TRAIN-only
-postmortem. It must retain uncertainty and contain only pregame-supported claims.
-The forecaster's probability pass receives the ordinary pregame research and
-prior-only boosting probability. Gold is a target in a separate completion pass,
-never an input to the probability head. Researcher and teacher remain fixed in
-the lean design; LoRA adapters in the forecaster and its residual head are trained.
+Report quality is the primary pilot outcome. On each reserved game, give the original
+and tuned scouts the same packets. Display original Qwen first and fine-tuned Qwen second. For home, away and matchup,
+record a preference (including a tie) and a passage explaining it. Look for accurate
+use of the notes, specific basketball reasoning and useful treatment of availability.
+Summarize by game as well as by role because the three sections share evidence.
+Use the first four games to identify recurring strengths and regressions. If the
+comparison warrants expansion, freeze the prompts and adapter and draw additional
+unseen games before making a broader quality claim.
 
-## Execution order
-
-1. Prepare and audit TRAIN inputs, outcomes and honest prior-only booster
-   forecasts. Freeze a representative 16–32-game TRAIN diagnostic sample using
-   source/team/season/packet-length coverage. Its notes must be fully processed,
-   and its gold reports independently reviewed. No DEV or TEST research,
-   inference, labels or scoring belong to this phase.
-2. Run a bounded small-sample fitting diagnostic. Record the zero-adjustment
-   booster baseline, input/label alignment, finite losses and parameter updates.
-   Verify learning in both the head and LoRA adapters over multiple steps; with
-   a zero-initialized head, an initial zero Brier gradient to the adapters is
-   expected. Intentionally fit this small sample closely to diagnose whether
-   the optimization and supervision work. A successful tiny-sample fit is not
-   evidence of generalization.
-3. Expand to the full eligible TRAIN set. Save checkpoints and comparable
-   training curves, including inference-mode Brier on the fixed training cohort
-   and mean per-example gold completion loss. Diagnose stagnant loss, unstable
-   gradients, data problems and conflicts between objectives using TRAIN only.
-   Do not demand zero full-dataset loss or spend indefinitely: outcomes are noisy
-   and memorizing them is not the eventual forecasting objective. Bound runs
-   by the current budget and measured throughput.
-4. Only after the training diagnostic works and full-TRAIN learning is understood,
-   assess generalization on DEV. Use DEV Brier to select among properly trained
-   checkpoints and the zero-adjustment baseline; train loss is a diagnostic, not
-   a requirement to choose an overfit checkpoint. No gradients or gold targets
-   from DEV. A low train loss with worse DEV performance calls for less fitting
-   or better regularization, not further minimization of training loss alone.
-
-TEST is excluded from this phase: no generation, prediction, scoring, inspection
-or automatic evaluation stage. Previously exposed historical results cannot be
-made unseen; that does not authorize additional TEST work now.
-
-## Implementation and launch status
-
-**2026-11-08 implementation update:** the new standalone
-`scripts/bam_train_only.py` path loads only a hash-pinned TRAIN bundle through
-`bam_train_contract.py`. It supports separately normalized sparse-gold training
-internally; the first public pilot entry requires accepted gold for all 16–32
-games. It records inference-mode TRAIN metrics, verifies joint head/adapter
-updates, and preserves optimizer and random state on resume. The example config
-pins a maximum of 32 full-cohort optimizer updates / 1,800 seconds, with success
-defined as at least 50% Brier and 10% gold CE reduction and verified updates.
-These initial diagnostic settings have only synthetic validation; no throughput,
-memory fit, NBA learning or generalization result is established.
-
-`bam_aws_preflight.py` checks earned eligible funding separately from the existing
-$200 ledger and reports missing prerequisites. Its result creates no reservation.
-The worker additionally requires a launcher receipt bound to the job, source
-manifest, exact config and model, with an external termination assertion.
-The launcher and its live checks/atomic reservations are still to be implemented;
-do not fabricate receipts to bypass them. Latest account state is in
-[`aws_toolkit_setup.md`](aws_toolkit_setup.md).
-
-The current production `train_forecaster` loads DEV labels automatically and
-selects candidates on DEV each epoch. It is not the entry point for this first
-TRAIN-only phase without an explicit implementation change. The old pipeline's
-`--stage all` also reaches evaluation and must not be used for this phase.
-
-Before a paid launch, integrate the new worker with qualified frozen research,
-AWS Bedrock teacher/reviewer transport, source-frozen inputs and accepted gold.
-Research/teacher API readiness, representative target quality and
-actual joint-training cost remain unqualified. The frozen snapshot `bam_notes_v2`
-has 1,456 forecast-eligible TRAIN games with the full 252-feature history. No paid
-job is launched by this protocol update.
+For evaluation, ask the report-tuned Qwen checkpoint for a home-win probability with
+`bam_inference.direct_forecast_request`. Freeze this prompt before model comparisons.
+For each game, the direct forecast and fitted head must use the same ordinary report,
+252 feature values and statistical prior. Include that prior in the head's inputs if it
+is supplied to the direct forecaster. Fit the head only on training games, using out-of-fold
+scout reports for a generalization estimate. Score on identical games using paired Brier
+differences. Include an untuned direct-Qwen forecast on identical inputs to isolate the
+effect of the adapter, and a stats-only control to isolate the contribution of the text.

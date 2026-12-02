@@ -1,0 +1,46 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private artifacts, logs and worker networking for the CS230 TRAIN pilot.
+Parameters:
+  ArtifactBucketName:
+    Type: String
+  Vpc:
+    Type: AWS::EC2::VPC::Id
+Resources:
+  Artifacts:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Ref ArtifactBucketName
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+  WorkerGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: CS230 TRAIN worker with outbound access only
+      VpcId: !Ref Vpc
+  ResearchLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /cs230/bam/researcher
+      RetentionInDays: 14
+  TrainingLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /cs230/bam/forecaster
+      RetentionInDays: 14
+  ControllerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /cs230/bam/controller
+      RetentionInDays: 14
+Outputs:
+  WorkerGroup:
+    Value: !Ref WorkerGroup

@@ -218,7 +218,7 @@ def validate_adaptation(variant):
 
     if variant not in ADAPTATION_VARIANTS:
         raise ValueError("Expected synthetic, finetune or combined; TEST is excluded")
-    protocol, manifest, inputs, labels = load_adaptation()
+    protocol, manifest, inputs, labels = load_adaptation(saved_run=True)
     validate_adaptation_protocol(protocol, manifest, inputs)
     directory = ROOT / "data/processed/tabpfn/adaptation"
     output = directory / variant
@@ -273,6 +273,43 @@ def validate_adaptation(variant):
             "primary_comparison": primary}
 
 
+def validate_notes():
+    from run_tabpfn import load_notes, notes_comparison, prediction_digest
+    settings, base, output, dataset, manifest, inputs, text = load_notes(saved_run=True)
+    run = json.loads((output / "run.json").read_text())
+    rows = json.loads((output / "predictions.json").read_text())
+    if run.get("status") != "complete" or run.get("stage") != "notes-dev":
+        raise ValueError("Expected a completed notes DEV comparison")
+    if run["manifest_sha256"] != sha256(output / "manifest.json"):
+        raise ValueError("Notes manifest changed after inference")
+    if run["predictions_sha256"] != prediction_digest(rows):
+        raise ValueError("Notes predictions changed after inference")
+    check_equal(run["model"], base["model"], "notes model")
+    count = len(manifest["fit_game_ids"])
+    check_equal(run["fit_games"], count, "notes fit games")
+    check_equal(run["query_games"], len(manifest["query_game_ids"]), "notes query games")
+    reference = json.loads((output / "reference_predictions.json").read_text())
+    if ([r["game_id"] for r in reference] != manifest["query_game_ids"]
+            or [r["stats_only"] for r in rows] != [r["tabpfn"] for r in reference]):
+        raise ValueError("Notes stats-only control differs from the frozen baseline")
+    for arm in settings["arms"]:
+        record = json.loads((output / f"{arm}.json").read_text())
+        if (record["manifest_sha256"] != run["manifest_sha256"] or record["versions"] != run["versions"]
+                or record["query_game_ids"] != manifest["query_game_ids"]
+                or record["probabilities_sha256"] != prediction_digest(record["probabilities"])
+                or record["probabilities"] != [r[arm] for r in rows]):
+            raise ValueError("Notes arm does not match the completed run")
+        expected = {"submitted_rows": count, "model_n_train_samples": count, "row_subsampling_applied": False,
+                    "features": len(FEATURE_NAMES) + (2 if arm == "stats_coverage" else text.shape[1])}
+        check_equal(record["context_audit"], expected, arm + " context audit")
+        check_equal(run["context_audit"][arm], expected, arm + " run context audit")
+    labels = {r["game_id"]: r for r in dataset.labels({"dev"})}
+    computed = notes_comparison(manifest, rows, labels, base)
+    for key, value in computed.items():
+        check_equal(run[key], value, "notes " + key)
+    return {"stage": "notes-dev", "fit_games": count, "query_games": len(rows), **computed}
+
+
 def main():
     from run_tabpfn import CONFIG_PATH, load_config
 
@@ -282,8 +319,11 @@ def main():
     parser.add_argument("--dataset", type=Path, help="Validate a staged shared dataset")
     parser.add_argument("--variant", choices=ADAPTATION_VARIANTS,
                         help="Validate a saved adaptation arm instead of the original baseline")
+    parser.add_argument("--notes", action="store_true", help="Validate the notes DEV comparison")
     args = parser.parse_args()
-    if args.variant:
+    if args.notes:
+        result = validate_notes()
+    elif args.variant:
         result = validate_adaptation(args.variant)
     else:
         config = load_config(args.config.resolve())

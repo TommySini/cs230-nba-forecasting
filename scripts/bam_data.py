@@ -51,9 +51,9 @@ def write_rows(path, rows):
 def availability_time(doc):
     """When these exact bytes were demonstrably public: archive capture, CDN Last-Modified, or last article edit."""
     source = doc["source"]
-    if doc["kind"] == "rolling_archive":
+    if doc["kind"] == "rolling_archive" or (doc["kind"] == "html_post" and doc.get("tier") == "archive_proven"):
         return parsedate_to_datetime(source["memento_datetime"]).astimezone(timezone.utc)
-    if doc["kind"] == "dated_live":
+    if doc["kind"] in ("dated_live", "archived_origin"):
         return parsedate_to_datetime(source["last_modified"]).astimezone(timezone.utc)
     if doc["kind"] == "html_post":
         return max(stamp(doc["published_utc"]), stamp(doc.get("modified_utc") or doc["published_utc"]))
@@ -499,7 +499,7 @@ def migrate_notes(root, staging):
     """Losslessly stage existing note records/pages; never extract PDFs or write raw sources."""
     import pyarrow as pa
     import pyarrow.parquet as pq
-    from nba_dataset import write_table, resolve_source_path
+    from nba_dataset import write_table
     root, staging = Path(root), Path(staging)
     old = root / "data/processed/bam_pipeline/bam_notes_v2"
     old_notes = root / "data/processed/notes_v2"

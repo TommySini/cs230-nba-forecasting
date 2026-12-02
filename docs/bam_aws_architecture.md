@@ -51,10 +51,9 @@ the historical `teacher_us_east_1_prices.json` record referenced in
 
 ## Data and baseline
 
-Use a small selection from the already collected 2023–24 TRAIN games with
-approved pregame notes and richer box-score history. Reconstruct the boosting
-probabilities before using these examples: the completed final statistical
-model was fitted with later games and is not a valid source of TRAIN forecasts.
+Draw individual games from all TRAIN seasons with a full pregame PDF from
+each team and eligible box-score history. Use each game's saved boosting
+forecast from the model fitted on seasons preceding that game.
 Select a representative 16–32-game subset spanning the available publishers,
 teams, packet lengths and pregame probabilities. Produce reviewed gold for
 every selected pilot game. Do not choose games for easy-to-explain outcomes.
@@ -83,17 +82,12 @@ TRAIN games with notes and the full 252-feature history (2013–14 to 2023–24)
    large sources and account for every chunk; never silently truncate a PDF or
    a training sequence. Code decodes supported table formats and computes
    derived quantities. Flag unreadable pages and unsupported table layouts.
-3. One structured research brief collects three analytical roles:
-   availability/rotation; matchup strengths and weaknesses; recent changes,
-   rest and workload. Each finding includes a factual basis, citation, basketball
-   interpretation, counterevidence, time scope and uncertainty. Record whether
-   the signal appears already represented by the booster. Avoid inventing
-   percentage-point probability effects or treating past absence as current status.
-4. Validate citations and arithmetic and qualify semantic quality on TRAIN.
-   Unresolved assertions remain in the audit, not as asserted forecasting facts.
-   Pregame research is produced and stored before postmortem/gold generation;
-   hindsight never edits the ordinary brief for that game. Improvements to a
-   frozen research prompt must come from TRAIN and create versioned regeneration.
+3. Home and away writers each read their team's packet. A matchup writer reads
+   both. The three original sections form the scouting brief. Each writer can
+   give page references for Tommaso's inspection.
+4. Save the prompts, model outputs and original packets. Tommaso reviews the
+   pilot and decides whether to scale it. The forecaster uses the pregame
+   report produced before any postmortem or hindsight supervision.
 5. The forecaster receives matchup metadata, `p_boost`, the same pregame
    statistical features and the compact cited research brief. It does not receive
    a postmortem, gold text, target outcome or raw source response. Its transformer
@@ -133,7 +127,7 @@ rejection and bounded repair attempt. A literal citation match alone is not
 semantic verification, and model review is not external fact-checking.
 
 Modern Bedrock teacher/reviewer models are restricted to TRAIN. Before future
-DEV use, the frozen research and semantic-review route must independently meet
+DEV use, the frozen scouting model must meet
 the agreed pre-DEV knowledge-cutoff criterion. Do not reuse the modern teacher
 as a hidden DEV researcher, reviewer or repair service. No TEST work is included.
 

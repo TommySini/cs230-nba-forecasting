@@ -1,6 +1,6 @@
 # NBA data guide
 
-The `data-reconstruction` branch implements shared Parquet tables for statistics,
+The repository uses shared Parquet tables for statistics,
 notes and market observations. Model-specific copies are replaced by one dataset,
 separate saved models, and compact run records.
 
@@ -77,10 +77,9 @@ recorded 383 tests with one optional tokenizer skip; release verification extend
 the suite to 420 tests and checks an isolated checkout. Evidence and measurements
 are in [`reports/data_reconstruction/validation.json`](../reports/data_reconstruction/validation.json).
 The temporary conversion directory has been removed.
-A separate TabPFN adaptation worktree references the original baseline paths, so raw
-relocation and deletion of those paths are deferred. The existing source resolver
-lets this branch read canonical source references while original raw directories
-remain in place. Never remove its inputs while that job or other old readers need them.
+Publication preserved the original raw layout for other worktrees. The source
+resolver supports that layout. Coordinate with those consumers before using
+the relocation and cleanup commands on the canonical data directory.
 
 Maintainer data remains under the canonical checkout's git-ignored `data/`; local
 worktrees link to it. A Git branch isolates code, not this shared directory. Fresh
@@ -191,7 +190,7 @@ prior player workload does not establish a current lineup.
 Parquet is a binary table format: inspect it through a dataframe, SQL tool or table
 viewer. The feature dictionary supplies the human-readable meanings.
 
-Use this branch's `.venv`; dependencies are pinned in `pyproject.toml` (`local` group).
+Use the repository’s `.venv`; dependencies are pinned in `pyproject.toml` (`local` group).
 To inspect a few columns without loading the audit history:
 
 ```python

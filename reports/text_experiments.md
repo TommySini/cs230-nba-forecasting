@@ -1,13 +1,74 @@
 # Text experiments and lessons
 
-Three small pilots found **no demonstrated improvement from adding pregame
-text**. That is a useful result about these implementations, not evidence that
-text has no predictive value. Each test contained only 14–18 games, the historical
-outcomes had already been inspected, and the methods differed substantially.
-The full BAM forecaster with joint probability and explanation training has not
-yet run.
+The current TabPFN notes comparison and three historical small pilots found
+**no demonstrated improvement from adding pregame text**. These results concern
+the tested representations, not whether text can ever add predictive value.
+The new comparison uses the fixed season splits and 182 DEV games. The older
+pilots used different splits and only 14–18 TEST games each. The full BAM
+forecaster with joint probability and explanation training has not yet run.
 
-## What was compared
+## TabPFN plus game notes (2026-11-10)
+
+This local experiment asks whether lexical features from admitted pregame notes
+improve the frozen stats-only TabPFN-2.5 forecast. All arms use the same 13,457
+TRAIN context games (2012–13 through 2023–24), four estimators, seed 230 and the
+original checkpoint. The comparison covers the same 182 note-covered DEV games
+(2024–25), across 104 ET calendar dates. TEST is excluded from inference and
+scoring; the saved stats-only probabilities are reused on this exact subset.
+
+| TabPFN input | Features | Brier | Log loss | Accuracy |
+| --- | ---: | ---: | ---: | ---: |
+| Statistics only | 252 | 0.195814 | 0.574322 | 68.68% |
+| Statistics + home/away note-presence flags | 254 | 0.195356 | 0.574029 | 68.68% |
+| Statistics + note text + presence flags | 318 | 0.196601 | 0.576533 | 68.68% |
+
+Text minus stats-only Brier is **+0.000787**, paired ET-day bootstrap 95%
+interval **[-0.000652, +0.002334]**. Text minus the presence-only control is
+**+0.001245**, interval **[-0.000458, +0.003203]**. Neither comparison establishes
+a gain or a loss. All arms correctly classify 125 of 182 games. The stats-only
+Brier differs from the full 1,123-game DEV result because this is a selected
+182-game cohort, not a new baseline fit.
+
+The representation is fixed before scoring: English-stop-word-filtered unigram
+and bigram TF-IDF, at most 20,000 terms, `min_df=3`, `max_df=0.98`, sublinear term
+frequency, then 32 SVD components. Vocabulary, IDF and SVD are fitted only on
+nonempty TRAIN-side texts. The same transform produces separate 32-dimensional
+home and away vectors, plus two availability indicators. All admitted extracted
+pages are considered, with each document assigned by its publishing team;
+source timestamps are checked against tipoff minus 60 minutes. There is no
+LLM summary, teacher output, postgame input or text-model weight update.
+
+There are 1,472 TRAIN games with both notes and statistical features, including
+16 first-season games without prior-season boosting forecasts; TabPFN can use
+their ordinary TRAIN labels. Every other TRAIN row remains in context with zero
+text vectors and absent-note flags. DEV includes 78 home-note-only games, 88
+away-note-only and 16 with both. The corpus is selected and uneven: Cleveland
+and Portland supply 68 and 52 of the 198 DEV documents. It is not league-wide
+coverage. Compressed lexical features can emphasize publisher templates and
+historical tables rather than current basketball meaning. One representation
+and seed do not evaluate semantic embeddings or the planned BAM concepts.
+
+The two new arms took 80.8 and 98.9 seconds on Apple MPS, excluding text
+preprocessing. The comparison uses 2,000 paired ET-day bootstrap replicates,
+conditional on these fitted models; it does not include seed uncertainty or
+dependence across dates. DEV is exploratory and has already been used for
+model development. No representation was tuned to these DEV results.
+
+Configuration: `config/tabpfn_notes.json`. The existing `run_tabpfn.py` handles
+`notes-prepare` and `notes-dev`; it preserves completed runs. Frozen-source hashes,
+cohort IDs, provenance and predictions are in [`tabpfn/notes/`](tabpfn/notes/).
+The fitted text transform and numeric text features are in local
+`data/processed/tabpfn/notes/`, outside the published frozen dataset release.
+Validate the saved experiment with:
+
+```bash
+.venv/bin/python scripts/validate_tabpfn.py --notes
+```
+
+All 490 repository tests pass (one optional skip). Existing baseline artifacts
+and shared input tables remain unchanged.
+
+## Historical pilots: what was compared
 
 | Pilot | TRAIN / DEV / TEST games | Control | Text treatment |
 | --- | --- | --- | --- |
