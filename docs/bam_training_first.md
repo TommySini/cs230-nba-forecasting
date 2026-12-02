@@ -38,6 +38,29 @@ labels, freezes the base encoder, and fits the report network. The output prefix
 preprocessor, trained head and training metrics. Scores from this job describe the
 training sample. AWS owns polling, capacity retries and worker timeouts across both stages.
 
+## Forecast cohort and writer supervision decision (December 2)
+
+Include every forecast-eligible TRAIN and DEV game with a verified source from
+each team in the two-team index, accepting full PDFs and team-published website
+notes. Keep the fixed season splits. Reproduce the game-level list with
+`.venv/bin/python scripts/bam_pilot.py report-cohort --run runs/full_forecast`.
+The resulting `report_cohort.json` preserves the home and away source formats,
+URLs and hashes. TRAIN has 209 PDF pairs and 125 additional website pairs.
+DEV has 25 PDF pairs and 15 additional website pairs. The completed 209-game
+writer fit and the existing 25-game DEV vector job retain their original cohorts.
+
+Use the existing writer as the first comparison across source formats. This
+holds the writer fixed while testing whether more games help the forecast head.
+Report pooled and source-format-specific results. The decision to include
+a game is independent of the decision to generate teacher supervision for it.
+A short dated availability update can support a useful gold section; supplied
+evidence limits how specific that section can be. Training a mixed-source
+writer is an open experiment. A full TRAIN expansion would add 375 teacher
+sections and yield 1,002 total targets. It would require a new adapter and
+regenerating downstream reports/vectors for a consistently evaluated writer.
+Keep DEV outcomes and postmortems out of writer supervision. Record any change
+to cohort, writer, or head here with its rationale before interpreting DEV.
+
 ## Model and review
 
 1. Select individual games across all TRAIN seasons from the [verified two-team index](../data/supplements/opponent_notes/pairs.csv).

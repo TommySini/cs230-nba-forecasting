@@ -161,6 +161,31 @@ def choose_candidates(rows, config, pairs):
     return sorted(picked, key=lambda r: (r["game_date_et"], r["game_id"]))
 
 
+def report_cohort(run):
+    """Select paired pregame sources for the report network without opening outcomes."""
+    from bam_data import read_snapshot_inputs
+
+    rows = {r["game_id"]: r for r in read_snapshot_inputs(PROCESSED, ROOT, splits=("train", "dev"))
+            if r["forecast_eligible"]}
+    with (OPPONENT_NOTES / "pairs.csv").open(newline="") as handle:
+        pairs = list(csv.DictReader(handle))
+    selected = []
+    seen = set()
+    for pair in pairs:
+        game = rows.get(pair["game_id"])
+        formats = {pair["home_format"], pair["away_format"]}
+        if game is None or not formats <= {"pdf", "html_notes"}:
+            continue
+        _require((pair["date"], pair["split"], pair["home"], pair["away"]) ==
+                 (game["game_date_et"], game["split"], game["home_abbr"], game["away_abbr"]),
+                 "Source pair differs from the forecast cohort")
+        _require(pair["game_id"] not in seen, "Duplicate source pair")
+        seen.add(pair["game_id"])
+        selected.append(pair)
+    write_once(Path(run) / "report_cohort.json", selected)
+    return dict(Counter(pair["split"] for pair in selected))
+
+
 def stage_select(run, config):
     from bam_data import read_snapshot_inputs
     rows = read_snapshot_inputs(PROCESSED, ROOT, splits=("train",))
@@ -1021,7 +1046,7 @@ details .links {margin:.2rem 0 .7rem} article>p:last-child {margin:1.5rem 0 0;fo
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("stage", choices=["direct-teacher", "check", "select", "research", "infer", "ingest", "rows", "postgame",
+    parser.add_argument("stage", choices=["report-cohort", "direct-teacher", "check", "select", "research", "infer", "ingest", "rows", "postgame",
                                           "teacher-pack", "teacher", "export-scouts", "status", "inspect"])
     parser.add_argument("--run", type=Path, default=ROOT / "runs/aws_teacher_pilot")
     parser.add_argument("--config", type=Path, default=CONFIG_PATH)
@@ -1039,7 +1064,7 @@ def main():
     if args.stage == "export-scouts" and args.decisions is None:
         parser.error("export-scouts requires --decisions")
     config = load_config(args.config)
-    stages = {"direct-teacher": lambda: stage_direct_teacher(args.run, config), "export-scouts": lambda: export_scout_examples(args.run, args.decisions), "check": lambda: {"teacher_blockers": readiness(config)},
+    stages = {"report-cohort": lambda: report_cohort(args.run), "direct-teacher": lambda: stage_direct_teacher(args.run, config), "export-scouts": lambda: export_scout_examples(args.run, args.decisions), "check": lambda: {"teacher_blockers": readiness(config)},
               "select": lambda: stage_select(args.run, config), "inspect": lambda: stage_inspect(args.run),
               "research": lambda: stage_research(args.run, config),
               "infer": lambda: stage_infer(args.round, args.snapshot_path, cpu_offload_gb=args.cpu_offload_gb, writer_adapter=args.writer_adapter, adapted_only=args.adapted_only),
