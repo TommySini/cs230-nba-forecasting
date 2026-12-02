@@ -3,9 +3,9 @@
 Use six TRAIN games with full notes from both teams for the AWS inspection pilot. Review the original scouting sections, a shared postmortem, the three proposed rewrites, runtime and cost before the 16–32-game learning diagnostic.
 Use the fixed splits and frozen inputs. Defer DEV and exclude TEST from this phase.
 
-## Full teacher-first run
+## Earlier PDF-only teacher run
 
-The production supervision pool contains 209 forecast-eligible TRAIN games. Keep
+The earlier PDF-only supervision pool contained 209 forecast-eligible TRAIN games. Keep
 the 48 approved targets from the 16-game pilot. For each remaining game, use
 `bam_pilot.py direct-teacher` to produce one normalized postmortem and three
 pregame report targets directly. Pregame page excerpts come from the relevant
@@ -40,26 +40,46 @@ training sample. AWS owns polling, capacity retries and worker timeouts across b
 
 ## Forecast cohort and writer supervision decision (December 2)
 
-Include every forecast-eligible TRAIN and DEV game with a verified source from
-each team in the two-team index, accepting full PDFs and team-published website
-notes. Keep the fixed season splits. Reproduce the game-level list with
+For the 396-game report experiment, freeze 277 TRAIN, 59 DEV and 60 TEST.
+Website notes appear in 155 of 396 games. Allocate them in proportion to
+split size by largest remainder: 108 TRAIN, 23 DEV and 24 TEST; the complementary
+full-PDF counts are 169, 36 and 36. Preserve season-based DEV and TEST assignments.
+Relative to the previous report split, exchange 40 historical TRAIN PDF games
+for 40 website pairs (11 swaps with DEV, 29 with TEST). Keep reviewed pilot
+games in TRAIN and use date then game ID for reproducible, outcome-blind choices.
+The original statistical baseline season labels remain available as season_split.
+Reproduce the manifest with
 `.venv/bin/python scripts/bam_pilot.py report-cohort --run runs/full_forecast`.
-The resulting `report_cohort.json` preserves the home and away source formats,
-URLs and hashes. TRAIN has 209 PDF pairs and 125 additional website pairs.
-DEV has 25 PDF pairs and 15 additional website pairs. The completed 209-game
-writer fit and the existing 25-game DEV vector job retain their original cohorts.
+The ordered space-separated game ID and split lines, each newline-terminated,
+hash to `90c38fdc4a09fc6280ec102519fbd792c1ae82cb69edfbeef24d9c4d90ba15fc` (SHA-256).
 
-Use the existing writer as the first comparison across source formats. This
-holds the writer fixed while testing whether more games help the forecast head.
-Report pooled and source-format-specific results. The decision to include
-a game is independent of the decision to generate teacher supervision for it.
-A short dated availability update can support a useful gold section; supplied
-evidence limits how specific that section can be. Training a mixed-source
-writer is an open experiment. A full TRAIN expansion would add 375 teacher
-sections and yield 1,002 total targets. It would require a new adapter and
-regenerating downstream reports/vectors for a consistently evaluated writer.
-Keep DEV outcomes and postmortems out of writer supervision. Record any change
-to cohort, writer, or head here with its rationale before interpreting DEV.
+The selected experiment fits one mixed-source writer from the pinned Qwen base.
+The earlier 209-game adapter saw 11 new DEV and 29 new TEST games. Reuse the
+507 existing teacher sections for the 169 retained PDF games; generate 108
+TRAIN postmortems and 324 new sections for website games, giving 831 targets.
+Generate the new targets with `bam_pilot.py direct-teacher --stanford`,
+using the verified Stanford first-party Claude Code seat, exact Sonnet 4.6
+model ID, isolated sessions, and the direct teacher prompts. Preserve the
+provider and per-request receipts. The three matched TRAIN comparisons cover
+home, away and matchup roles. Brooklyn's Stanford section inverted the meaning
+of the 33–45 series record; the Philadelphia Bedrock section inferred Embiid's
+absence from inadequate pregame evidence. Both Detroit–Charlotte sections
+emphasized the documented Cunningham absence. Their differences do not
+establish a systematic provider effect. Keep the prompts and the 507 retained
+targets. Review the first mixed-source outputs manually.
+
+Use the clean 277-game adapter for the full-vector head experiment.
+Compare a 20→8 head, a smaller 12→4 head, and the 20→8 head with 30% dropout;
+use the same 5,120 input coordinates, boosting offset, fixed seed, TRAIN-only
+feature scaling, optimizer, and update budget. Select by DEV Brier, with
+results split out by source format. Keep the held-out outcomes sealed until
+the selection and final refit are recorded.
+Before evaluating a hybrid head, exclude reassigned DEV/TEST games from
+all supervised upstream fits, including the booster used for prior probabilities.
+Audit hyperparameter selection and prior inspection when interpreting the holdout.
+Select architecture and training settings on DEV, lock them, then refit the
+head and its preprocessing on the combined 336 TRAIN+DEV games and score
+the 60 TEST games once. Keep the selected writer frozen for this final refit.
 
 ## Model and review
 
@@ -122,10 +142,9 @@ to cohort, writer, or head here with its rationale before interpreting DEV.
 
 ## Validation and prospective evaluation
 
-The 25 paired-note 2024–25 DEV games use the frozen 209-game writer and the same
-frozen report encoder as TRAIN. Save the three pregame sections and the full
-5,120-dimensional vector per game. The PCA comparison was canceled before
-GPU allocation. Downstream head architecture is pending discussion.
+The prior 25-game DEV vector job used the 209-game writer. Its outputs are
+pilot artifacts under the source-balanced split. Use full 5,120-dimensional
+vectors from a split-clean writer for the two-hidden-layer forecast experiment.
 
 Keep the researcher frozen for the timing trial. Fix the pilot settings before
 examining DEV. If later training needs model selection, predeclare a small set

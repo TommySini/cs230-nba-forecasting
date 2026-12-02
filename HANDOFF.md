@@ -2,28 +2,43 @@
 
 ## Current work as of December 2, 2026
 
-The full scout fit and report-network artifacts are complete. Qwen2.5-14B learned
-from exactly 627 teacher targets for 209 TRAIN games, retaining the 48 approved
-pilot targets. The fitted adapter generated three direct pregame sections for
-every game; the frozen reader encoded all 209 reports and the forecast head
-completed 60 training epochs. Reloading its saved preprocessing and weights
-reproduced TRAIN Brier **0.123993**, log loss **0.411148** and accuracy **84.69%**
-within `1e-6`. These are in-sample diagnostics, with no DEV, TEST or prospective
-evaluation. [Methods and limitations](reports/text_experiments.md#scout-and-report-network-fit-2026-12-02)
+The active experiment uses the locked **277 TRAIN / 59 DEV / 60 TEST** cohort in
+`runs/full_forecast/report_cohort.json`. The Stanford subscription teacher resumed
+under `runs/full_forecast/mixed/` at 23:18 UTC after the five-hour limit reset.
+The 23:39 UTC check verified 62 of 108 website TRAIN games with three completed
+sections each, 252 saved `claude-sonnet-4-6` responses, and the unchanged 507
+sections from 169 PDF TRAIN games. Writer PID 94971 holds `.writer.lock`; do not
+start another writer. Completion requires 831 rows with three distinct roles
+for every exact TRAIN ID; the gold file is still absent. The original
+`/tmp/mixed-queue.sh` is waiting for complete gold before invoking the idempotent
+`launch_fit.py`. Both local `cs230` and connected AWS MCP authentication now work.
+See `runs/full_forecast/mixed/monitor-status.json` for timestamped local checks
+and the initial two-game spot review. Citation, player-attribution and availability
+errors remain in the preserved targets; the spot review is not human approval.
 
-Artifacts are under `runs/full_forecast/{fit,reports}/`; each workflow receipt
-pins its AWS execution and S3 prefixes. The verification and operating record is
-[monitor-status.json](runs/full_forecast/fit/monitor-status.json).
-Both workflows succeeded, both GPU workers terminated and their root volumes
-were deleted. Usage estimates are reconciled; only the training babysitter is
-disabled. Pregame-note collection and the GitHub checkpoint remain enabled.
-Review the preserved prose defects before planning a held-out comparison:
-one matchup section repeats to the token cap (`espn:401469090`), and a spot
-review flagged a team-record attribution error (`espn:400489136`). The prior
-[blind pilot comparison](runs/scout_learning_pilot/blind/review.html) records
-Tommaso's preference for the fine-tuned reports. Follow the existing
-[evaluation protocol](docs/bam_training_first.md); do not rerun teachers or
-score an unseen split as part of completion verification.
+Follow the [locked protocol](docs/bam_training_first.md#forecast-cohort-and-writer-supervision-decision-december-2):
+verify the clean writer, exclude reassigned DEV/TEST games from supervised
+boosting, generate ordinary reports and full vectors, select the head on DEV,
+then refit on 336 and evaluate the 60-game holdout once. The old
+`cs230-dev-report-vectors` pilot is verified and reconciled: 25 reports, 75
+naturally completed sections and finite normalized 25×5120 vectors. Its sole
+worker terminated at 20:11:32 UTC, the fleet is deleted and no EBS volumes remain
+in `us-east-1`. The $2.20 estimate includes a $1 ancillary allowance; the ledger
+has $123.17 available under the $200 cap, not an invoice balance. Pilot artifacts
+and checks are under `runs/full_forecast/dev/`; do not reuse its old-writer vectors
+for the mixed cohort. Keep this experiment's automation active until
+final verification. Do not start another local writer or duplicate paid jobs.
+
+The earlier 209-game scout and report-network diagnostic is complete, with
+saved-head reload reproducing TRAIN Brier **0.123993**, log loss **0.411148** and
+accuracy **84.69%**. These are in-sample results. Both workflows succeeded, workers
+terminated, root volumes were deleted and usage estimates were reconciled.
+Artifacts and verification remain under `runs/full_forecast/{fit,reports}/`.
+The [text report](reports/text_experiments.md#scout-and-report-network-fit-2026-12-02)
+records its methods and preserved prose defects. The prior
+[blind pilot](runs/scout_learning_pilot/blind/review.html) records Tommaso's
+preference for the tuned reports. Pregame-note collection and the GitHub checkpoint
+remain enabled.
 
 The full-PDF corpus has 257 historical pairs (224 TRAIN, 25 DEV, 8 TEST).
 As of the December 1 morning collection, 16 further completed 2026–27 games
