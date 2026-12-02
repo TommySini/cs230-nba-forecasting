@@ -165,7 +165,7 @@ def report_cohort(run):
     """Select paired pregame sources for the report network without opening outcomes."""
     from bam_data import read_snapshot_inputs
 
-    rows = {r["game_id"]: r for r in read_snapshot_inputs(PROCESSED, ROOT, splits=("train", "dev"))
+    rows = {r["game_id"]: r for r in read_snapshot_inputs(PROCESSED, ROOT, splits=("train", "dev", "test"))
             if r["forecast_eligible"]}
     with (OPPONENT_NOTES / "pairs.csv").open(newline="") as handle:
         pairs = list(csv.DictReader(handle))
@@ -182,8 +182,28 @@ def report_cohort(run):
         _require(pair["game_id"] not in seen, "Duplicate source pair")
         seen.add(pair["game_id"])
         selected.append(pair)
-    write_once(Path(run) / "report_cohort.json", selected)
-    return dict(Counter(pair["split"] for pair in selected))
+    selected.sort(key=lambda pair: (pair["date"], pair["game_id"]))
+    trained_ids = set(read_json(Path(run) / "fit/training.json")["training_game_ids"])
+    pdf_train = {r["game_id"] for r in selected if r["split"] == "train"
+                 and r["home_format"] == r["away_format"] == "pdf"}
+    _require(trained_ids == pdf_train and len(trained_ids) == 209, "Original writer membership changed")
+    additions = [r for r in selected if r["split"] == "train" and r["game_id"] not in trained_ids]
+    _require(len(additions) == 125, "Website expansion pool changed")
+    allocation = {r["game_id"]: split for r, split in zip(
+        additions, ["train"] * 68 + ["dev"] * 19 + ["test"] * 38, strict=True)}
+    for pair in selected:
+        pair["season_split"] = pair["split"]
+        pair["split"] = allocation.get(pair["game_id"], pair["season_split"])
+    counts = Counter(pair["split"] for pair in selected)
+    _require(counts == {"train": 277, "dev": 59, "test": 60}, "Report experiment membership changed")
+    from bam_training import write_json as save_atomic
+    path = Path(run) / "report_cohort.json"
+    if path.exists():
+        existing = read_json(path)
+        if any("season_split" in r for r in existing):
+            _require(existing == selected, "Frozen report split changed")
+    save_atomic(path, selected)
+    return dict(counts)
 
 
 def stage_select(run, config):

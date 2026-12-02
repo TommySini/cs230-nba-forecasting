@@ -40,26 +40,31 @@ training sample. AWS owns polling, capacity retries and worker timeouts across b
 
 ## Forecast cohort and writer supervision decision (December 2)
 
-Include every forecast-eligible TRAIN and DEV game with a verified source from
-each team in the two-team index, accepting full PDFs and team-published website
-notes. Keep the fixed season splits. Reproduce the game-level list with
+For the 396-game report experiment, freeze 277 TRAIN, 59 DEV and 60 TEST.
+Preserve all 209 games in the completed writer fit, all 40 prior DEV
+assignments, and all 22 prior TEST assignments. Sort the 125 remaining
+website pairs by date then game ID. Assign the earliest 68 to TRAIN,
+the next 19 to DEV and the latest 38 to TEST. This changes only the report
+experiment. The historical statistical baselines retain their season splits.
+Reproduce the outcome-blind manifest with
 `.venv/bin/python scripts/bam_pilot.py report-cohort --run runs/full_forecast`.
-The resulting `report_cohort.json` preserves the home and away source formats,
-URLs and hashes. TRAIN has 209 PDF pairs and 125 additional website pairs.
-DEV has 25 PDF pairs and 15 additional website pairs. The completed 209-game
-writer fit and the existing 25-game DEV vector job retain their original cohorts.
+Its split and season_split fields distinguish experiment assignment from source
+season. The SHA-256 of the ordered game ID and split lines is
+`9efa86f58b268eedaf00f723b4342d9f26d190173c3ce7cd25bc724763422415` (space-separated, newline-terminated).
+The 25-game report/vector job remains reusable. As source formats differ
+in prevalence by split, break out pooled and PDF-only results.
 
-Use the existing writer as the first comparison across source formats. This
-holds the writer fixed while testing whether more games help the forecast head.
-Report pooled and source-format-specific results. The decision to include
-a game is independent of the decision to generate teacher supervision for it.
-A short dated availability update can support a useful gold section; supplied
-evidence limits how specific that section can be. Training a mixed-source
-writer is an open experiment. A full TRAIN expansion would add 375 teacher
-sections and yield 1,002 total targets. It would require a new adapter and
-regenerating downstream reports/vectors for a consistently evaluated writer.
-Keep DEV outcomes and postmortems out of writer supervision. Record any change
-to cohort, writer, or head here with its rationale before interpreting DEV.
+Compare the fixed writer and identical head trained on 209 versus 277 games.
+In parallel, the mixed writer needs 68 new postmortems and 204 new gold
+sections, for a total of 831 gold sections. Limit teacher inputs to TRAIN.
+Reuse exact Bedrock message envelopes in the Stanford Sonnet parity pilot;
+record model, provider, request identity and any unavailable decoding controls.
+Before evaluating a hybrid head, exclude reassigned DEV/TEST games from
+all supervised upstream fits, including the booster used for prior probabilities.
+Audit hyperparameter selection and prior inspection when interpreting the holdout.
+Select architecture and training settings on DEV, lock them, then refit the
+head and its preprocessing on the combined 336 TRAIN+DEV games and score
+the 60 TEST games once. Keep the selected writer frozen for this final refit.
 
 ## Model and review
 
