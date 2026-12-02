@@ -41,24 +41,30 @@ training sample. AWS owns polling, capacity retries and worker timeouts across b
 ## Forecast cohort and writer supervision decision (December 2)
 
 For the 396-game report experiment, freeze 277 TRAIN, 59 DEV and 60 TEST.
-Preserve all 209 games in the completed writer fit, all 40 prior DEV
-assignments, and all 22 prior TEST assignments. Sort the 125 remaining
-website pairs by date then game ID. Assign the earliest 68 to TRAIN,
-the next 19 to DEV and the latest 38 to TEST. This changes only the report
-experiment. The historical statistical baselines retain their season splits.
-Reproduce the outcome-blind manifest with
+Website notes appear in 155 of 396 games. Allocate them in proportion to
+split size by largest remainder: 108 TRAIN, 23 DEV and 24 TEST; the complementary
+full-PDF counts are 169, 36 and 36. Preserve season-based DEV and TEST assignments.
+Relative to the previous report split, exchange 40 historical TRAIN PDF games
+for 40 website pairs (11 swaps with DEV, 29 with TEST). Keep reviewed pilot
+games in TRAIN and use date then game ID for reproducible, outcome-blind choices.
+The original statistical baseline season labels remain available as season_split.
+Reproduce the manifest with
 `.venv/bin/python scripts/bam_pilot.py report-cohort --run runs/full_forecast`.
-Its split and season_split fields distinguish experiment assignment from source
-season. The SHA-256 of the ordered game ID and split lines is
-`9efa86f58b268eedaf00f723b4342d9f26d190173c3ce7cd25bc724763422415` (space-separated, newline-terminated).
-The 25-game report/vector job remains reusable. As source formats differ
-in prevalence by split, break out pooled and PDF-only results.
+The ordered space-separated game ID and split lines, each newline-terminated,
+hash to `90c38fdc4a09fc6280ec102519fbd792c1ae82cb69edfbeef24d9c4d90ba15fc` (SHA-256).
 
-Compare the fixed writer and identical head trained on 209 versus 277 games.
-In parallel, the mixed writer needs 68 new postmortems and 204 new gold
-sections, for a total of 831 gold sections. Limit teacher inputs to TRAIN.
-Reuse exact Bedrock message envelopes in the Stanford Sonnet parity pilot;
-record model, provider, request identity and any unavailable decoding controls.
+The earlier 209-game adapter saw 11 new DEV and 29 new TEST games.
+Train replacement writers from the pinned base checkpoint, using only gold
+from the new TRAIN set. The PDF writer can reuse 507 existing targets for 169
+games. A mixed writer adds 324 targets from 108 TRAIN website games (831 total).
+Compare fixed-writer heads on 169 versus 277 games; compare PDF and mixed
+writers at 277 head-training games. Regenerate the reports and vectors with
+each corresponding clean writer. Treat earlier writer outputs as pilot artifacts.
+Use Stanford Claude Code Sonnet 4.6 as the preferred new teacher, recording
+the model ID, provider and exact prompts. Use matched TRAIN examples for
+human comparison; recurring material differences in factual grounding or
+use of hindsight justify switching to the established Bedrock path. Do not
+treat different phrasing alone as a reason to change providers.
 Before evaluating a hybrid head, exclude reassigned DEV/TEST games from
 all supervised upstream fits, including the booster used for prior probabilities.
 Audit hyperparameter selection and prior inspection when interpreting the holdout.
@@ -127,10 +133,9 @@ the 60 TEST games once. Keep the selected writer frozen for this final refit.
 
 ## Validation and prospective evaluation
 
-The 25 paired-note 2024–25 DEV games use the frozen 209-game writer and the same
-frozen report encoder as TRAIN. Save the three pregame sections and the full
-5,120-dimensional vector per game. The PCA comparison was canceled before
-GPU allocation. Downstream head architecture is pending discussion.
+The prior 25-game DEV vector job used the 209-game writer. Its outputs are
+pilot artifacts under the source-balanced split. Use full 5,120-dimensional
+vectors from a split-clean writer for the two-hidden-layer forecast experiment.
 
 Keep the researcher frozen for the timing trial. Fix the pilot settings before
 examining DEV. If later training needs model selection, predeclare a small set

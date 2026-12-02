@@ -189,8 +189,24 @@ def report_cohort(run):
     _require(trained_ids == pdf_train and len(trained_ids) == 209, "Original writer membership changed")
     additions = [r for r in selected if r["split"] == "train" and r["game_id"] not in trained_ids]
     _require(len(additions) == 125, "Website expansion pool changed")
-    allocation = {r["game_id"]: split for r, split in zip(
-        additions, ["train"] * 68 + ["dev"] * 19 + ["test"] * 38, strict=True)}
+    # Largest remainders allocate the 155 website pairs across 277/59/60 games.
+    # Keep the existing season DEV and TEST sets, and make only the necessary
+    # swaps within the previous report allocation (68/19/38 website additions).
+    allocation = {}
+    for pool, destinations in [
+        (additions[:68], ["train"] * 68),
+        (additions[68:87], ["train"] * 11 + ["dev"] * 8),
+        (additions[87:], ["train"] * 29 + ["test"] * 9),
+    ]:
+        allocation.update((r["game_id"], split) for r, split in zip(pool, destinations, strict=True))
+    # Keep the manually reviewed writer pilot games in TRAIN.
+    pilot = Path(run).parent / "scout_learning_pilot"
+    reviewed = set(read_json(pilot / "train/games.json")["game_ids"])
+    reviewed.update(read_json(pilot / "blind/games.json")["game_ids"])
+    candidates = [r for r in selected if r["game_id"] in pdf_train - reviewed]
+    moved = candidates[-40:]
+    allocation.update((r["game_id"], split) for r, split in zip(
+        moved, ["dev"] * 11 + ["test"] * 29, strict=True))
     for pair in selected:
         pair["season_split"] = pair["split"]
         pair["split"] = allocation.get(pair["game_id"], pair["season_split"])
@@ -200,8 +216,11 @@ def report_cohort(run):
     path = Path(run) / "report_cohort.json"
     if path.exists():
         existing = read_json(path)
-        if any("season_split" in r for r in existing):
-            _require(existing == selected, "Frozen report split changed")
+        if existing != selected:
+            # Migrate only the previously published split.
+            digest = hashlib.sha256("".join(f"{r['game_id']} {r['split']}\n" for r in existing).encode()).hexdigest()
+            _require(digest == "9efa86f58b268eedaf00f723b4342d9f26d190173c3ce7cd25bc724763422415",
+                     "Frozen report split changed unexpectedly")
     save_atomic(path, selected)
     return dict(counts)
 
