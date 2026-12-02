@@ -1,25 +1,29 @@
 # CS230 NBA forecasting handoff
 
-## Current work as of December 1, 2026
+## Current work as of December 2, 2026
 
-Review the Detroit–Milwaukee prose trial (TRAIN game `espn:401468268`). Compare
-the home, away and matchup scouts’ original sections with their proposed rewrites
-and the passages each scout saw. Only a naturally completed draft can become a
-training target. [Local Detroit–Milwaukee review](runs/aws_teacher_pilot/Detroit-Milwaukee-scouting-review.html)
+The full scout fit and report-network artifacts are complete. Qwen2.5-14B learned
+from exactly 627 teacher targets for 209 TRAIN games, retaining the 48 approved
+pilot targets. The fitted adapter generated three direct pregame sections for
+every game; the frozen reader encoded all 209 reports and the forecast head
+completed 60 training epochs. Reloading its saved preprocessing and weights
+reproduced TRAIN Brier **0.123993**, log loss **0.411148** and accuracy **84.69%**
+within `1e-6`. These are in-sample diagnostics, with no DEV, TEST or prospective
+evaluation. [Methods and limitations](reports/text_experiments.md#scout-and-report-network-fit-2026-12-02)
 
-The earlier six-game inspection pilot produced all 18 scouting sections. Of the
-18 Sonnet responses, the output limit cut off all six postmortems, all six target
-drafts and five concept-label drafts. The Philadelphia–Cleveland concept-label
-draft finished. Estimated teacher cost was $4.61. The raw prompts, responses and
-source PDFs are in the [local review](runs/aws_teacher_pilot/review.html).
-See the [pilot runbook](docs/bam/aws_pilot_runbook.md) to retrieve local artifacts.
-
-The scout-learning trial fine-tuned Qwen2.5-14B on 48 teacher rewrites from 16
-TRAIN games. It completed 24 optimizer steps using completion-only training.
-Tommaso reviewed original and fine-tuned sections on four other TRAIN games and
-preferred the fine-tuned reports. The [local comparison](runs/scout_learning_pilot/blind/review.html)
-labels each version. Next, compare forecasts with and without the scout reports
-on the same games. [Training and evaluation protocol](docs/bam_training_first.md)
+Artifacts are under `runs/full_forecast/{fit,reports}/`; each workflow receipt
+pins its AWS execution and S3 prefixes. The verification and operating record is
+[monitor-status.json](runs/full_forecast/fit/monitor-status.json).
+Both workflows succeeded, both GPU workers terminated and their root volumes
+were deleted. Usage estimates are reconciled; only the training babysitter is
+disabled. Pregame-note collection and the GitHub checkpoint remain enabled.
+Review the preserved prose defects before planning a held-out comparison:
+one matchup section repeats to the token cap (`espn:401469090`), and a spot
+review flagged a team-record attribution error (`espn:400489136`). The prior
+[blind pilot comparison](runs/scout_learning_pilot/blind/review.html) records
+Tommaso's preference for the fine-tuned reports. Follow the existing
+[evaluation protocol](docs/bam_training_first.md); do not rerun teachers or
+score an unseen split as part of completion verification.
 
 The full-PDF corpus has 257 historical pairs (224 TRAIN, 25 DEV, 8 TEST).
 As of the December 1 morning collection, 16 further completed 2026–27 games

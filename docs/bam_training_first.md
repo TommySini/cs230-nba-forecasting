@@ -3,6 +3,64 @@
 Use six TRAIN games with full notes from both teams for the AWS inspection pilot. Review the original scouting sections, a shared postmortem, the three proposed rewrites, runtime and cost before the 16–32-game learning diagnostic.
 Use the fixed splits and frozen inputs. Defer DEV and exclude TEST from this phase.
 
+## Full teacher-first run
+
+The production supervision pool contains 209 forecast-eligible TRAIN games. Keep
+the 48 approved targets from the 16-game pilot. For each remaining game, use
+`bam_pilot.py direct-teacher` to produce one normalized postmortem and three
+pregame report targets directly. Pregame page excerpts come from the relevant
+team packet for each team role and from both packets for the matchup role.
+The teacher can read the postmortem. Each student example contains the
+pregame messages and the target prose. Fit Qwen from the base checkpoint on
+the combined 627 examples. Use `teacher_first: true` in the scouting request
+configuration to reproduce the direct-target prompt at inference.
+
+The full run hands off to Qwen through the AWS Step Functions execution
+`cs230-full-scout-fit/teacher-to-fit-209` in `us-east-1`. It polls the Oregon
+teacher completion receipt every two minutes, verifies the 209 game IDs and
+all three roles, then requests one GPU across the eligible subnets. The GPU
+checks the training file digest, saves optimizer checkpoints, and uploads the
+fitted adapter and training receipt. The workflow allows one replacement
+worker to resume after an interruption. Each attempt has a six-hour external
+shutdown limit. The local execution ARN, storage prefixes, and deployed stack
+specification are under `runs/full_forecast/fit/`. The December 2 run completed
+both workflows, artifact validation and worker termination. Its Paradev
+babysitter is disabled; `monitor-status.json` records the checks and reconciled
+usage estimates. Other recurring tasks retain their existing settings.
+
+The independent AWS workflow `cs230-full-scout-reports/fit-to-reports-and-head-209`
+waits for the 209-game fit receipt. It passes the fitted adapter digest to the report
+worker, which verifies the downloaded weights and writes the three pregame sections
+using the direct-target prompts. It restores completed reports from S3 on replacement.
+After report generation, the same worker loads the 209 matched TRAIN feature rows and
+labels, freezes the base encoder, and fits the report network. The output prefix in
+`runs/full_forecast/reports/workflow-receipt.json` contains the reports, vectors,
+preprocessor, trained head and training metrics. Scores from this job describe the
+training sample. AWS owns polling, capacity retries and worker timeouts across both stages.
+
+## Forecast cohort and writer supervision decision (December 2)
+
+Include every forecast-eligible TRAIN and DEV game with a verified source from
+each team in the two-team index, accepting full PDFs and team-published website
+notes. Keep the fixed season splits. Reproduce the game-level list with
+`.venv/bin/python scripts/bam_pilot.py report-cohort --run runs/full_forecast`.
+The resulting `report_cohort.json` preserves the home and away source formats,
+URLs and hashes. TRAIN has 209 PDF pairs and 125 additional website pairs.
+DEV has 25 PDF pairs and 15 additional website pairs. The completed 209-game
+writer fit and the existing 25-game DEV vector job retain their original cohorts.
+
+Use the existing writer as the first comparison across source formats. This
+holds the writer fixed while testing whether more games help the forecast head.
+Report pooled and source-format-specific results. The decision to include
+a game is independent of the decision to generate teacher supervision for it.
+A short dated availability update can support a useful gold section; supplied
+evidence limits how specific that section can be. Training a mixed-source
+writer is an open experiment. A full TRAIN expansion would add 375 teacher
+sections and yield 1,002 total targets. It would require a new adapter and
+regenerating downstream reports/vectors for a consistently evaluated writer.
+Keep DEV outcomes and postmortems out of writer supervision. Record any change
+to cohort, writer, or head here with its rationale before interpreting DEV.
+
 ## Model and review
 
 1. Select individual games across all TRAIN seasons from the [verified two-team index](../data/supplements/opponent_notes/pairs.csv).
@@ -63,6 +121,11 @@ Use the fixed splits and frozen inputs. Defer DEV and exclude TEST from this pha
    learning. Held-out forecast quality is a later question.
 
 ## Validation and prospective evaluation
+
+The 25 paired-note 2024–25 DEV games use the frozen 209-game writer and the same
+frozen report encoder as TRAIN. Save the three pregame sections and the full
+5,120-dimensional vector per game. The PCA comparison was canceled before
+GPU allocation. Downstream head architecture is pending discussion.
 
 Keep the researcher frozen for the timing trial. Fix the pilot settings before
 examining DEV. If later training needs model selection, predeclare a small set

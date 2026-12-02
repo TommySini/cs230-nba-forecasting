@@ -161,6 +161,31 @@ def choose_candidates(rows, config, pairs):
     return sorted(picked, key=lambda r: (r["game_date_et"], r["game_id"]))
 
 
+def report_cohort(run):
+    """Select paired pregame sources for the report network without opening outcomes."""
+    from bam_data import read_snapshot_inputs
+
+    rows = {r["game_id"]: r for r in read_snapshot_inputs(PROCESSED, ROOT, splits=("train", "dev"))
+            if r["forecast_eligible"]}
+    with (OPPONENT_NOTES / "pairs.csv").open(newline="") as handle:
+        pairs = list(csv.DictReader(handle))
+    selected = []
+    seen = set()
+    for pair in pairs:
+        game = rows.get(pair["game_id"])
+        formats = {pair["home_format"], pair["away_format"]}
+        if game is None or not formats <= {"pdf", "html_notes"}:
+            continue
+        _require((pair["date"], pair["split"], pair["home"], pair["away"]) ==
+                 (game["game_date_et"], game["split"], game["home_abbr"], game["away_abbr"]),
+                 "Source pair differs from the forecast cohort")
+        _require(pair["game_id"] not in seen, "Duplicate source pair")
+        seen.add(pair["game_id"])
+        selected.append(pair)
+    write_once(Path(run) / "report_cohort.json", selected)
+    return dict(Counter(pair["split"] for pair in selected))
+
+
 def stage_select(run, config):
     from bam_data import read_snapshot_inputs
     rows = read_snapshot_inputs(PROCESSED, ROOT, splits=("train",))
@@ -284,7 +309,7 @@ def stage_research(run, config, games=None):
     return {"games": len(games), "round": str(directory)}
 
 
-def generate_scouting(round_dir, spec, encode, generate):
+def generate_scouting(round_dir, spec, encode, generate, *, generate_final=None):
     from local_research import chat_messages, research as write_report
     from bam_training import write_json as save_trace
     output = Path(round_dir) / "output"
@@ -304,7 +329,8 @@ def generate_scouting(round_dir, spec, encode, generate):
             requests = [{"role": role, **context, "messages": chat_messages(prompt), "max_tokens": limit}
                         for role, prompt in prompts.items()]
             if offset == len(calls):
-                responses = generate([r["messages"] for r in requests], limit)
+                writer = generate_final if generate_final is not None and "publisher" not in context else generate
+                responses = writer([r["messages"] for r in requests], limit)
                 _require(len(responses) == len(requests), "Incomplete GPU batch")
                 for req, response in zip(requests, responses, strict=True):
                     _require(isinstance(response["text"], str) and response["text"].strip()
@@ -317,7 +343,13 @@ def generate_scouting(round_dir, spec, encode, generate):
             offset += len(batch)
             return {saved["role"]: saved["text"] for saved in batch}
 
-        report = write_report(game, game["packets"], encode, answer)
+        if spec["config"].get("teacher_first"):
+            from local_research import format_report
+            prompts = {role: direct_scout_messages(game, game["packets"], role)[0][-1]["content"]
+                       for role in research.SCOUT_ROLES}
+            report = format_report(game, answer(prompts, 4096))
+        else:
+            report = write_report(game, game["packets"], encode, answer)
         _require(len(calls) == offset, "Unexpected extra scouting responses")
         path = directory / "research-report.md"
         if path.exists() and path.read_text() != report:
@@ -326,7 +358,7 @@ def generate_scouting(round_dir, spec, encode, generate):
     return {"reports": len(spec["games"])}
 
 
-def stage_infer(round_dir, snapshot_path, *, cpu_offload_gb=0, writer_adapter=None):
+def stage_infer(round_dir, snapshot_path, *, cpu_offload_gb=0, writer_adapter=None, adapted_only=False):
     from time import monotonic
     from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
@@ -356,6 +388,14 @@ def stage_infer(round_dir, snapshot_path, *, cpu_offload_gb=0, writer_adapter=No
                  "prompt_tokens": len(ids), "output_tokens": len(r.outputs[0].token_ids), "batch_seconds": seconds}
                 for r, ids in zip(results, inputs, strict=True)]
 
+    if adapted_only:
+        from bam_training import _adapter_hash
+        from vllm.lora.request import LoRARequest
+        _require(writer_adapter is not None, "Adapted-only inference requires a writer adapter")
+        spec["config"]["writer_adapter_sha256"] = _adapter_hash(writer_adapter)
+        adapter = LoRARequest("scout_writer", 1, str(writer_adapter.resolve()))
+        return generate_scouting(directory, spec, tokenizer.encode, generate,
+                                 generate_final=lambda batch, limit: generate(batch, limit, adapter))
     result = generate_scouting(directory, spec, tokenizer.encode, generate)
     if writer_adapter is not None:
         from vllm.lora.request import LoRARequest
@@ -626,6 +666,86 @@ def complete_teacher_text(run, config, registry, request, *, client, dry_run, re
         request = {**base, "parent_hashes": [*base["parent_hashes"], rid],
                    "messages": [*base["messages"], {"role": "user", "content": json.dumps(followup)}]}
         request["request_id"] = research.value_hash({k: v for k, v in request.items() if k != "request_id"})
+
+
+
+def direct_scout_messages(game, packets, role):
+    """Pregame evidence shared verbatim between the student prompt and direct teacher target."""
+    from local_research import REPORT_GUIDANCE, chat_messages, team_excerpts, reading_excerpt
+    teams = {"Home team": [game["home_abbr"]], "Away team": [game["away_abbr"]],
+             "Matchup": [game["home_abbr"], game["away_abbr"]]}[role]
+    passages = []
+    for team in teams:
+        pages = packets[team]
+        passages.append(team_excerpts(team, pages))
+        # Sample successive parts of the packet for basketball evidence without using outcomes.
+        for first in range(0, len(pages), 4):
+            passages.append(reading_excerpt(team, first + 1, pages[first:first + 4],
+                "rotation starters offense defense transition pace shooting rebounds turnovers paint assists "
+                "lineup bench screens matchup minutes opponents possession perimeter"))
+    evidence = "\n\n".join(passages)
+    prompt = (f"{game['away_abbr']} at {game['home_abbr']} on {game['game_date_et']}. "
+              f"Write the {role.lower()} report using these pregame passages. Cite publisher and packet page. "
+              f"{REPORT_GUIDANCE}\n\n{evidence}")
+    return chat_messages(prompt), teams, evidence
+
+
+def stage_direct_teacher(run, config):
+    """Author three targets directly from each TRAIN game's pregame evidence and postmortem."""
+    import fcntl
+    import bam_bedrock
+    from bam_training import write_rows, validate_research_rows
+    from local_research import REPORT_GUIDANCE
+    run = Path(run)
+    cohort = [r for r in read_json(run / "cohort.json") if r["split"] == "train"]
+    postgame = load_postgame(run)
+    _require(cohort and set(postgame) == {r["game_id"] for r in cohort}, "TRAIN postgame selection differs")
+    client = bam_bedrock.make_client(config["teacher"]["region"])
+    options = dict(client=client, dry_run=False, retry_throttled=True)
+    examples = []
+    directory = run / "teacher"
+    directory.mkdir(exist_ok=True)
+    with (directory / ".writer.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        for row in cohort:
+            gid = row["game_id"]
+            game = read_json(run / "packets" / (gid.replace(":", "_") + ".json"))
+            _require(game["game_id"] == gid, "Packet identity differs")
+            packets = game.pop("packets")
+            game["split"] = "train"
+            for source in game["sources"]:
+                team = source["publisher"]
+                if team in row["needs_ocr"]:
+                    packets[team] = read_json(run / "ocr" / (source["sha256"] + ".json"))
+                source.update(source_id=team, pages=[{"page": i, "lines": [{"line": 1, "text": page}]}
+                                                      for i, page in enumerate(packets[team], 1)])
+            tokens = config["teacher"]["api"]["max_output_tokens"]
+            req = research.build_postmortem_request(game, postgame[gid], prose_tokens=tokens)
+            registry = game_registry({gid: game}, [req], read_json(run / "games.json")["snapshot_manifest_sha256"])
+            post, parents, _ = complete_teacher_text(run, config, registry, req, **options)
+            targets = {}
+            for role in research.SCOUT_ROLES:
+                messages, teams, evidence = direct_scout_messages(game, packets, role)
+                payload = dict(role=role, publishers=teams, pregame_evidence=evidence, training_only_postmortem=post,
+                               target_mode="direct", instruction=f"Write the {role.lower()} section from scratch, as of tipoff minus one hour. "
+                               f"Use hindsight only to choose what to emphasize. Support every claim with the supplied pregame "
+                               f"evidence, citing packet pages. Never reveal the game outcome or postgame facts. {REPORT_GUIDANCE} "
+                               "Return only the finished prose.")
+                req = research._request(game, "scout_target", payload, "prose", role="gold_teacher", module=role,
+                                        parents=parents, max_tokens=tokens, system="You author training-only pregame basketball reports.")
+                target, part_ids, _ = complete_teacher_text(run, config, registry, req, **options)
+                targets[role] = part_ids
+                examples.append(dict(game_id=gid, game_date_et=game["game_date_et"], split="train", module=role,
+                                     review_status="accepted", source_hashes=[research.value_hash(game["sources"])],
+                                     teacher_hash=research.value_hash(part_ids),
+                                     messages=[*messages, {"role": "assistant", "content": target}]))
+            write_once(directory / "reviews" / (gid.replace(":", "_") + ".json"),
+                       dict(game_id=gid, postmortem=parents, targets=targets, target_mode="direct"))
+            print(f"{gid}: saved three direct teacher targets", flush=True)
+        pilot = [json.loads(line) for line in (run / "pilot_examples.jsonl").read_text().splitlines()]
+        combined = validate_research_rows(pilot + examples, targets=True)
+        write_rows(run / "research_examples.jsonl", combined)
+    return {"games":len(cohort), "new_targets":len(examples), "training_examples":len(combined)}
 
 
 def stage_teacher(run, config, *, client=None, dry_run=False, rows=None, postgame=None,
@@ -926,7 +1046,7 @@ details .links {margin:.2rem 0 .7rem} article>p:last-child {margin:1.5rem 0 0;fo
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("stage", choices=["check", "select", "research", "infer", "ingest", "rows", "postgame",
+    parser.add_argument("stage", choices=["report-cohort", "direct-teacher", "check", "select", "research", "infer", "ingest", "rows", "postgame",
                                           "teacher-pack", "teacher", "export-scouts", "status", "inspect"])
     parser.add_argument("--run", type=Path, default=ROOT / "runs/aws_teacher_pilot")
     parser.add_argument("--config", type=Path, default=CONFIG_PATH)
@@ -934,6 +1054,7 @@ def main():
     parser.add_argument("--snapshot-path", type=Path, help="downloaded checkpoint directory (infer)")
     parser.add_argument("--cpu-offload-gb", type=int, default=0, help="vLLM weight offload for smaller GPUs")
     parser.add_argument("--writer-adapter", type=Path, help="infer: compare adapted and original final writers on identical passages")
+    parser.add_argument("--adapted-only", action="store_true", help="Use the approved adapter for each final section")
     parser.add_argument("--game-id", help="limit teacher generation to this selected TRAIN game")
     parser.add_argument("--dry-run", action="store_true", help="teacher: write requests and worst-case cost only")
     parser.add_argument("--retry-throttled", action="store_true", help="teacher: retry previously rate-limited calls")
@@ -943,10 +1064,10 @@ def main():
     if args.stage == "export-scouts" and args.decisions is None:
         parser.error("export-scouts requires --decisions")
     config = load_config(args.config)
-    stages = {"export-scouts": lambda: export_scout_examples(args.run, args.decisions), "check": lambda: {"teacher_blockers": readiness(config)},
+    stages = {"report-cohort": lambda: report_cohort(args.run), "direct-teacher": lambda: stage_direct_teacher(args.run, config), "export-scouts": lambda: export_scout_examples(args.run, args.decisions), "check": lambda: {"teacher_blockers": readiness(config)},
               "select": lambda: stage_select(args.run, config), "inspect": lambda: stage_inspect(args.run),
               "research": lambda: stage_research(args.run, config),
-              "infer": lambda: stage_infer(args.round, args.snapshot_path, cpu_offload_gb=args.cpu_offload_gb, writer_adapter=args.writer_adapter),
+              "infer": lambda: stage_infer(args.round, args.snapshot_path, cpu_offload_gb=args.cpu_offload_gb, writer_adapter=args.writer_adapter, adapted_only=args.adapted_only),
               "ingest": lambda: stage_ingest(args.run, args.round),
               "rows": lambda: stage_rows(args.run, config),
               "postgame": lambda: stage_postgame(args.run),
