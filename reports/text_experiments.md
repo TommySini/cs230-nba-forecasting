@@ -39,6 +39,29 @@ stopped naturally, while the matchup section for `espn:401469090` repeated text
 until its 4,096-token limit. A spot review also flagged a team-record attribution
 error for `espn:400489136`. Both original outputs are preserved for review.
 
+## Mixed-source full-vector comparison (in progress)
+
+The [locked protocol](../docs/bam_training_first.md#forecast-cohort-and-writer-supervision-decision-december-2)
+uses 277 TRAIN, 59 DEV and 60 TEST games. The clean writer will learn from 507
+retained PDF targets and 324 Stanford Sonnet 4.6 website targets. Its full
+5,120-dimensional report vectors feed the three predeclared heads; selection
+uses DEV Brier before the 336-game refit and single holdout evaluation.
+The earlier 209-game writer saw some reassigned held-out games and cannot be
+used for this comparison. No held-out result from the new experiment is available.
+
+An initial assistant spot review of all three targets for `espn:400489436` and
+`espn:400579267` found source-grounding errors. The Indiana target converts two
+consecutive series wins into two home wins, which its supplied excerpt does not
+establish. The Sacramento target attributes an 8-of-12 three-point game to Isaiah
+Thomas earlier that season; the saved packet's page 9 places it under Marcus
+Thornton's 2012–13 record. The excerpt pairs a page-opening Thomas heading with
+Thornton's passage, obscuring that boundary. The Detroit target infers current
+unavailability from Joel Anthony's prior DNP/inactive entries, without a game-day
+designation. Portland's target also invokes matchup film absent from its inputs.
+These findings are not a systematic quality estimate or human approval. Original
+requests, responses and targets remain preserved under `runs/full_forecast/mixed/`;
+its `monitor-status.json` pins the reviewed receipts. No automatic critic was added.
+
 ## TabPFN plus game notes (2026-11-10)
 
 This local experiment asks whether lexical features from admitted pregame notes
@@ -203,7 +226,8 @@ The unanswered question is whether its reports improve forecasts beyond matched
 statistical controls on games outside scout and head training. The separate
 joint probability/explanation objective remains untested. Follow the
 [TRAIN-first plan](../docs/bam_training_first.md), review the preserved prose
-defects, and keep DEV and TEST deferred until a later evaluation is authorized.
+defects, and apply the authorized mixed-source protocol above. DEV selection
+must finish before the final refit and single holdout evaluation.
 
 TRAIN-only postgame information may guide target explanations, while the actual
 forecast input remains the ordinary pregame brief. Reviewed gold is supervision,
