@@ -3,29 +3,28 @@
 ## Current work as of December 2, 2026
 
 The active experiment uses the locked **277 TRAIN / 59 DEV / 60 TEST** cohort in
-`runs/full_forecast/report_cohort.json`. The Stanford teacher has halted with
-`subprocess.TimeoutExpired` after a 600-second Claude call while the Mac was
-cycling through clamshell and maintenance sleep. The entire saved traceback
-was inspected. At 02:38 UTC, PID 78341 was absent, no direct-teacher process
-remained, and a nonblocking exclusive lock check confirmed `.writer.lock` free.
-Original queue PID 17444 is alive. The 02:35 UTC audit verified
-97 of 108 website games, 394 saved Sonnet 4.6 responses
-and unchanged 507 retained PDF targets. Gold is absent; require exactly 831 rows
-and three roles per exact TRAIN game. The queue invokes `mixed/launch_fit.py`
-after gold and AWS sign-in. Local power is the current blocker: the Mac entered
-clamshell sleep at 01:58:53 UTC and continued maintenance sleep/DarkWake cycles
-through 02:35 UTC, with no subsequent FullWake in the inspected power log.
-Its last teacher response is timestamped 01:58:53 UTC. Battery was 50% during
-the latest sleep cycle. Open the lid and connect power, then recheck the lock
-and resume the prescribed subscription-only command using existing receipts.
-This timeout contains no rate-limit/reset response; do not infer a new quota
-block. The earlier ECONNRESET failure remains in `worker.log`; its raw provider
-output was truncated by the existing exception handler. AWS MCP verified
-the report execution still RUNNING at 02:38 UTC, with
-no live EC2 instances or EBS volumes in the complete us-east-1 inventory.
-The deployed template matched the pinned source at the prior verification.
-See `mixed/monitor-status.json` for evidence and the preserved initial
-spot review; no critic or human approval is claimed.
+`runs/full_forecast/report_cohort.json`. I inspected the complete saved 600-second
+`subprocess.TimeoutExpired` traceback, verified the prior writer had exited and
+its lock was free, and resumed the prescribed Stanford subscription command at
+02:45 UTC on December 3. At 03:22 UTC, PID 10752 holds the sole `.writer.lock`;
+original queue PID 17444 remains alive. The audit still verifies 97 of 108 website
+games, 394 saved Sonnet 4.6 responses and unchanged 507 retained PDF targets.
+Gold is absent; require exactly 831 rows and three roles per exact TRAIN game.
+The queue invokes `mixed/launch_fit.py` after gold and AWS sign-in.
+
+Local power remains the blocker: after clamshell sleep at 01:58:53 UTC, the
+inspected log shows repeated maintenance sleep/DarkWake cycles. The last saved
+teacher response is 01:58:53 UTC; battery was 46% and discharging at 03:22 UTC.
+Open the lid, connect power and keep online. Do not restart while PID 10752 holds
+the lock. The timeout contains no rate-limit/reset response; partial provider
+stdout/stderr were not preserved by the existing timeout handler. AWS MCP verified
+`RUNNING` / `waiting_for_fitted_writer` at 02:56 UTC. The deployed template matches
+the pinned workflow and complete us-east-1 live-instance and EBS volume inventories
+are empty. The prior DEV fleet is `deleted` with zero fulfilled capacity; its
+CloudFormation stack remains `CREATE_COMPLETE`, and its earlier termination and
+$2.20 usage reconciliation remain recorded. See `mixed/monitor-status.json` for
+evidence and the preserved initial spot-review limitations; no critic or human
+approval is claimed.
 
 The CPU head input bundle and bounded CloudFormation template are prepared under
 `mixed/heads/`; no head worker or reservation exists yet. Exact 277 TRAIN and
