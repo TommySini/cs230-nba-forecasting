@@ -136,6 +136,18 @@ its `monitor-status.json` pins the reviewed receipts. No automatic critic was ad
 
 A follow-up on TRAIN and DEV narrowed both heads to 8→4. DEV Brier reached 0.1681 for statistics only and 0.1877 for the full hybrid. A fixed random projection to 128 report coordinates gave the hybrid 3,089 trainable parameters and DEV Brier 0.1714. The original 3,093-parameter statistics-only head scored 0.1685. These single-seed comparisons reused DEV for model development. Sharing a learned 80→8 layer across 64 report blocks kept all 5,120 inputs and gave DEV Brier 0.1698 at 2,181 parameters and 0.1721 at 2,947 parameters. [TRAIN and DEV comparison](../results/train_dev.html)
 
+The shared-weight heads and the narrow statistics-only control were then refitted on all 336 TRAIN and DEV games using seed 230 and the frozen DEV recipes. A separate AWS scorer evaluated their frozen predictions on the same 60 previously inspected holdout games.
+
+| Forecast | DEV Brier | Holdout Brier | Holdout accuracy |
+|---|---:|---:|---:|
+| Shared Qwen head · 2,181 parameters | 0.1698 | 0.2307 | 63.3% |
+| Shared Qwen head · 2,947 parameters | 0.1721 | 0.2338 | 63.3% |
+| Statistics only · 2,065 parameters | 0.1681 | 0.2062 | 73.3% |
+| Gradient boosting | 0.1746 | 0.1991 | 73.3% |
+| TabPFN | 0.1714 | 0.1986 | 71.7% |
+
+The paired date-bootstrap 95% interval for the DEV-preferred Qwen head minus the statistics-only control was [+0.0067, +0.0435] Brier. These architecture follow-ups are exploratory because earlier experiments had already scored this holdout.
+
 ## TabPFN plus game notes (2026-11-10)
 
 This local experiment asks whether lexical features from admitted pregame notes
