@@ -113,8 +113,11 @@ artifacts are reused rather than overwritten.
 The AWS execution `cs230-mixed-report-vectors/mixed-writer-to-report-vectors`
 waits for the clean writer receipt, including 831 rows and 416 optimizer updates
 on the exact 277 TRAIN IDs. Its role can read only the prepared pregame bundle,
-clean adapter and report outputs. It verifies the adapter digest before inference,
-allows at most two six-hour worker attempts and saves its receipt under
+clean adapter and report outputs. It verifies the adapter digest before inference.
+It initially allowed two six-hour worker attempts. Both failed before inference
+because of missing packaged configs; the December 3 recovery permits one third
+attempt within the same $34.50 reservation, after the failed worker terminates.
+It retains the six-hour per-worker limit and saves its receipt under
 `runs/full_forecast/mixed/reports/`. Head fitting and outcome scoring remain
 separate stages.
 

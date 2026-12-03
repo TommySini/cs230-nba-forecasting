@@ -58,21 +58,26 @@ Its deployed monitor checks exact 277 TRAIN IDs,
 831 rows, 416 optimizer steps, finite loss and the pinned base model. The worker
 verifies the downloaded adapter digest before inference. Its scoped role reads
 only prepared pregame inputs, the clean adapter and its own report outputs.
-The $34.50 ledger reservation bounds two six-hour attempts. See
+The report stage retains its single **$34.50 reservation**. Two workers failed
+before inference: attempt 1 lacked `config/gradient_boosting.json`; attempt 2
+passed import and adapter checks but the CLI then lacked `config/bam_pilot.json`.
+Both workers and their disks are gone, verified at **06:58:55 UTC**.
+Their conservative estimates total **$2.96**, retained within the report
+reservation until the stage finishes. The writer's $3.49 estimate is reconciled.
+
+The project session deployed the repair to the same stack: `UPDATE_COMPLETE`,
+launch-template version **3**, and one additional recovery attempt within the
+existing reservation. The six-hour worker limit and approved four pools remain.
+The archive preserves the original source files and adds both frozen configs;
+its downloaded SHA-256 is `9fab2957356f77aa05b9d019cbda775bbc4146f644b69c39b6ceb94fc3904dd8`.
+An independent isolated check reached the inference entry point with the real
+CLI arguments and loaded configuration. The worker now validates that config
+before downloading the model. At **06:58 UTC**, the same execution was waiting
+for GPU capacity on attempt 3; CloudTrail records insufficient capacity with
+template version 3. Both head/scoring CodeBuild projects still have zero builds.
+Reports, vectors and final metrics remain pending. See
 `mixed/reports/{workflow-receipt,launch-plan,preflight}.json`; do not start a
-duplicate execution. Attempt 1 launched at **06:16 UTC on December 3**, then failed
-before inference because its source archive omitted `config/gradient_boosting.json`.
-Worker `i-084d64b23aefe5098` terminated and its disk is gone. The repaired archive
-preserves all 47 original source members and adds only the frozen split config;
-its downloaded SHA-256 is `9ef326ded3e2277afeca25c47c22d7bf2810ac5a015bc74ec7fe1f60182ae9c2`.
-An isolated package import check passed. The report stack is `UPDATE_COMPLETE`;
-the live monitor uses launch-template version 2 and the approved four pools.
-After further capacity delays in all four pools, the same execution launched
-attempt 2 at **06:45:40 UTC**: `i-02a68e8c5c976fb1e` in `us-east-1c`.
-At 06:48 UTC, the repaired worker had passed the config/import and adapter
-checks and was downloading the pinned model. Reports and vectors remain pending.
-The first attempt's conservative estimate is $1.46, retained inside the existing
-$34.50 reservation until the report stage finishes. No new reservation was made.
+duplicate execution or reserve another job.
 
 The head-fitting bundle has the exact locked membership, clean-writer digest and
 no TEST labels; its only cohort additions are 40 DEV and 22 TEST cutoff prices.

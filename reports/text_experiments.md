@@ -68,12 +68,13 @@ and refit now freeze artifact hashes and require saved-head reload verification;
 these code checks are not a forecasting result.
 The writer workflow succeeded at 06:01 UTC on December 3; its worker terminated,
 its disk was deleted, and the ledger records a $3.49 usage estimate. The report
-workflow accepted the clean adapter. Its first worker launched at 06:16 UTC,
-then failed before inference because its package omitted the fixed split config.
-The worker and disk are gone. The repaired archive preserves the original source
-and adds that config; its isolated import check and deployed checksum pass.
-After further capacity delays, the existing workflow's second attempt launched
-at 06:45 UTC and passed the repaired import check. The separate Oregon head workflow waits for its completion marker
+workflow accepted the clean adapter. Its first two workers failed before
+inference because the package omitted the fixed split config and then the CLI's
+pilot config. The repaired archive preserves the original source and adds both
+configs; its downloaded checksum and isolated inference entry point check pass.
+The same stack now permits one recovery attempt within its existing reservation,
+using launch-template version 3 and the six-hour worker limit. The separate
+Oregon head workflow waits for its completion marker
 and owns two scoped CPU jobs: selection/refitting, then holdout scoring. No
 held-out metrics are available yet. Execution, repair provenance and pending
 usage reconciliation are recorded in the [handoff](../HANDOFF.md).
