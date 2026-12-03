@@ -48,9 +48,13 @@ The full statistical baseline scores 0.2058 on 1,137 games. Different cohorts
 explain the slightly different baseline scores.
 
 Three text pilots, each with only 14–18 test games, found no demonstrated gain.
-A separate scout-and-report network has been fitted on 209 TRAIN games and its
-saved head passed a reload check (in-sample Brier 0.123993). It has no held-out
-result yet; the joint probability/explanation forecaster remains untested.
+The completed mixed-source Qwen report experiment also found no improvement:
+on its locked 60-game holdout, the report-plus-statistics head scored Brier
+0.2346, versus 0.2070 for the stats-only head, 0.1991 for boosting and 0.1986
+for TabPFN. Both head architectures were selected on 59 DEV games and refitted
+on 336 TRAIN+DEV games before one separate scoring pass. These selected-corpus
+results use a different cohort from the league-wide comparison above.
+The joint probability/explanation forecaster remains untested.
 The 2025–26 season was previously inspected, so these are exploratory backtests.
 
 Read the reports for the methods, exact populations and limitations:

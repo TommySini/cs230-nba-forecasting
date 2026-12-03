@@ -121,6 +121,13 @@ It retains the six-hour per-worker limit and saves its receipt under
 `runs/full_forecast/mixed/reports/`. Head fitting and outcome scoring remain
 separate stages.
 
+The locked run completed on December 3. Attempt 3 generated all 396 reports
+and normalized vectors; both family winners were 12→4 and the stats-only head
+won overall on DEV. Both 336-game refits passed saved-head reload verification,
+and the sole holdout scoring build included TabPFN. Results, shutdown and usage
+estimates are verified in the [text report](../reports/text_experiments.md#mixed-source-full-vector-comparison-2026-12-03).
+The monitor is disabled; completed selection and holdout scoring stay frozen.
+
 ## Model and review
 
 1. Select individual games across all TRAIN seasons from the [verified two-team index](../data/supplements/opponent_notes/pairs.csv).

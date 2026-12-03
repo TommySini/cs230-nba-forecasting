@@ -1,6 +1,7 @@
 # Text experiments and lessons
 
-The current TabPFN notes comparison and three historical small pilots found
+The mixed-source Qwen report comparison, TabPFN notes comparison and three
+historical small pilots found
 **no demonstrated improvement from adding pregame text**. These results concern
 the tested representations, not whether text can ever add predictive value.
 The TabPFN comparison uses the fixed season splits and 182 DEV games. The older
@@ -39,7 +40,7 @@ stopped naturally, while the matchup section for `espn:401469090` repeated text
 until its 4,096-token limit. A spot review also flagged a team-record attribution
 error for `espn:400489136`. Both original outputs are preserved for review.
 
-## Mixed-source full-vector comparison (in progress)
+## Mixed-source full-vector comparison (2026-12-03)
 
 The [locked protocol](../docs/bam_training_first.md#forecast-cohort-and-writer-supervision-decision-december-2)
 uses 277 TRAIN, 59 DEV and 60 TEST games. The clean writer trained on 507
@@ -54,7 +55,7 @@ use the same boosting offset and fitting procedure. DEV Brier selects each
 family's winner before both are refitted on 336 games and scored once on the
 60-game holdout. Cutoff Polymarket comparisons cover 40 DEV and 22 TEST games.
 The earlier 209-game writer saw some reassigned held-out games and cannot be
-used for this comparison. No held-out result from the new experiment is available.
+used for this comparison.
 
 The upstream booster was refitted on AWS after excluding all 57 historical
 season-TRAIN games assigned to this experiment's DEV/TEST, leaving 13,400 fitting
@@ -64,18 +65,22 @@ seasons for each historical target. All 396 probabilities reproduced from the
 terminated and its $0.29 usage estimate was reconciled. The earlier season-DEV model selection and
 prior TEST inspection still make the comparison exploratory. All 396 pregame
 report inputs passed frozen-source, cutoff and readability checks. Head selection
-and refit now freeze artifact hashes and require saved-head reload verification;
-these code checks are not a forecasting result.
+and refit freeze artifact hashes and require saved-head reload verification.
 The writer workflow succeeded at 06:01 UTC on December 3; its worker terminated,
 its disk was deleted, and the ledger records a $3.49 usage estimate. The report
 workflow accepted the clean adapter. Its first two workers failed before
 inference because the package omitted the fixed split config and then the CLI's
 pilot config. The repaired archive preserves the original source and adds both
 configs; its downloaded checksum and isolated inference entry point check pass.
-The repaired worker generated 396 reports and their vectors. Both AWS workflows
-succeeded. The two CPU builds froze model selection on 59 DEV games, refit each
+The third worker obtained capacity in us-east-1c at 07:23 UTC and generated
+396 reports, all 1,188 sections ending naturally, and normalized 396×5,120 vectors.
+All report bytes match S3, with exact cohort membership and writer digest verified.
+Both AWS workflows succeeded. The two CPU builds froze model selection on
+59 DEV games, refit each
 family winner on all 336 TRAIN+DEV games and scored 60 held-out games once.
-The smaller 12→4 architecture won in both families.
+The smaller 12→4 architecture won in both families; the stats-only family won
+overall on DEV. Reloading both saved heads reproduced every holdout probability
+within `1e-6`, without opening TEST labels locally or repeating scoring.
 
 | Model | DEV Brier | Holdout Brier | Holdout accuracy |
 |---|---:|---:|---:|
@@ -90,6 +95,22 @@ was +0.0355 versus boosting (95% date-bootstrap interval −0.0163 to +0.0892)
 and +0.0360 versus TabPFN (−0.0163 to +0.0887). Neither comparison showed
 a forecasting improvement from the report network. Full per-game forecasts and
 the AWS scorecards are under `runs/full_forecast/mixed/heads/`.
+
+On the 22 holdout games with eligible cutoff prices, Brier was 0.2321 for
+boosting, 0.2363 for Polymarket, 0.2469 for the stats-only head and 0.3185 for
+the report head. This small subset differs from the all-60 comparison above.
+The pinned TabPFN v2.5 baseline supplied exactly 59 DEV and 60 TEST probabilities
+to the original separate scorer; its checkpoint, package and score-bundle hashes
+were verified. No additional Polymarket collection was needed.
+
+GPU termination was confirmed at 13:00 UTC, and no EBS volumes remain in either
+execution region. Both CloudFormation stacks are `UPDATE_COMPLETE`; each CPU
+project has exactly one successful build. The shared ledger reconciles the
+writer to $3.49, all three report attempts to $16.58, and both CPU jobs together
+to $0.27, including ancillary allowances. These are estimates, not invoices.
+Final artifact and cost verification completed at 18:21 UTC, after which the
+experiment's monitor was disabled. Its receipts remain under
+`mixed/{monitor-status.json,reports/workflow-receipt.json,heads/workflow-receipt.json}`.
 
 The superseded 25-game DEV pilot completed report generation and encoding with
 that earlier writer. All 75 sections stopped naturally; the 25×5120 vectors are
