@@ -17,7 +17,10 @@ The original `/tmp/mixed-queue.sh` found valid local AWS credentials and invoked
 `mixed/launch_fit.py`. It reserved **$34.50 once** and created
 `cs230-mixed-writer-277` in `us-east-1`. The stack is `CREATE_COMPLETE`; its
 `mixed-writer-fit` execution started at 04:34 UTC and is `RUNNING`. The first
-GPU allocation poll is in progress.
+completed GPU allocation poll returned `waiting_for_gpu` on attempt 1. Full
+CloudTrail failures confirm `Server.InsufficientInstanceCapacity` for both
+`g6e.2xlarge` and `g6e.xlarge` across all four approved us-east-1a/b/c/d pools.
+The workflow retries automatically; no GPU instance has launched.
 The deployed template matches the idempotent launcher, uses the scoped training
 instance profile and terminates the worker on shutdown. Do not launch another
 fit. Require 416 optimizer updates, exact TRAIN membership, finite loss, the
@@ -26,9 +29,9 @@ reconciling usage. The existing report workflow handles the downstream handoff.
 The Mac is now on AC power and charging.
 
 AWS MCP revalidated the report workflow's `RUNNING` /
-`waiting_for_fitted_writer` state and deployed-template parity. At 04:33 UTC,
-the complete us-east-1 live-instance inventory was empty while the fit stack was
-being created. Prior DEV fleet deletion, zero capacity and empty EBS inventory
+`waiting_for_fitted_writer` state and deployed-template parity. At 04:37 UTC,
+the complete us-east-1 live-instance and EBS inventories were empty while the
+writer workflow retried capacity allocation. Prior DEV fleet deletion, zero capacity and empty EBS inventory
 were refreshed earlier this pass; its $2.20 estimate remains reconciled.
 Regional GPU quota, pricing, $117.86 account-plan credits and scoped execution-role
 policies were refreshed. The ledger has $70.29 completed estimates, $70.83 reserved,
