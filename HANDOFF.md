@@ -9,14 +9,27 @@ was inspected and its lock verified free before resuming the same subscription
 run at 2026-12-03T01:04:39 UTC. The exception retained only the final 1,200 characters
 of provider output; the complete raw failed response is unavailable. New writer
 PID 78341 holds the sole `.writer.lock`; original queue PID 17444 is alive.
-The 01:07 UTC audit verified 81 of 108 website games, 325 saved Sonnet 4.6 responses
+The 01:22 UTC audit verified 85 of 108 website games, 346 saved Sonnet 4.6 responses
 and unchanged 507 retained PDF targets. Gold is absent; require exactly 831 rows
 and three roles per exact TRAIN game. The queue invokes `mixed/launch_fit.py`
 after gold and AWS sign-in. The Mac returned to full wake at 00:57:48 UTC after
 repeated sleep cycles on battery. Keep it awake and connected. AWS MCP verified
-the waiting report execution and matching deployed template at 01:03 UTC.
+the report execution still waiting for the fitted writer at 01:17 UTC; the
+deployed template matched the pinned source at 01:03 UTC.
 See `mixed/monitor-status.json` for evidence and the preserved initial
 spot review; no critic or human approval is claimed.
+
+The CPU head input bundle and bounded CloudFormation template are prepared under
+`mixed/heads/`; no head worker or reservation exists yet. Exact 277 TRAIN and
+59 DEV labels were selected at the Parquet reader, excluding every report TEST
+ID. Archive hashes, source parity, membership, shell syntax and CloudFormation
+validation passed. The template requires verified clean-writer and 396×5120
+vector hashes at launch, uses a scoped S3 role, and runs DEV prediction, lowest-Brier
+selection and the 336-game refit. It saves final predictions and reload evidence
+without TEST labels. Inspect and save these before the separate holdout-scoring
+stage. Refresh permissions/inventory and reserve the planned $1.15 once at launch;
+set the fleet expiry at most one hour ahead. `mixed/heads/preparation.json` pins
+the payload, regional price/quota evidence and remaining launch requirements.
 
 The split-safe booster completed on AWS as `cs230-mixed-report-priors`.
 Its 13,400 permissible fitting rows exclude all 57 season-TRAIN games assigned
