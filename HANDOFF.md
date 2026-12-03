@@ -4,8 +4,8 @@
 
 The active experiment uses the locked **277 TRAIN / 59 DEV / 60 TEST** cohort in
 `runs/full_forecast/report_cohort.json`. The Stanford subscription teacher resumed
-at 23:18 UTC after its limit reset. The 2026-12-03T00:10 UTC audit verified 74 of
-108 website games, 299 saved Sonnet 4.6 responses and unchanged 507 retained PDF
+at 23:18 UTC after its limit reset. The 2026-12-03T00:19 UTC audit verified 78 of
+108 website games, 314 saved Sonnet 4.6 responses and unchanged 507 retained PDF
 targets. Writer PID 94971 holds `.writer.lock`; original queue PID 17444 is alive.
 Gold is absent; require exactly 831 rows and three roles per exact TRAIN game.
 The queue invokes `mixed/launch_fit.py` after gold and AWS sign-in. Both AWS
@@ -18,8 +18,8 @@ Its 13,400 permissible fitting rows exclude all 57 season-TRAIN games assigned
 to report DEV/TEST. All 396 probabilities reproduced from 12 saved chronological
 models, including exact fitting membership and TRAIN-only imputation checks.
 The worker terminated, the stack is `DELETE_COMPLETE`, and no live instances or
-EBS volumes remain in `us-east-1`. The fleet metadata is still
-`deleted_terminating`; keep an eye on its terminal state. The ledger reconciles
+EBS volumes remain in `us-east-1`. The fleet also reached
+`deleted`, verified at 00:19 UTC. The ledger reconciles
 the job to a conservative $0.29 estimate, including ancillary allowance. Inputs,
 models, predictions, receipt and template are under
 `runs/full_forecast/mixed/boosting/`. Revalidate with `validate_gradient_boosting.py
@@ -28,8 +28,9 @@ models, predictions, receipt and template are under
 All 396 pregame report packets passed frozen-source, cutoff and readability
 checks using existing extraction/OCR. `mixed/reports/request.json` and the three
 head input files now contain verified split-safe priors, with no outcome labels.
-`mixed/reports/preparation.json` pins their provenance. The report worker writes
-one full-vector archive without outcome labels. The head stages freeze DEV
+`mixed/reports/preparation.json` pins their provenance. The prepared code archive
+matches the worktree and all bundle hashes match the launch plan. The report worker
+writes one full-vector archive without outcome labels. The head stages freeze DEV
 selection and require final saved-head reload before single holdout scoring.
 The [locked protocol](docs/bam_training_first.md#forecast-cohort-and-writer-supervision-decision-december-2)
 contains the stage contract. Wait for complete gold and the verified clean writer
