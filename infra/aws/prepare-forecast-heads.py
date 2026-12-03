@@ -98,6 +98,7 @@ for stage in ("fit", "score"):
                     "".join(json.dumps(r) + "\n" for r in labels)
                 )
         else:
+            shutil.copy(mixed / "heads/tabpfn.json", d)
             for split in {r["season_split"] for r in c if r["split"] == "test"}:
                 src = data / f"labels_{split}.parquet"
                 assert sha(src) == manifest["tables"]["labels_" + split]["sha256"]

@@ -37,6 +37,29 @@ assert len(labels) == len(games) and {r['game_id'] for r in labels} == {r['game_
 (root/'labels_test.jsonl').write_text(''.join(json.dumps(row)+'\n' for row in labels))
 PY
     python bam_training.py --stage score-holdout --run-dir batch --config batch/config.json
+    python - <<'BASELINE'
+import json
+from pathlib import Path
+from bam_training import metrics, paired_date_bootstrap, read_rows, write_json
+root = Path('batch')
+probs = json.loads(Path('tabpfn.json').read_bytes())
+cohort = json.loads((root/'report_cohort.json').read_bytes())
+assert set(probs) == {r['game_id'] for r in cohort if r['split'] in ('dev','test')}
+for split, output in [('dev', 'dev_comparison.json'), ('test', 'holdout_metrics.json')]:
+    games = [r for r in cohort if r['split'] == split]
+    labels = {r['game_id']: r['home_win'] for r in read_rows(root/f'labels_{split}.jsonl')}
+    ids = [r['game_id'] for r in games]
+    assert set(ids) == set(labels)
+    result = json.loads((root/output).read_bytes())
+    result['tabpfn'] = metrics([probs[g] for g in ids], [labels[g] for g in ids])
+    if split == 'test':
+        hybrid = json.loads((root/'test_predictions.json').read_bytes())
+        pairs = [dict(game_id=g['game_id'], game_date_et=g['date'], p_boost=probs[g['game_id']]) for g in games]
+        delta = paired_date_bootstrap(pairs, [hybrid[g] for g in ids], labels)
+        delta['hybrid_minus_tabpfn_brier'] = delta.pop('hybrid_minus_boost_brier')
+        result['paired_hybrid_vs_tabpfn'] = delta
+    write_json(root/output, result)
+BASELINE
     for file in dev_comparison head_selection final_fit test_predictions stats_test_predictions holdout_metrics; do
         aws s3api put-object --bucket "$BUCKET" --key "$PREFIX/$file.json" --body "batch/$file.json" --if-none-match '*'
     done
