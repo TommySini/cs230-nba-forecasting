@@ -906,14 +906,42 @@ def cached_report_vectors(root, config, rows):
         return vectors[[lookup[gid] for gid in requested]]
 
 
-REPORT_HEADS = {'original': (20, 8, 0.), 'smaller': (12, 4, 0.), 'regularized': (20, 8, .30)}
+REPORT_HEADS = {'original': (20, 8, 0.), 'smaller': (12, 4, 0.), 'regularized': (20, 8, .30),
+                'larger': (32, 12, 0.)}
+
+
+def _family_inputs(rows, vectors, scaler, *, fit=False, stats_only=False):
+    import numpy as np
+    import torch
+    stats = np.array([r['statistics'] for r in rows], dtype=np.float32)
+    if stats.shape != (len(rows), 252) or np.isinf(stats).any():
+        raise ValueError('Invalid pregame statistical features')
+    x = stats if stats_only else np.column_stack((stats, vectors))
+    # StandardScaler ignores missing entries during fit. Zero after scaling imputes the fit mean.
+    scaled = scaler.fit_transform(x) if fit else scaler.transform(x)
+    return torch.tensor(np.nan_to_num(scaled), dtype=torch.float32), torch.tensor(_offset(rows), dtype=torch.float32)
+
+
+def _market_comparison(ids, forecasts, labels, cohort):
+    games = [g for g in ids if cohort[g].get('polymarket_cutoff') is not None]
+    result = {'matched_games': len(games), 'total_games': len(ids)}
+    if games:
+        methods = dict(forecasts, polymarket={g: cohort[g]['polymarket_cutoff'] for g in games})
+        result['scores'] = {name: metrics([values[g] for g in games], [labels[g] for g in games])
+                            for name, values in methods.items()}
+    return result
+
+
+def _variants():
+    return [(name if family == 'hybrid' else 'stats_' + name, family, name)
+            for family in ('hybrid', 'stats') for name in REPORT_HEADS]
 
 
 def _fit_report_head(name, x, prior, y):
     import torch
     torch.manual_seed(230)
     first, second, dropout = REPORT_HEADS[name]
-    head = torch.nn.Sequential(torch.nn.Linear(5120, first), torch.nn.ReLU(), torch.nn.Dropout(dropout),
+    head = torch.nn.Sequential(torch.nn.Linear(x.shape[1], first), torch.nn.ReLU(), torch.nn.Dropout(dropout),
                                torch.nn.Linear(first, second), torch.nn.ReLU(), torch.nn.Dropout(dropout),
                                torch.nn.Linear(second, 1))
     torch.nn.init.zeros_(head[-1].weight)
@@ -952,16 +980,16 @@ def forecast_dev_heads(root, config):
         raise ValueError('DEV predictions already frozen; verify and reuse them')
     train_vectors = cached_report_vectors(root, config, train)
     dev_vectors = cached_report_vectors(root, config, dev)
-    scaler = StandardScaler()
-    train_inputs = _head_inputs(train, train_vectors, scaler, fit=True)
-    dev_inputs = _head_inputs(dev, dev_vectors, scaler)
     outcomes = [labels[gid] for gid in ids]
     y = torch.tensor(outcomes, dtype=torch.float32)
     predictions = {r['game_id']: {'boosting': r['p_boost']} for r in dev}
     train_scores = {'boosting': metrics([r['p_boost'] for r in train], outcomes)}
     heads = {}
-    for name in REPORT_HEADS:
-        head = _fit_report_head(name, *train_inputs, y)
+    for name, family, architecture in _variants():
+        scaler = StandardScaler()
+        train_inputs = _family_inputs(train, train_vectors, scaler, fit=True, stats_only=family == 'stats')
+        dev_inputs = _family_inputs(dev, dev_vectors, scaler, stats_only=family == 'stats')
+        head = _fit_report_head(architecture, *train_inputs, y)
         heads[name] = head.state_dict()
         train_scores[name] = metrics(_head_probs(head, train_inputs), outcomes)
         for gid, prob in zip(dev_ids, _head_probs(head, dev_inputs), strict=True):
@@ -987,14 +1015,19 @@ def score_dev_heads(root, config):
         raise ValueError('DEV differs from frozen report cohort')
     outcomes = [labels[gid] for gid in ids]
     comparison = {}
-    for name in ('boosting', *REPORT_HEADS):
+    for name in ['boosting'] + [name for name, _, _ in _variants()]:
         probs = [predictions[gid][name] for gid in ids]
         paired_rows = [dict(row, game_date_et=cohort[row['game_id']]['date']) for row in rows]
         comparison[name] = dict(metrics(probs, outcomes),
                                 paired_vs_boost=paired_date_bootstrap(paired_rows, probs, labels))
         comparison[name]['source_format'] = source_metrics(ids, dict(zip(ids, probs)), labels, cohort)
-    chosen = min(REPORT_HEADS, key=lambda name: comparison[name]['brier'])
-    write_json(root / 'head_selection.json', {'head': chosen, 'writer_sha256': config['writer_adapter_sha256'],
+    winners = {family: min((n for n, f, _ in _variants() if f == family), key=lambda n: comparison[n]['brier'])
+               for family in ('hybrid', 'stats')}
+    overall = min(winners.values(), key=lambda n: comparison[n]['brier'])
+    chosen = winners['hybrid']
+    forecasts = {name: {g: predictions[g][name] for g in ids} for name in predictions[ids[0]]}
+    comparison['market_matched'] = _market_comparison(ids, forecasts, labels, cohort)
+    write_json(root / 'head_selection.json', {'head': chosen, 'winners': winners, 'overall': overall, 'writer_sha256': config['writer_adapter_sha256'],
         'training_code_sha256': file_hash(Path(__file__)),
         'recipe': {'hidden_units': list(REPORT_HEADS[chosen][:2]), 'dropout': REPORT_HEADS[chosen][2],
                    'seed': 230, 'optimizer': 'AdamW', 'learning_rate': .001, 'weight_decay': .01, 'updates': 60},
@@ -1038,27 +1071,30 @@ def refit_report_head(root, config):
     if (set(actual) != expected or len(set(g for g, _ in actual)) != len(actual)
             or any(r['split'] != 'test' for r in test) or len(test) != 60 or len(rows) != 336):
         raise ValueError('Final refit differs from locked report cohort')
-    scaler = StandardScaler()
-    inputs = _head_inputs(rows, vectors, scaler, fit=True)
-    head = _fit_report_head(selection['head'], *inputs, torch.tensor(outcomes, dtype=torch.float32))
-    probs = _head_probs(head, _head_inputs(test, cached_report_vectors(root, config, test), scaler))
-    dump(scaler, root / 'final_scaler.joblib')
-    torch.save(head.state_dict(), root / 'final_head.pt')
-    predictions = {r['game_id']: p for r, p in zip(test, probs, strict=True)}
-    write_json(root / 'test_predictions.json', predictions)
     from copy import deepcopy
     from joblib import load
-    reloaded = deepcopy(head)
-    reloaded.load_state_dict(torch.load(root / 'final_head.pt', map_location='cpu', weights_only=True))
-    reloaded_probs = _head_probs(reloaded, _head_inputs(
-        test, cached_report_vectors(root, config, test), load(root / 'final_scaler.joblib')))
-    if reloaded_probs != probs:
-        raise ValueError('Saved final head does not reproduce holdout probabilities')
+    test_vectors = cached_report_vectors(root, config, test)
+    artifacts = []
+    for family, chosen in selection['winners'].items():
+        stats_only = family == 'stats'
+        scaler = StandardScaler()
+        inputs = _family_inputs(rows, vectors, scaler, fit=True, stats_only=stats_only)
+        head = _fit_report_head(chosen.removeprefix('stats_'), *inputs, torch.tensor(outcomes, dtype=torch.float32))
+        probs = _head_probs(head, _family_inputs(test, test_vectors, scaler, stats_only=stats_only))
+        prefix = 'stats_' if stats_only else ''
+        scaler_file, head_file, pred_file = [prefix + n for n in ('final_scaler.joblib','final_head.pt','test_predictions.json')]
+        dump(scaler, root / scaler_file)
+        torch.save(head.state_dict(), root / head_file)
+        write_json(root / pred_file, {r['game_id']: p for r, p in zip(test, probs, strict=True)})
+        reloaded = deepcopy(head)
+        reloaded.load_state_dict(torch.load(root / head_file, map_location='cpu', weights_only=True))
+        if _head_probs(reloaded, _family_inputs(test, test_vectors, load(root / scaler_file), stats_only=stats_only)) != probs:
+            raise ValueError('Saved final head does not reproduce holdout probabilities')
+        artifacts.extend((scaler_file, head_file, pred_file))
     result = {'selected': selection['head'], 'fit_games': len(rows), 'test_predictions': len(test),
               'reload_verified': True, 'training_game_ids': [r['game_id'] for r in rows],
               'frozen_files': {name: file_hash(root / name) for name in (
-                  'head_selection.json', 'head_test.jsonl', 'final_head.pt', 'final_scaler.joblib',
-                  'test_predictions.json', 'report_cohort.json')}}
+                  'head_selection.json', 'head_test.jsonl', *artifacts, 'report_cohort.json')}}
     write_json(root / 'final_fit.json', result)
     return result
 
@@ -1084,6 +1120,14 @@ def score_report_holdout(root, config):
               'boosting': metrics([r['p_boost'] for r in rows], [labels[g] for g in ids]),
               'paired_vs_boost': paired_date_bootstrap(paired, probs, labels),
               'source_format': source_metrics(ids, predictions, labels, manifest)}
+    stats = json.loads((root / 'stats_test_predictions.json').read_bytes())
+    result['stats_only'] = metrics([stats[g] for g in ids], [labels[g] for g in ids])
+    result['selection'] = json.loads((root / 'head_selection.json').read_bytes())['winners']
+    result['overall_dev_winner'] = json.loads((root / 'head_selection.json').read_bytes())['overall']
+    result['market_matched'] = _market_comparison(ids, {'hybrid': predictions, 'stats_only': stats,
+        'boosting': {r['game_id']: r['p_boost'] for r in rows}}, labels, manifest)
+    result['paired_hybrid_vs_stats'] = paired_date_bootstrap(
+        [dict(r, p_boost=stats[r['game_id']]) for r in paired], probs, labels)
     write_json(path, result)
     return result
 

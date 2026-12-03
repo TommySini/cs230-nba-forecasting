@@ -20,41 +20,17 @@ checkpoint metadata passed verification at 05:55 UTC: **416 optimizer updates**,
 All 384 adapter tensors are finite (12,582,912 trainable parameters). The adapter
 SHA-256 is `363285a70d20259c98f6708ed31569d436ffcd012848e037666293a4fcaf6c92`.
 Artifacts and verification are under `runs/full_forecast/mixed/fit/`.
-Do not run `launch_fit.py` again. The original `g6e.2xlarge` worker
-`i-0136e76c1dce7dd21` in `us-east-1c` is still `shutting-down`; its encrypted
-`vol-086ccfa3c88aef144` has delete-on-termination enabled. Verify both are gone
-before reconciling the existing $34.50 reservation. The console confirms all
-filesystems unmounted and Power down. A termination request with `Force=True`
-and `SkipOsShutdown=True` was accepted at 05:57:58 UTC; the 05:59:33 UTC poll
-still shows `shutting-down`, so keep the reservation and monitor the same instance.
-
-The existing report execution accepted the completed writer and reports
-`waiting_for_gpu`. CloudTrail records `Client.VcpuLimitExceeded` for all four
-approved pools at 05:55 UTC while the original writer is shutting down; the live
-regional GPU quota is eight vCPUs. Keep the original workflow and reservation;
-do not create another execution. Final reports, vectors and forecasting scores
-remain pending. Both deployed templates and scoped runtime role policies passed
-inspection. The complete us-east-1 inventory contains only the departing writer
-and its disk. The old DEV fleet remains deleted with zero active workers and
-its $2.20 estimate reconciled.
-
-The ledger remains $70.29 completed estimates, $70.83 reserved, a $5 buffer and
-$53.88 available. No new reservation was added. The 05:37 UTC AWS check reports
-$117.86 in account-plan credits, eight GPU vCPUs and 16 standard vCPUs; the planned
-`c7i.xlarge` head worker costs $0.1785/hour. These are estimates and launch evidence,
-not provider invoices. Refresh inventory and permissions before the head launch.
-
-The CPU head input bundle and bounded CloudFormation template are prepared under
-`mixed/heads/`; no head worker or reservation exists yet. Exact 277 TRAIN and
-59 DEV labels were selected at the Parquet reader, excluding every report TEST
-ID. Archive hashes, source parity, membership, shell syntax and CloudFormation
-validation passed. The template requires verified clean-writer and 396×5120
-vector hashes at launch, uses a scoped S3 role, and runs DEV prediction, lowest-Brier
-selection and the 336-game refit. It saves final predictions and reload evidence
-without TEST labels. Inspect and save these before the separate holdout-scoring
-stage. Refresh permissions/inventory and reserve the planned $1.15 once at launch;
-set the fleet expiry at most one hour ahead. `mixed/heads/preparation.json` pins
-the payload, regional price/quota evidence and remaining launch requirements.
+The writer worker terminated and its volume was deleted. Its reconciled
+estimate is $3.49. The report workflow in us-east-1 owns all 396 ordinary
+reports and vectors. The downstream Oregon Step Functions execution
+`cs230-mixed-heads/overnight` is deployed and waiting for the vector completion
+marker. It owns the two CPU CodeBuild projects and their $1.35 reservation.
+The first build compares eight heads on DEV and freezes predictions after
+refitting both family winners. Only the second build can read holdout labels.
+The matched Polymarket comparisons cover 40 DEV and 22 TEST games. See the
+local receipt in `runs/full_forecast/mixed/heads/workflow-receipt.json`.
+The December 2 ledger check showed $73.78 estimated completed, $37.68 reserved,
+a $5 buffer, and $83.54 available under the $200 cap.
 
 The split-safe booster completed on AWS as `cs230-mixed-report-priors`.
 Its 13,400 permissible fitting rows exclude all 57 season-TRAIN games assigned

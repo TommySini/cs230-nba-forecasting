@@ -69,11 +69,14 @@ establish a systematic provider effect. Keep the prompts and the 507 retained
 targets. Review the first mixed-source outputs manually.
 
 Use the clean 277-game adapter for the full-vector head experiment.
-Compare a 20→8 head, a smaller 12→4 head, and the 20→8 head with 30% dropout;
-use the same 5,120 input coordinates, boosting offset, fixed seed, TRAIN-only
-feature scaling, optimizer, and update budget. Select by DEV Brier, with
-results split out by source format. Keep the held-out outcomes sealed until
-the selection and final refit are recorded.
+Train four architectures for each of two input sets: 252 pregame stats, and
+those same stats plus the 5,120 report coordinates. Each uses the split-safe
+boosting offset. Compare 20→8, 12→4, 32→12 and 20→8 with 30% dropout.
+Choose the lowest DEV Brier in each family, record the overall DEV winner,
+then refit both family winners on TRAIN+DEV. Freeze predictions before the
+separate holdout scorer reads labels. Score boosting and both family winners
+on all 60 games. Compare Polymarket on the same 22 games with cutoff prices.
+
 Before evaluating a hybrid head, exclude reassigned DEV/TEST games from
 all supervised upstream fits, including the booster used for prior probabilities.
 Audit hyperparameter selection and prior inspection when interpreting the holdout.

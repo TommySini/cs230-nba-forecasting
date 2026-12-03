@@ -44,7 +44,7 @@ class FullReportVectorTests(unittest.TestCase):
             root = Path(tmp)
             cohort, groups = [], {}
             for split, count in [('train', 277), ('dev', 59), ('test', 60)]:
-                groups[split] = [{'game_id': f'{split}-{i}', 'split': split, 'p_boost': .5}
+                groups[split] = [{'game_id': f'{split}-{i}', 'split': split, 'p_boost': .5, 'statistics': [0.]*252}
                                  for i in range(count)]
                 cohort.extend(dict(r, date='2023-01-01', home_format='pdf', away_format='pdf')
                               for r in groups[split])
@@ -58,8 +58,8 @@ class FullReportVectorTests(unittest.TestCase):
             vectors[:, 0] = 1.
             np.savez(root / 'report_vectors.npz', game_ids=[r['game_id'] for r in cohort],
                      embeddings=vectors, writer_sha256='clean')
-            def head(*_):
-                result = torch.nn.Linear(5120, 1)
+            def head(name, x, prior, y):
+                result = torch.nn.Linear(x.shape[1], 1)
                 torch.nn.init.zeros_(result.weight)
                 torch.nn.init.zeros_(result.bias)
                 return result.eval()
@@ -75,7 +75,7 @@ class FullReportVectorTests(unittest.TestCase):
                 result = bam.refit_report_head(root, config)
                 self.assertEqual((result['fit_games'], result['test_predictions']), (336, 60))
                 self.assertTrue(result['reload_verified'])
-                self.assertEqual([len(c.args[-1]) for c in fit.call_args_list], [277, 277, 277, 336])
+                self.assertEqual([len(c.args[-1]) for c in fit.call_args_list], [277]*8 + [336]*2)
                 with self.assertRaises(FileNotFoundError):
                     bam.score_report_holdout(root, config)
                 bam.write_rows(root / 'labels_test.jsonl',
