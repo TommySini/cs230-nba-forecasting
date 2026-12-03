@@ -148,6 +148,16 @@ class ScoutMonitorTests(unittest.TestCase):
             records['reports/launch.json'] = json.dumps({'attempt': 2, 'digest': 'a'*64}).encode()
             self.assertEqual(namespace['handler'](event, None)['status'], 'needs_repair')
             fake.client.return_value.run_instances.assert_not_called()
+            # A repair must use the explicitly deployed version, retaining the existing attempt limit.
+            records['reports/launch.json'] = json.dumps({'attempt': 1, 'digest': 'a'*64}).encode()
+            namespace['put'] = Mock()
+            fake.client.return_value.run_instances.return_value = {'Instances': [{'InstanceId': 'replacement'}]}
+            with patch.dict('os.environ', {'POOLS': '[["subnet", "g6e.2xlarge"]]',
+                                          'INPUTS': 'inputs', 'TEMPLATE': 'template', 'TEMPLATE_VERSION': '2'}):
+                result = namespace['handler'](event, None)
+            self.assertEqual(result, {'status': 'launched', 'instance': 'replacement', 'attempt': 2})
+            self.assertEqual(fake.client.return_value.run_instances.call_args.kwargs['LaunchTemplate'],
+                             {'LaunchTemplateId': 'template', 'Version': '2'})
 
 
 if __name__ == "__main__":

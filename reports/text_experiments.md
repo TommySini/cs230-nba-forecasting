@@ -68,12 +68,15 @@ and refit now freeze artifact hashes and require saved-head reload verification;
 these code checks are not a forecasting result.
 The writer workflow succeeded at 06:01 UTC on December 3; its worker terminated,
 its disk was deleted, and the ledger records a $3.49 usage estimate. The report
-workflow accepted the clean adapter. After capacity delays in all four configured
-zones, its first worker launched at 06:16 UTC in `us-east-1c` and passed the code
-and request checksum checks. The separate Oregon head workflow waits for its
-completion marker and owns two scoped CPU CodeBuild jobs: selection/refitting,
-then holdout scoring. No held-out metrics are available yet. Current execution
-and restart constraints are recorded in the [handoff](../HANDOFF.md).
+workflow accepted the clean adapter. Its first worker launched at 06:16 UTC,
+then failed before inference because its package omitted the fixed split config.
+The worker and disk are gone. The repaired archive preserves the original source
+and adds that config; its isolated import check and deployed checksum pass.
+The existing workflow's second attempt is waiting for capacity across the four
+approved zones. The separate Oregon head workflow waits for its completion marker
+and owns two scoped CPU jobs: selection/refitting, then holdout scoring. No
+held-out metrics are available yet. Execution, repair provenance and pending
+usage reconciliation are recorded in the [handoff](../HANDOFF.md).
 
 The superseded 25-game DEV pilot completed report generation and encoding with
 that earlier writer. All 75 sections stopped naturally; the 25×5120 vectors are

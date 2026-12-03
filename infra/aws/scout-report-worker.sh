@@ -13,6 +13,7 @@ trap 'if test -n "${backup:-}"; then kill "$backup" || true; wait "$backup" || t
 aws s3 cp "$CODE_URI" /tmp/code.tgz --only-show-errors
 echo "$CODE_SHA  /tmp/code.tgz" | sha256sum -c -
 tar xzf /tmp/code.tgz
+test -s config/gradient_boosting.json
 aws s3 cp "$REQUEST_URI" /tmp/request.json.gz --only-show-errors
 echo "$REQUEST_SHA  /tmp/request.json.gz" | sha256sum -c -
 gzip -dc /tmp/request.json.gz > /opt/batch/request.json
@@ -25,6 +26,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 uv venv --python 3.13 .inference
 uv pip install --python .inference/bin/python --group research
 export PATH=/opt/repo/.inference/bin:$PATH VLLM_USE_FLASHINFER_SAMPLER=0 PYTHONPATH=/opt/repo/scripts
+python -c 'import bam_pilot'
 model=$(python - <<'PY'
 import json
 from bam_training import _adapter_hash

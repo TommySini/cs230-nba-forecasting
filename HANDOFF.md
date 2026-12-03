@@ -60,17 +60,23 @@ verifies the downloaded adapter digest before inference. Its scoped role reads
 only prepared pregame inputs, the clean adapter and its own report outputs.
 The $34.50 ledger reservation bounds two six-hour attempts. See
 `mixed/reports/{workflow-receipt,launch-plan,preflight}.json`; do not start a
-duplicate execution. After capacity delays in all four approved pools, the existing
-workflow launched attempt 1 at **06:16 UTC on December 3**: worker
-`i-084d64b23aefe5098`, `g6e.2xlarge` in `us-east-1c`. Startup passed the code and
-request checksum checks. The report and head stacks are `CREATE_COMPLETE` and
-their deployed templates match the saved specifications. The head-fitting bundle has
-the exact locked membership, clean-writer digest and no TEST labels; its only
-cohort additions are the 40 DEV and 22 TEST cutoff market prices. Neither
-CodeBuild job had started at 06:18 UTC. Continue monitoring the existing jobs;
-the old EC2 head preparation is superseded. No protocol clarification is pending:
-four variants per family and the sole `cs230-mixed-heads/overnight` execution
-are explicitly authorized. Keep scheduling until final artifacts, shutdown and
+duplicate execution. Attempt 1 launched at **06:16 UTC on December 3**, then failed
+before inference because its source archive omitted `config/gradient_boosting.json`.
+Worker `i-084d64b23aefe5098` terminated and its disk is gone. The repaired archive
+preserves all 47 original source members and adds only the frozen split config;
+its downloaded SHA-256 is `9ef326ded3e2277afeca25c47c22d7bf2810ac5a015bc74ec7fe1f60182ae9c2`.
+An isolated package import check passed. The report stack is `UPDATE_COMPLETE`;
+the live monitor uses launch-template version 2 and the approved four pools.
+At **06:43 UTC**, the same execution was waiting for GPU capacity on attempt 2;
+CloudTrail confirms `Server.InsufficientInstanceCapacity` in all four pools.
+The first attempt's conservative estimate is $1.46, retained inside the existing
+$34.50 reservation until the report stage finishes. No new reservation was made.
+
+The head-fitting bundle has the exact locked membership, clean-writer digest and
+no TEST labels; its only cohort additions are 40 DEV and 22 TEST cutoff prices.
+Both CPU jobs remain pending. Four variants per family and the sole
+`cs230-mixed-heads/overnight` execution are explicitly authorized; the old EC2
+preparation is superseded. Keep scheduling until final artifacts, shutdown and
 usage estimates are verified.
 
 The superseded DEV pilot is verified and reconciled at $2.20: 25 reports, 75

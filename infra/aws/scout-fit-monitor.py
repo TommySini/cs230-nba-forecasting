@@ -89,7 +89,8 @@ def handler(event, context):
         put(receipt_key, {"pool":[subnet, size], "attempt":attempt, "digest":digest})
         token = hashlib.sha256(f"{fit}/{digest}/{attempt}/{subnet}/{size}".encode()).hexdigest()
         try:
-            launched = ec2.run_instances(LaunchTemplate={"LaunchTemplateId":os.environ["TEMPLATE"],"Version":"1"},
+            launched = ec2.run_instances(LaunchTemplate={"LaunchTemplateId":os.environ["TEMPLATE"],
+                                                       "Version":os.environ.get("TEMPLATE_VERSION", "1")},
                                          MinCount=1, MaxCount=1, InstanceType=size, SubnetId=subnet, ClientToken=token)
         except ClientError as exc:
             if exc.response["Error"]["Code"] in ("InsufficientInstanceCapacity","InsufficientHostCapacity","InstanceLimitExceeded","VcpuLimitExceeded"):
