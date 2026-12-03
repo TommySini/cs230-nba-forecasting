@@ -74,8 +74,12 @@ those same stats plus the 5,120 report coordinates. Each uses the split-safe
 boosting offset. Compare 20→8, 12→4, 32→12 and 20→8 with 30% dropout.
 Choose the lowest DEV Brier in each family, record the overall DEV winner,
 then refit both family winners on TRAIN+DEV. Freeze predictions before the
-separate holdout scorer reads labels. Score boosting and both family winners
-on all 60 games. Compare Polymarket on the same 22 games with cutoff prices.
+separate holdout scorer reads labels. Score boosting, TabPFN and both family
+winners on all 60 games. TabPFN v2.5 uses the same 252 cutoff features and
+chronological fitting pools as boosting. Produce its 119 DEV/TEST predictions
+with `run_tabpfn.py --stage report-cohort` on the authorized local MPS device.
+Package these frozen probabilities with the scoring job. Report the paired
+hybrid-minus-baseline Brier difference and date-bootstrap interval for each baseline. Compare Polymarket on the same 22 games with cutoff prices.
 
 Before evaluating a hybrid head, exclude reassigned DEV/TEST games from
 all supervised upstream fits, including the booster used for prior probabilities.
