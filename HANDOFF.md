@@ -67,8 +67,10 @@ preserves all 47 original source members and adds only the frozen split config;
 its downloaded SHA-256 is `9ef326ded3e2277afeca25c47c22d7bf2810ac5a015bc74ec7fe1f60182ae9c2`.
 An isolated package import check passed. The report stack is `UPDATE_COMPLETE`;
 the live monitor uses launch-template version 2 and the approved four pools.
-At **06:43 UTC**, the same execution was waiting for GPU capacity on attempt 2;
-CloudTrail confirms `Server.InsufficientInstanceCapacity` in all four pools.
+After further capacity delays in all four pools, the same execution launched
+attempt 2 at **06:45:40 UTC**: `i-02a68e8c5c976fb1e` in `us-east-1c`.
+At 06:48 UTC, the repaired worker had passed the config/import and adapter
+checks and was downloading the pinned model. Reports and vectors remain pending.
 The first attempt's conservative estimate is $1.46, retained inside the existing
 $34.50 reservation until the report stage finishes. No new reservation was made.
 

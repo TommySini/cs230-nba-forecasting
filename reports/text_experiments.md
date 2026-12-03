@@ -72,8 +72,8 @@ workflow accepted the clean adapter. Its first worker launched at 06:16 UTC,
 then failed before inference because its package omitted the fixed split config.
 The worker and disk are gone. The repaired archive preserves the original source
 and adds that config; its isolated import check and deployed checksum pass.
-The existing workflow's second attempt is waiting for capacity across the four
-approved zones. The separate Oregon head workflow waits for its completion marker
+After further capacity delays, the existing workflow's second attempt launched
+at 06:45 UTC and passed the repaired import check. The separate Oregon head workflow waits for its completion marker
 and owns two scoped CPU jobs: selection/refitting, then holdout scoring. No
 held-out metrics are available yet. Execution, repair provenance and pending
 usage reconciliation are recorded in the [handoff](../HANDOFF.md).
