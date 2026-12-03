@@ -23,7 +23,10 @@ Artifacts and verification are under `runs/full_forecast/mixed/fit/`.
 Do not run `launch_fit.py` again. The original `g6e.2xlarge` worker
 `i-0136e76c1dce7dd21` in `us-east-1c` is still `shutting-down`; its encrypted
 `vol-086ccfa3c88aef144` has delete-on-termination enabled. Verify both are gone
-before reconciling the existing $34.50 reservation.
+before reconciling the existing $34.50 reservation. The console confirms all
+filesystems unmounted and Power down. A termination request with `Force=True`
+and `SkipOsShutdown=True` was accepted at 05:57:58 UTC; the 05:59:33 UTC poll
+still shows `shutting-down`, so keep the reservation and monitor the same instance.
 
 The existing report execution accepted the completed writer and reports
 `waiting_for_gpu`. CloudTrail records `Client.VcpuLimitExceeded` for all four

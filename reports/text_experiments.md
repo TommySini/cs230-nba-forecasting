@@ -63,8 +63,9 @@ prior TEST inspection still make the comparison exploratory. All 396 pregame
 report inputs passed frozen-source, cutoff and readability checks. Head selection
 and refit now freeze artifact hashes and require saved-head reload verification;
 these code checks are not a forecasting result.
-The report workflow accepted the clean 277-game writer and is waiting for AWS
-GPU capacity; its worker has no outcome-label access. Current execution and restart
+The report workflow accepted the clean 277-game writer. Its launch is waiting
+for the finished writer to release the eight-vCPU AWS quota; its worker has no
+outcome-label access. Current execution and restart
 constraints are recorded in the [handoff](../HANDOFF.md).
 
 The superseded 25-game DEV pilot completed report generation and encoding with
