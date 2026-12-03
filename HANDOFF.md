@@ -16,12 +16,15 @@ remain in `mixed/monitor-status.json`; no critic or human approval is claimed.
 The original `/tmp/mixed-queue.sh` found valid local AWS credentials and invoked
 `mixed/launch_fit.py`. It reserved **$34.50 once** and created
 `cs230-mixed-writer-277` in `us-east-1`. The stack is `CREATE_COMPLETE`; its
-`mixed-writer-fit` execution started at 04:34 UTC and is `RUNNING`. The first
-completed GPU allocation poll returned `waiting_for_gpu` on attempt 1. Full
-CloudTrail failures confirm `Server.InsufficientInstanceCapacity` for both
+`mixed-writer-fit` execution started at 04:34 UTC and is `RUNNING`. The latest
+completed GPU allocation poll at 04:45 UTC still returned
+`waiting_for_gpu` on attempt 1. All 80 CloudTrail requests recorded from
+04:40:56 through 04:45:50 UTC failed with `Server.InsufficientInstanceCapacity` for both
 `g6e.2xlarge` and `g6e.xlarge` across all four approved us-east-1a/b/c/d pools.
 The workflow retries automatically; no GPU instance has launched.
-The deployed template matches the idempotent launcher, uses the scoped training
+At 04:48 UTC, the S3 launch receipt still pins the unchanged gold digest and has
+no instance assigned. The deployed template matches the idempotent launcher, uses
+the scoped training
 instance profile and terminates the worker on shutdown. Do not launch another
 fit. Require 416 optimizer updates, exact TRAIN membership, finite loss, the
 pinned base model, downloaded adapter digest and verified termination before
@@ -29,10 +32,13 @@ reconciling usage. The existing report workflow handles the downstream handoff.
 The Mac is now on AC power and charging.
 
 AWS MCP revalidated the report workflow's `RUNNING` /
-`waiting_for_fitted_writer` state and deployed-template parity. At 04:37 UTC,
+`waiting_for_fitted_writer` state at 04:46 UTC and deployed-template parity. At
+04:48 UTC,
 the complete us-east-1 live-instance and EBS inventories were empty while the
-writer workflow retried capacity allocation. Prior DEV fleet deletion, zero capacity and empty EBS inventory
-were refreshed earlier this pass; its $2.20 estimate remains reconciled.
+writer workflow retried capacity allocation. Prior DEV fleet deletion, zero active
+workers and empty EBS inventory were refreshed in this pass; its $2.20 estimate
+remains reconciled. The complete local teacher audit passed again at 04:47 UTC;
+the writer lock remains free and the original queue has exited.
 Regional GPU quota, pricing, $117.86 account-plan credits and scoped execution-role
 policies were refreshed. The ledger has $70.29 completed estimates, $70.83 reserved,
 a $5 buffer and $53.88 available. Fifteen TRAIN-contract tests and the split-safe
