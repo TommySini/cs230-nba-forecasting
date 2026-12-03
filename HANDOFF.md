@@ -3,28 +3,30 @@
 ## Current work as of December 2, 2026
 
 The active experiment uses the locked **277 TRAIN / 59 DEV / 60 TEST** cohort in
-`runs/full_forecast/report_cohort.json`. I inspected the complete saved 600-second
-`subprocess.TimeoutExpired` traceback, verified the prior writer had exited and
-its lock was free, and resumed the prescribed Stanford subscription command at
-02:45 UTC on December 3. At 03:22 UTC, PID 10752 holds the sole `.writer.lock`;
-original queue PID 17444 remains alive. The audit still verifies 97 of 108 website
-games, 394 saved Sonnet 4.6 responses and unchanged 507 retained PDF targets.
-Gold is absent; require exactly 831 rows and three roles per exact TRAIN game.
-The queue invokes `mixed/launch_fit.py` after gold and AWS sign-in.
+`runs/full_forecast/report_cohort.json`. After the Mac woke at 03:29 UTC on
+December 3, the existing writer reached **99 of 108 website games and 402 saved
+Sonnet 4.6 responses**. All response/request hashes, natural stops, null fallback
+credits and 507 unchanged PDF targets pass the audit. Gold is absent; require
+exactly 831 rows and three roles per exact TRAIN game. Original queue PID 17444
+remains alive and invokes `mixed/launch_fit.py` after gold and AWS sign-in.
 
-Local power remains the blocker: after clamshell sleep at 01:58:53 UTC, the
-inspected log shows repeated maintenance sleep/DarkWake cycles. The last saved
-teacher response is 01:58:53 UTC; battery was 46% and discharging at 03:22 UTC.
-Open the lid, connect power and keep online. Do not restart while PID 10752 holds
-the lock. The timeout contains no rate-limit/reset response; partial provider
-stdout/stderr were not preserved by the existing timeout handler. AWS MCP verified
-`RUNNING` / `waiting_for_fitted_writer` at 02:56 UTC. The deployed template matches
-the pinned workflow and complete us-east-1 live-instance and EBS volume inventories
-are empty. The prior DEV fleet is `deleted` with zero fulfilled capacity; its
-CloudFormation stack remains `CREATE_COMPLETE`, and its earlier termination and
-$2.20 usage reconciliation remain recorded. See `mixed/monitor-status.json` for
-evidence and the preserved initial spot-review limitations; no critic or human
-approval is claimed.
+The subscription limit is now the blocker. After inspecting the next complete
+600-second timeout and verifying the writer had exited with its lock free, I
+resumed the prescribed command at 03:40 UTC. It exited with HTTP 429,
+`usage_limit_reached`: the five-hour limit resets at **8:10 p.m. Pacific on
+December 2 / 04:10 UTC on December 3**. The complete saved traceback was inspected;
+the handler preserves only the final 1,200 characters of provider output. No
+writer remains and the lock is free. Wait for that reset, recheck process/lock,
+then resume using the existing receipts. Keep the Mac awake, powered and online.
+
+AWS MCP verified `RUNNING` / `waiting_for_fitted_writer` at 03:40 UTC. The deployed
+template matches the pinned workflow and complete us-east-1 live-instance and
+EBS-volume inventories are empty. The prior DEV fleet is `deleted` with zero
+fulfilled capacity; its CloudFormation stack remains `CREATE_COMPLETE`, and its
+earlier termination and $2.20 usage reconciliation remain recorded. Regional GPU
+quota, price, credits and scoped execution-role policies were refreshed. No new
+paid job or reservation was created. See `mixed/monitor-status.json` for evidence
+and preserved initial spot-review limitations; no critic or human approval is claimed.
 
 The CPU head input bundle and bounded CloudFormation template are prepared under
 `mixed/heads/`; no head worker or reservation exists yet. Exact 277 TRAIN and
