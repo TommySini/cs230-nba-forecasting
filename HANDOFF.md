@@ -4,8 +4,8 @@
 
 The active experiment uses the locked **277 TRAIN / 59 DEV / 60 TEST** cohort in
 `runs/full_forecast/report_cohort.json`. The Stanford subscription teacher resumed
-at 23:18 UTC after its limit reset. The December 3 00:02 UTC audit verified 71 of
-108 website games, 287 saved Sonnet 4.6 responses and unchanged 507 retained PDF
+at 23:18 UTC after its limit reset. The 2026-12-03T00:10 UTC audit verified 74 of
+108 website games, 299 saved Sonnet 4.6 responses and unchanged 507 retained PDF
 targets. Writer PID 94971 holds `.writer.lock`; original queue PID 17444 is alive.
 Gold is absent; require exactly 831 rows and three roles per exact TRAIN game.
 The queue invokes `mixed/launch_fit.py` after gold and AWS sign-in. Both AWS
@@ -13,25 +13,27 @@ access routes worked at the last check. See `mixed/monitor-status.json` for
 current progress and the preserved initial spot review; no critic or human
 approval is claimed.
 
-The split-safe booster is running on AWS as `cs230-mixed-report-priors`, worker
-`i-0aad6a2f2088bd3d4`, in `us-east-1`. Its 13,400 permissible fitting rows exclude
-all 57 season-TRAIN games assigned to report DEV/TEST. Each historical target
-uses strictly earlier seasons, with the published baseline settings held fixed.
-The dedicated role reads one admitted bundle and writes only its result prefix.
-The one-hour job reserves $1.15; verify saved models, predictions and termination
-before reconciliation. Inputs, receipt and template are under
-`runs/full_forecast/mixed/boosting/`. Run `validate_gradient_boosting.py
---report-priors runs/full_forecast/mixed/boosting` after downloading artifacts;
-it does not open held-out outcomes.
+The split-safe booster completed on AWS as `cs230-mixed-report-priors`.
+Its 13,400 permissible fitting rows exclude all 57 season-TRAIN games assigned
+to report DEV/TEST. All 396 probabilities reproduced from 12 saved chronological
+models, including exact fitting membership and TRAIN-only imputation checks.
+The worker terminated, the stack is `DELETE_COMPLETE`, and no live instances or
+EBS volumes remain in `us-east-1`. The fleet metadata is still
+`deleted_terminating`; keep an eye on its terminal state. The ledger reconciles
+the job to a conservative $0.29 estimate, including ancillary allowance. Inputs,
+models, predictions, receipt and template are under
+`runs/full_forecast/mixed/boosting/`. Revalidate with `validate_gradient_boosting.py
+--report-priors runs/full_forecast/mixed/boosting`; no held-out outcomes are opened.
 
 All 396 pregame report packets passed frozen-source, cutoff and readability
-checks using existing extraction/OCR. `/tmp/cs230-report-request.json.gz` is
-staged; replace its old priors with verified split-safe probabilities before
-submission. The report worker now writes one full-vector archive without outcome
-labels. The head stages freeze DEV selection and verify final saved-head reload
-before single holdout scoring. The [locked protocol](docs/bam_training_first.md#forecast-cohort-and-writer-supervision-decision-december-2)
-contains the stage contract. The clean mixed writer is still required before
-report generation; do not reuse old adapters or vectors.
+checks using existing extraction/OCR. `mixed/reports/request.json` and the three
+head input files now contain verified split-safe priors, with no outcome labels.
+`mixed/reports/preparation.json` pins their provenance. The report worker writes
+one full-vector archive without outcome labels. The head stages freeze DEV
+selection and require final saved-head reload before single holdout scoring.
+The [locked protocol](docs/bam_training_first.md#forecast-cohort-and-writer-supervision-decision-december-2)
+contains the stage contract. Wait for complete gold and the verified clean writer
+before launching report generation; do not reuse old adapters or vectors.
 
 The superseded DEV pilot is verified and reconciled at $2.20: 25 reports, 75
 natural-stop sections, normalized 25×5120 vectors, terminated worker and deleted
