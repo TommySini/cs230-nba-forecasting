@@ -964,20 +964,33 @@ def _variants():
 
 
 def _fit_report_head(name, x, prior, y, *, architecture=None, seed=230):
+    return next(_head_checkpoints(name, x, prior, y, architecture=architecture, seed=seed))[1]
+
+
+def _head_checkpoints(name, x, prior, y, *, architecture, seed, steps=(60,),
+                      random_output=False, away_weight=1.0):
     import torch
     torch.manual_seed(seed)
     first, second, dropout = architecture or REPORT_HEADS[name]
     head = torch.nn.Sequential(torch.nn.Linear(x.shape[1], first), torch.nn.ReLU(), torch.nn.Dropout(dropout),
                                torch.nn.Linear(first, second), torch.nn.ReLU(), torch.nn.Dropout(dropout),
                                torch.nn.Linear(second, 1))
-    torch.nn.init.zeros_(head[-1].weight)
+    if random_output:
+        torch.nn.init.normal_(head[-1].weight, mean=0., std=.05)
+    else:
+        torch.nn.init.zeros_(head[-1].weight)
     torch.nn.init.zeros_(head[-1].bias)
     optimizer = torch.optim.AdamW(head.parameters(), lr=.001, weight_decay=.01)
-    for _ in range(60):
+    weights = torch.where(y == 0, away_weight, 1.) if away_weight != 1. else None
+    for step in range(1, max(steps) + 1):
+        head.train()
         optimizer.zero_grad()
-        (torch.sigmoid(prior + head(x).flatten()) - y).square().mean().backward()
+        loss = (torch.sigmoid(prior + head(x).flatten()) - y).square()
+        objective = loss.mean() if weights is None else (loss * weights).sum() / weights.sum()
+        objective.backward()
         optimizer.step()
-    return head.eval()
+        if step in steps:
+            yield step, head.eval()
 
 
 def _head_probs(head, inputs):
@@ -985,6 +998,31 @@ def _head_probs(head, inputs):
     x, prior = inputs
     with torch.inference_mode():
         return torch.sigmoid(prior + head(x).flatten()).tolist()
+
+
+def _initialization_comparison(x, z, target, dev_outcomes, first, away_weight):
+    import numpy as np
+
+    rows = []
+    for random_output in (False, True):
+        for weight in (1., away_weight):
+            by_step = {step: [] for step in (60, 120, 240)}
+            for seed in range(230, 240):
+                for step, head in _head_checkpoints(
+                        None, x, 0., target, architecture=(first, 4, 0.), seed=seed,
+                        steps=tuple(by_step), random_output=random_output, away_weight=weight):
+                    by_step[step].append((_head_probs(head, (x, 0.)), _head_probs(head, (z, 0.))))
+            for step, samples in by_step.items():
+                train, dev = (np.asarray(values) for values in zip(*samples))
+                forecasts = dev.mean(axis=0)
+                rows.append({'random_output': random_output, 'away_weight': weight, 'steps': step,
+                             'train_brier': float(np.mean((train.mean(axis=0) - target.numpy()) ** 2)),
+                             'dev_brier': float(np.mean((forecasts - dev_outcomes) ** 2)),
+                             'away_favorites': int(sum(forecasts < .5)),
+                             'min': float(min(forecasts)), 'max': float(max(forecasts)),
+                             'mean_seed_sd': float(dev.std(axis=0).mean()),
+                             'dev_predictions': dev.tolist()})
+    return rows
 
 
 def matched_report_heads(root, config):
@@ -1034,6 +1072,10 @@ def matched_report_heads(root, config):
     for name, first in [('stats', 8), ('reports', 8), ('combined', 4)]:
         runs = []
         x, z = inputs['train'][name], inputs['dev'][name]
+        if 'initialization_away_weight' in config:
+            result['arms'][name] = _initialization_comparison(
+                x, z, target, outcomes['dev'], first, config['initialization_away_weight'])
+            continue
         for seed in (230, 231, 232):
             head = _fit_report_head(None, x, 0., target, architecture=(first, 4, 0.), seed=seed)
             pred = _head_probs(head, (z, 0.))

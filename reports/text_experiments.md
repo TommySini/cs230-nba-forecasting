@@ -32,6 +32,29 @@ To check whether a home-versus-away fact survives encoding, a ridge regression p
 
 Two exploratory report-only checks reused the same DEV games. An L2 logistic head on the same standardized 256 PCA scores (C = 1/256) scored 0.2201 Brier. A logistic model using just the signed difference in the two printed winning percentages (C = 1) scored 0.2076 on all 59. For the 31 games missing parseable unequal records this model predicted the home-win frequency of the corresponding TRAIN subgroup. Both models fit on TRAIN. The title heuristic was motivated by inspecting DEV, making this a diagnostic comparison.
 
+### Output initialization and training-set home advantage
+
+Home teams won 161 of 277 neural-network TRAIN games (58.12%), 7,686 of 13,400 games in the full eligible comparison-booster training pool (57.36%), and 8,261 of 14,405 in the original boosting TRAIN release (57.35%). Historical comparison boosters used strictly earlier seasons. Matching the full eligible pool gives each home win weight 1 and each away win weight 1.03183. Evaluation always uses ordinary unweighted Brier.
+
+Each probability averages ten independently fitted heads (seeds 230–239). We crossed zero versus normal output weights (mean 0, standard deviation 0.05) with equal versus prevalence-matched weights. Output bias started at zero. Each fit used the same hidden-layer initialization as its paired control. The 60, 120 and 240 updates are checkpoints of the same fit. All comparisons reuse 277 TRAIN and 59 DEV games.
+
+| Inputs | Output init | TRAIN loss weights | DEV at 60 | DEV at 120 | DEV at 240 |
+| --- | --- | --- | --- | --- | --- |
+| Statistics | Zero | Equal | 0.1977 | 0.1761 | 0.1854 |
+| Statistics | Zero | Matched | 0.1979 | 0.1757 | 0.1858 |
+| Statistics | Random | Equal | 0.1983 | 0.1743 | 0.1832 |
+| Statistics | Random | Matched | 0.1986 | 0.1753 | 0.1817 |
+| Reports | Zero | Equal | 0.2390 | 0.2194 | 0.2278 |
+| Reports | Zero | Matched | 0.2390 | 0.2174 | 0.2220 |
+| Reports | Random | Equal | 0.2411 | 0.2234 | 0.2174 |
+| Reports | Random | Matched | 0.2413 | 0.2233 | 0.2156 |
+| Statistics + reports | Zero | Equal | 0.2069 | 0.1722 | 0.1715 |
+| Statistics + reports | Zero | Matched | 0.2070 | 0.1725 | 0.1752 |
+| Statistics + reports | Random | Equal | 0.2064 | 0.1668 | 0.1625 |
+| Statistics + reports | Random | Matched | 0.2067 | 0.1672 | 0.1641 |
+
+The lowest observed DEV Brier was 0.1625 for statistics + reports, random output initialization, equal example weights and 240 steps. Its TRAIN Brier was 0.0331. Against boosting, the paired DEV Brier difference was −0.0121 (descriptive 95% game-date bootstrap interval −0.0501 to +0.0246, 2,000 resamples). Selection used these same games. Across seeds the mean per-game standard deviation for this setting was 15.8 probability points. Per-seed forecasts are retained in the local initialization-comparison.json run record.
+
 ## Scout and report-network fit (2026-12-02)
 
 The separate report-network pipeline completed a TRAIN-only fitting diagnostic on

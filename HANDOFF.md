@@ -10,6 +10,8 @@ Use the [matched protocol and paper references](docs/bam_training_first.md#prima
 and [primary scorecard](results/train_dev.html). Earlier boosting-offset runs
 are historical comparisons.
 
+The subsequent 10-seed initialization and prevalence-weight comparison is complete. The lowest exploratory DEV Brier was 0.1625 for the combined ensemble at 240 updates (random output weights, equal loss weights). Results, selection caveats and training home-win rates are in the [initialization comparison](reports/text_experiments.md#output-initialization-and-training-set-home-advantage). Per-game predictions are in local `heads/initialization-comparison.json`.
+
 Report-only diagnostics reproduced all 177 DEV forecasts. Mean AUC fell from 0.987 on TRAIN to 0.575 on DEV. Two fitted heads had positive output weights and bias, forcing a 51.4% home floor. On the same DEV games a linear PCA readout scored 0.2201 and a printed-record-only model with fallback scored 0.2076. A ridge probe recovered some signed team-record information (DEV r=0.542 on 28 titles). See the [diagnosis](reports/text_experiments.md#why-report-only-forecasts-scored-poorly-on-dev) and local `heads/report_representation_diagnostics.json`. The latest diagnostics used TRAIN/DEV only.
 
 The locked mixed-source experiment is complete: **277 TRAIN / 59 DEV / 60 TEST**
