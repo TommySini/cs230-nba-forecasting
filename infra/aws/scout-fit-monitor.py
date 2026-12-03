@@ -1,6 +1,7 @@
 """One Step Functions polling step. All durable launch receipts are in the run's S3 prefix."""
 import hashlib
 import json
+import math
 import os
 import time
 
@@ -53,6 +54,13 @@ def handler(event, context):
         if (len(expected) != int(os.environ.get("EXPECTED_GAMES", "209")) or set(training["training_game_ids"]) != expected
                 or training["rows"] != 3 * len(expected) or len(digest) != 64):
             raise ValueError("Writer fit receipt differs from requested TRAIN games")
+        if "EXPECTED_OPTIMIZER_STEPS" in os.environ:
+            history = training.get("history", [])
+            if (training.get("optimizer_steps") != int(os.environ["EXPECTED_OPTIMIZER_STEPS"])
+                    or training.get("trainable_parameters", 0) <= 0 or not history
+                    or any(not math.isfinite(row["mean_completion_ce"]) for row in history)
+                    or training.get("base_model") != json.loads(os.environ["EXPECTED_BASE_MODEL"])):
+                raise ValueError("Writer fit receipt differs from the locked training recipe")
     else:
         if not read(teacher + "/complete.txt"):
             return {"status":"waiting_for_teacher"}

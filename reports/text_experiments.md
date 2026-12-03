@@ -59,6 +59,9 @@ prior TEST inspection still make the comparison exploratory. All 396 pregame
 report inputs passed frozen-source, cutoff and readability checks. Head selection
 and refit now freeze artifact hashes and require saved-head reload verification;
 these code checks are not a forecasting result.
+The report workflow is queued on AWS behind the clean 277-game writer; its
+worker has no outcome-label access. Local teacher progress is currently delayed
+by repeated Mac sleep cycles on battery power.
 
 The superseded 25-game DEV pilot completed report generation and encoding with
 that earlier writer. All 75 sections stopped naturally; the 25×5120 vectors are

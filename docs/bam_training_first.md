@@ -103,6 +103,14 @@ must reproduce the saved holdout probabilities after reload before its separate
 scoring stage can open TEST labels. Completed selection, refit and scoring
 artifacts are reused rather than overwritten.
 
+The AWS execution `cs230-mixed-report-vectors/mixed-writer-to-report-vectors`
+waits for the clean writer receipt, including 831 rows and 416 optimizer updates
+on the exact 277 TRAIN IDs. Its role can read only the prepared pregame bundle,
+clean adapter and report outputs. It verifies the adapter digest before inference,
+allows at most two six-hour worker attempts and saves its receipt under
+`runs/full_forecast/mixed/reports/`. Head fitting and outcome scoring remain
+separate stages.
+
 ## Model and review
 
 1. Select individual games across all TRAIN seasons from the [verified two-team index](../data/supplements/opponent_notes/pairs.csv).
