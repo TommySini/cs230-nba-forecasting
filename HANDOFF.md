@@ -15,13 +15,17 @@ The subscription limit is now the blocker. After inspecting the next complete
 resumed the prescribed command at 03:40 UTC. It exited with HTTP 429,
 `usage_limit_reached`: the five-hour limit resets at **8:10 p.m. Pacific on
 December 2 / 04:10 UTC on December 3**. The complete saved traceback was inspected;
-the handler preserves only the final 1,200 characters of provider output. No
-writer remains and the lock is free. Wait for that reset, recheck process/lock,
-then resume using the existing receipts. Keep the Mac awake, powered and online.
+the handler preserves only the final 1,200 characters of provider output. At
+03:47 UTC, no writer remains and the lock is free. An existing caffeinated
+restart waiter (PID 22483, caffeinate 22491) targets this workspace at or after
+04:10:10 UTC, checking absent gold and no open writer lock before resuming.
+Do not add another waiter or writer. All 402 receipts and the locked cohort
+were revalidated. Keep the Mac awake, powered and online; battery was 38% and
+discharging at 03:48 UTC.
 
-AWS MCP verified `RUNNING` / `waiting_for_fitted_writer` at 03:40 UTC. The deployed
-template matches the pinned workflow and complete us-east-1 live-instance and
-EBS-volume inventories are empty. The prior DEV fleet is `deleted` with zero
+AWS MCP verified `RUNNING` / `waiting_for_fitted_writer` at 03:47 UTC. Earlier
+deployed-template parity remains recorded; refreshed complete us-east-1
+live-instance and EBS-volume inventories are empty. The prior DEV fleet is `deleted` with zero
 fulfilled capacity; its CloudFormation stack remains `CREATE_COMPLETE`, and its
 earlier termination and $2.20 usage reconciliation remain recorded. Regional GPU
 quota, price, credits and scoped execution-role policies were refreshed. No new
