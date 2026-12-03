@@ -963,10 +963,10 @@ def _variants():
             for family in ('hybrid', 'stats') for name in REPORT_HEADS]
 
 
-def _fit_report_head(name, x, prior, y):
+def _fit_report_head(name, x, prior, y, *, architecture=None, seed=230):
     import torch
-    torch.manual_seed(230)
-    first, second, dropout = REPORT_HEADS[name]
+    torch.manual_seed(seed)
+    first, second, dropout = architecture or REPORT_HEADS[name]
     head = torch.nn.Sequential(torch.nn.Linear(x.shape[1], first), torch.nn.ReLU(), torch.nn.Dropout(dropout),
                                torch.nn.Linear(first, second), torch.nn.ReLU(), torch.nn.Dropout(dropout),
                                torch.nn.Linear(second, 1))
@@ -985,6 +985,63 @@ def _head_probs(head, inputs):
     x, prior = inputs
     with torch.inference_mode():
         return torch.sigmoid(prior + head(x).flatten()).tolist()
+
+
+def matched_report_heads(root, config):
+    """Compare raw statistics, PCA report scores, and their union on identical DEV games."""
+    import numpy as np
+    import torch
+    from sklearn.decomposition import PCA
+    from sklearn.preprocessing import StandardScaler
+
+    rows = {s: read_rows(root / path) for s, path in
+            [('train', 'head_inputs.jsonl'), ('dev', 'head_dev.jsonl')]}
+    manifest = json.loads((root / 'report_cohort.json').read_bytes())
+    ids, outcomes, vectors = {}, {}, {}
+    for split, group in rows.items():
+        ids[split] = [r['game_id'] for r in group]
+        expected = {r['game_id'] for r in manifest if r['split'] == split}
+        if (set(ids[split]) != expected or len(group) != len(expected)
+                or any(r['split'] != split for r in group)):
+            raise ValueError('Inconsistent comparison split')
+        labels = _labels(root, split, ids[split])
+        outcomes[split] = [labels[g] for g in ids[split]]
+        vectors[split] = cached_report_vectors(root, config, group).astype(np.float64)
+    if set(ids['train']) & set(ids['dev']):
+        raise ValueError('Overlapping TRAIN and DEV games')
+    pca = PCA(n_components=256, svd_solver='full').fit(vectors['train'])
+    result = {'train_variance_retained': float(pca.explained_variance_ratio_.sum()),
+              'dev_ids': ids['dev'], 'arms': {}}
+    stats_scaler, report_scaler = StandardScaler(), StandardScaler()
+    inputs = {}
+    for split, group in rows.items():
+        stats = np.asarray([r['statistics'] for r in group], dtype=np.float64)
+        if stats.shape != (len(group), 252) or np.isinf(stats).any():
+            raise ValueError('Invalid pregame statistics')
+        scores = pca.transform(vectors[split])
+        if split == 'train':
+            stats_scaler.fit(stats)
+            report_scaler.fit(scores)
+        stats = np.nan_to_num(stats_scaler.transform(stats))
+        if split == 'dev':
+            result['dev_energy_retained'] = float(np.square(scores).sum() /
+                                                  np.square(vectors[split] - pca.mean_).sum())
+        reports = report_scaler.transform(scores)
+        inputs[split] = {name: torch.tensor(values, dtype=torch.float32) for name, values in
+                         [('stats', stats), ('reports', reports), ('combined', np.column_stack((stats, reports)))]}
+
+    target = torch.tensor(outcomes['train'], dtype=torch.float32)
+    for name, first in [('stats', 8), ('reports', 8), ('combined', 4)]:
+        runs = []
+        x, z = inputs['train'][name], inputs['dev'][name]
+        for seed in (230, 231, 232):
+            head = _fit_report_head(None, x, 0., target, architecture=(first, 4, 0.), seed=seed)
+            pred = _head_probs(head, (z, 0.))
+            runs.append({'seed': seed, 'train': metrics(_head_probs(head, (x, 0.)), outcomes['train']),
+                         'dev': metrics(pred, outcomes['dev']), 'dev_predictions': pred})
+        result['arms'][name] = {'parameters': sum(p.numel() for p in head.parameters()),
+                                'widths': [x.shape[1], first, 4, 1], 'runs': runs}
+    return result
 
 
 def forecast_dev_heads(root, config):
@@ -1730,7 +1787,7 @@ def smoke_resume(run_dir, config):
 def main():
     global _WORKER_DEADLINE
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--stage',required=True,choices=['refit-head','score-holdout','score-dev-heads','dev-heads','report-network','research-train','research-generate','research-repair','encode','forecast-train','evaluate','smoke','smoke-resume'])
+    parser.add_argument('--stage',required=True,choices=['matched-heads','refit-head','score-holdout','score-dev-heads','dev-heads','report-network','research-train','research-generate','research-repair','encode','forecast-train','evaluate','smoke','smoke-resume'])
     parser.add_argument('--run-dir',type=Path,required=True)
     parser.add_argument('--config',type=Path,required=True)
     parser.add_argument('--budget-seconds',type=int)
@@ -1739,7 +1796,7 @@ def main():
     if args.budget_seconds is not None:
         if not 180 <= args.budget_seconds <= 21300: raise ValueError('Invalid bounded worker runtime')
         _WORKER_DEADLINE = time.monotonic() + args.budget_seconds
-    functions = {'refit-head':refit_report_head,'score-holdout':score_report_holdout,'score-dev-heads':score_dev_heads,'dev-heads':forecast_dev_heads,'report-network':fit_report_network,'research-train':train_research,'research-generate':generate_research,'encode':encode_reports,
+    functions = {'matched-heads':matched_report_heads,'refit-head':refit_report_head,'score-holdout':score_report_holdout,'score-dev-heads':score_dev_heads,'dev-heads':forecast_dev_heads,'report-network':fit_report_network,'research-train':train_research,'research-generate':generate_research,'encode':encode_reports,
                  'forecast-train':train_forecaster,'evaluate':evaluate,'smoke':smoke_training,'smoke-resume':smoke_resume,'research-repair':repair_research}
     print(json.dumps(functions[args.stage](args.run_dir,config),indent=2),flush=True)
 

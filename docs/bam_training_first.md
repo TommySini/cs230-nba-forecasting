@@ -285,36 +285,24 @@ scout reports for a generalization estimate. Score on identical games using pair
 differences. Include an untuned direct-Qwen forecast on identical inputs to isolate the
 effect of the adapter, and a stats-only control to isolate the contribution of the text.
 
-## Dedicated report encoder and independent DEV comparisons
+## Primary matched-input experiment
 
-Use the frozen reasoning-tuned writer's ordinary reports for the locked 277 TRAIN
-and 59 DEV games. Encode each complete report as a document with
-`Qwen/Qwen3-Embedding-0.6B` revision `97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3`,
-last-token pooling and L2 normalization. Save the 1,024 coordinates once per game.
-The earlier writer and 5,120-coordinate vectors provide the historical control.
+The research question is whether the scouting reports contain predictive information of their own and whether they add information to numerical statistics at a similar head parameter budget. The primary analysis uses the locked 277 TRAIN and 59 DEV games. Use the same ordinary writer reports for every arm. The writer was trained on these TRAIN games, so TRAIN scores are descriptive and DEV scores drive the comparison. Report-only means the forecasting head receives only the encoded report. Numerical facts appearing in the game notes remain part of that text.
 
-1. Change the encoder alone in the existing dense 8→4 hybrid recipe. Keep the
-   252 statistics, boosting offset, TRAIN-only scaling, seed 230, 60 full-batch
-   AdamW updates, learning rate 0.001, weight decay 0.01 and zero dropout.
-   Report TRAIN and DEV Brier, per-game DEV forecasts, and trainable parameters.
-   The dimension change necessarily changes the size of the first dense layer.
-2. For compression, compare each candidate directly with the uncompressed
-   Qwen3 hybrid using hard targets. Fit PCA on centered native TRAIN vectors
-   and apply that transform to DEV. Record TRAIN variance retained at 32, 64,
-   128 and 256 components. Compare 256-coordinate PCA, the model's native
-   256-coordinate prefix (renormalized), and a jointly trained projection as
-   separate branches. Count every trainable projection weight. A 1,024→256
-   affine projection alone has 262,400 parameters. DEV Brier measures forecast
-   utility; high explained variance alone does not establish it.
-3. Test smoothing as an independent change to the hard-target statistics-only
-   8→4 head. Compare hard targets with 70% actual outcome plus 30% chronological
-   boosting probability. Repeat the same pair on the uncompressed Qwen3 hybrid
-   to test whether the effect transfers. Evaluate against actual binary outcomes.
-4. For the report-only diagnostic, use the Qwen3 vector alone and drop both
-   the numerical statistics and the boosting offset. Study seed sensitivity with
-   the same prespecified seeds in paired arms. Use DEV for these comparisons.
+| Inputs | Preprocessing | Head | Trainable parameters |
+|---|---|---|---:|
+| Pregame statistics | 252 numerical features | 252 → 8 → 4 → 1 | 2,065 |
+| Scouting reports | frozen Qwen2.5 reader, 5,120 coordinates → 256 PCA scores | 256 → 8 → 4 → 1 | 2,097 |
+| Both | concatenate those two inputs | 508 → 4 → 4 → 1 | 2,061 |
 
-The encoder replacement can change both the information represented and head
-capacity. Later interventions have their own controls and do not inherit the
-winner of an unrelated comparison. The previously inspected holdout supplies
-no fresh blind validation for this sequence.
+Center the unit-normalized report vectors at the TRAIN mean and fit 256 principal directions using TRAIN alone. Project DEV with the same directions. Standardize the resulting component scores and statistics using TRAIN moments. Replace missing standardized statistics with zero. All heads start from zero log-odds, use hard outcomes and Brier loss, and train for 60 full-batch AdamW steps at learning rate 0.001, weight decay 0.01 and zero dropout. Report mean Brier across paired seeds 230, 231 and 232 and individual scores. The seeds measure initialization sensitivity on the same games. Earlier experiments that added the boosting forecast answer a different question.
+
+**Design decisions and citations for the paper**
+
+- **Writer supervision.** We adapted the use of specialized research and hindsight-guided training targets to pregame scouting. Jajal and colleagues evaluated their method on merger deals. The forecasting architecture and sports experiment are our adaptation. [Jajal et al., ICML 2026](https://proceedings.mlr.press/v306/jajal26a.html)
+- **Frozen report representations.** BehnamGhader and colleagues showed that decoder language models adapted for embedding can produce effective text representations on language benchmarks. This motivates testing report embeddings. The frozen, unadapted Qwen2.5 final-token readout and its value for game forecasts are our empirical choices. [LLM2Vec, COLM 2024](https://arxiv.org/abs/2404.05961)
+- **Dedicated encoder comparison.** Qwen's embedding models are trained specifically for representation learning. Their published native widths are 1,024 (0.6B), 2,560 (4B) and 4,096 (8B). The earlier 0.6B experiment used a dense hybrid of a different input width and parameter count, so its result alone cannot rank the encoders under a common PCA-256 protocol. [Qwen3 Embedding technical report](https://arxiv.org/abs/2506.05176)
+- **PCA.** Principal components maximize retained sample variance subject to orthogonality. The 256-component budget was chosen for comparability with the 252 statistical features. Evaluate forecasting utility separately from reconstruction. [Jolliffe and Cadima, 2016](https://doi.org/10.1098/rsta.2015.0202)
+- **Metric and ablation.** Our binary Brier is mean squared error of the home-win probability. Comparable head budgets, fixed games, identical optimization and paired seeds are our experimental controls. The narrower combined head changes its bottleneck, so this comparison measures performance at a similar budget. [Brier, 1950](https://journals.ametsoc.org/view/journals/mwre/78/1/1520-0493_1950_078_0001_vofeit_2_0_co_2.xml)
+
+The previous encoder and architecture experiments are recorded in the [research report](../reports/text_experiments.md). Future encoder comparisons should replace only the reader, fit a new TRAIN-only PCA basis for each reader, and reuse the same 256-input and 508-input recipes.

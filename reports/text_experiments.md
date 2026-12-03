@@ -8,6 +8,18 @@ The TabPFN comparison uses the fixed season splits and 182 DEV games. The older
 pilots used different splits and only 14–18 TEST games each. The full BAM
 forecaster with joint probability and explanation training has not yet run.
 
+## Primary matched-input DEV comparison
+
+All heads fit the same 277 TRAIN games and forecast the same 59 DEV games. Brier scores are averaged across three training seeds. The report-only head reads 256 PCA scores from the original frozen Qwen reader. TRAIN-fitted PCA retained 99.70% of TRAIN variance and 84.49% of DEV squared distance from the TRAIN mean. Each head predicts the home-win probability directly.
+
+| Inputs | Widths | Parameters | Mean TRAIN Brier | Mean DEV Brier | DEV by seed (230 / 231 / 232) |
+|---|---|---:|---:|---:|---|
+| Statistics only | 252 → 8 → 4 → 1 | 2,065 | 0.2130 | 0.1884 | 0.1862 / 0.1906 / 0.1884 |
+| Reports only | 256 → 8 → 4 → 1 | 2,097 | 0.2287 | 0.2404 | 0.2391 / 0.2396 / 0.2425 |
+| Statistics + reports | 508 → 4 → 4 → 1 | 2,061 | 0.2108 | 0.2153 | 0.2113 / 0.2027 / 0.2319 |
+
+The combined-minus-statistics paired Brier difference averaged across seeds was +0.0269 (95% game-date bootstrap interval +0.0139 to +0.0398). The earlier boosting-offset networks use a different starting forecast. [Design rationale and paper references](../docs/bam_training_first.md#primary-matched-input-experiment)
+
 ## Scout and report-network fit (2026-12-02)
 
 The separate report-network pipeline completed a TRAIN-only fitting diagnostic on
@@ -175,7 +187,7 @@ The scoring code reproduced DEV Brier from the saved predictions. Vectors,
 per-game probabilities and checkpoint/build provenance are under
 `runs/full_forecast/mixed/qwen3_embedding/`. The sole AWS build finished in
 145 seconds at an estimated $0.17. Follow-ups are specified in the
-[experimental protocol](../docs/bam_training_first.md#dedicated-report-encoder-and-independent-dev-comparisons).
+[experimental protocol](../docs/bam_training_first.md#primary-matched-input-experiment).
 
 ## TabPFN plus game notes (2026-11-10)
 

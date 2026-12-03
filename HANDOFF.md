@@ -2,6 +2,14 @@
 
 ## Current work as of December 3, 2026
 
+The primary input comparison now uses the original Qwen2.5 report vectors,
+TRAIN-fitted PCA with 256 components, 252 statistics and three approximately
+2,100-parameter heads with no boosting offset. Across three seeds the mean DEV
+Briers were 0.1884 for statistics, 0.2404 for reports and 0.2153 for both.
+Use the [matched protocol and paper references](docs/bam_training_first.md#primary-matched-input-experiment)
+and [primary scorecard](results/train_dev.html). Earlier boosting-offset runs
+are historical comparisons.
+
 The locked mixed-source experiment is complete: **277 TRAIN / 59 DEV / 60 TEST**
 games in `runs/full_forecast/report_cohort.json`. Both AWS workflows succeeded.
 Report worker termination was confirmed at 13:00 UTC, and neither execution region has
