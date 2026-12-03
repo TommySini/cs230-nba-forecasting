@@ -38,7 +38,7 @@ PY
 )
 python scripts/bam_pilot.py infer --round /opt/batch --snapshot-path "$model" --writer-adapter /opt/adapter --adapted-only
 sync_progress
-# Outcomes enter the job only after the three pregame sections are saved.
+# This bundle contains only pregame rows and configuration. Heads run separately.
 aws s3 cp "$HEAD_URI" /tmp/head.tgz --only-show-errors
 echo "$HEAD_SHA  /tmp/head.tgz" | sha256sum -c -
 tar xzf /tmp/head.tgz -C /opt/batch
@@ -52,8 +52,18 @@ path.write_text(json.dumps(config))
 PY
 uv venv --python 3.12 .fit
 uv pip install --python .fit/bin/python --group training
-.fit/bin/python scripts/bam_training.py --stage report-network --run-dir /opt/batch --config /opt/batch/config.json
-for file in report_vectors.npz report_preprocess.joblib report_head.pt report_fit.json config.json; do
+.fit/bin/python - <<'PY'
+import json
+from pathlib import Path
+from bam_training import encode_report_vectors, read_rows
+root = Path('/opt/batch')
+rows = [row for name in ('head_inputs', 'head_dev', 'head_test') for row in read_rows(root / (name + '.jsonl'))]
+manifest = json.loads((root / 'report_cohort.json').read_bytes())
+if len(rows) != 396 or {(r['game_id'], r['split']) for r in rows} != {(r['game_id'], r['split']) for r in manifest}:
+    raise ValueError('Report encoding differs from locked 396-game cohort')
+encode_report_vectors(root, json.loads((root / 'config.json').read_bytes()), rows)
+PY
+for file in report_vectors.npz config.json; do
     aws s3 cp "/opt/batch/$file" "$REPORTS/$file" --only-show-errors
 done
 echo complete | aws s3 cp - "$METRICS/complete.txt"

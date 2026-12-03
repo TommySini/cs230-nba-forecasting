@@ -886,6 +886,26 @@ def _head_inputs(rows, vectors, scaler, *, fit=False):
     return torch.tensor(x, dtype=torch.float32), torch.tensor(_offset(rows), dtype=torch.float32)
 
 
+def cached_report_vectors(root, config, rows):
+    """Read the one frozen full-vector archive, aligned by exact game ID."""
+    import numpy as np
+    with np.load(root / 'report_vectors.npz', allow_pickle=False) as saved:
+        ids, vectors = saved['game_ids'].tolist(), saved['embeddings']
+        if (str(saved['writer_sha256']) != config['writer_adapter_sha256']
+                or len(set(ids)) != len(ids) or vectors.shape != (len(ids), 5120)
+                or not np.isfinite(vectors).all()
+                or not np.allclose(np.linalg.norm(vectors, axis=1), 1., atol=1e-5)):
+            raise ValueError('Invalid full report vectors or writer identity')
+        manifest = json.loads((root / 'report_cohort.json').read_bytes())
+        if set(ids) != {r['game_id'] for r in manifest}:
+            raise ValueError('Vector archive differs from locked report cohort')
+        lookup = {gid: i for i, gid in enumerate(ids)}
+        requested = [r['game_id'] for r in rows]
+        if len(set(requested)) != len(requested) or not set(requested) <= set(ids):
+            raise ValueError('Duplicate or missing report vector IDs')
+        return vectors[[lookup[gid] for gid in requested]]
+
+
 REPORT_HEADS = {'original': (20, 8, 0.), 'smaller': (12, 4, 0.), 'regularized': (20, 8, .30)}
 
 
@@ -914,7 +934,6 @@ def _head_probs(head, inputs):
 
 
 def forecast_dev_heads(root, config):
-    import numpy as np
     import torch
     from sklearn.preprocessing import StandardScaler
     train = read_rows(root / 'head_inputs.jsonl')
@@ -929,24 +948,25 @@ def forecast_dev_heads(root, config):
         if set(actual) != {r['game_id'] for r in manifest if r['split'] == split}:
             raise ValueError(f'{split} vectors differ from locked report cohort')
     labels = _labels(root, 'train', ids)
-    saved = np.load(root / 'train_vectors.npz')
-    if list(saved['game_ids']) != ids or str(saved['writer_sha256']) != config['writer_adapter_sha256']:
-        raise ValueError('Training vector cohort or writer changed')
-    dev_vectors = encode_report_vectors(root, config, dev)
+    if (root / 'head_selection.json').exists() or (root / 'dev_predictions.json').exists():
+        raise ValueError('DEV predictions already frozen; verify and reuse them')
+    train_vectors = cached_report_vectors(root, config, train)
+    dev_vectors = cached_report_vectors(root, config, dev)
     scaler = StandardScaler()
-    train_inputs = _head_inputs(train, saved['embeddings'], scaler, fit=True)
+    train_inputs = _head_inputs(train, train_vectors, scaler, fit=True)
     dev_inputs = _head_inputs(dev, dev_vectors, scaler)
     outcomes = [labels[gid] for gid in ids]
     y = torch.tensor(outcomes, dtype=torch.float32)
     predictions = {r['game_id']: {'boosting': r['p_boost']} for r in dev}
     train_scores = {'boosting': metrics([r['p_boost'] for r in train], outcomes)}
+    heads = {}
     for name in REPORT_HEADS:
         head = _fit_report_head(name, *train_inputs, y)
+        heads[name] = head.state_dict()
         train_scores[name] = metrics(_head_probs(head, train_inputs), outcomes)
         for gid, prob in zip(dev_ids, _head_probs(head, dev_inputs), strict=True):
             predictions[gid][name] = prob
-    np.savez_compressed(root / 'dev_vectors.npz', game_ids=dev_ids, embeddings=dev_vectors,
-                        writer_sha256=config['writer_adapter_sha256'])
+    torch.save(heads, root / 'dev_heads.pt')
     write_json(root / 'dev_predictions.json', predictions)
     write_json(root / 'train_comparison.json', train_scores)
     return {'dev_predictions': len(predictions)}
@@ -954,6 +974,8 @@ def forecast_dev_heads(root, config):
 
 def score_dev_heads(root, config):
     """Join frozen DEV forecasts with outcomes after all writers and heads finish."""
+    if (root / 'head_selection.json').exists():
+        raise ValueError('Head selection already frozen; verify and reuse it')
     predictions = json.loads((root / 'dev_predictions.json').read_bytes())
     rows = read_rows(root / 'head_dev.jsonl')
     ids = [row['game_id'] for row in rows]
@@ -973,14 +995,19 @@ def score_dev_heads(root, config):
         comparison[name]['source_format'] = source_metrics(ids, dict(zip(ids, probs)), labels, cohort)
     chosen = min(REPORT_HEADS, key=lambda name: comparison[name]['brier'])
     write_json(root / 'head_selection.json', {'head': chosen, 'writer_sha256': config['writer_adapter_sha256'],
-                                               'dev_predictions_sha256': file_hash(root / 'dev_predictions.json')})
+        'training_code_sha256': file_hash(Path(__file__)),
+        'recipe': {'hidden_units': list(REPORT_HEADS[chosen][:2]), 'dropout': REPORT_HEADS[chosen][2],
+                   'seed': 230, 'optimizer': 'AdamW', 'learning_rate': .001, 'weight_decay': .01, 'updates': 60},
+        'frozen_files': {name: file_hash(root / name) for name in (
+            'dev_predictions.json', 'dev_heads.pt', 'head_inputs.jsonl', 'head_dev.jsonl',
+            'head_test.jsonl', 'labels_train.jsonl', 'labels_dev.jsonl',
+            'report_cohort.json', 'report_vectors.npz')}})
     write_json(root / 'dev_comparison.json', comparison)
     return comparison
 
 
 def refit_report_head(root, config):
     """Freeze holdout probabilities before its labels become available to scoring."""
-    import numpy as np
     import torch
     from sklearn.preprocessing import StandardScaler
     from joblib import dump
@@ -988,17 +1015,21 @@ def refit_report_head(root, config):
     writer = config['writer_adapter_sha256']
     if selection['writer_sha256'] != writer:
         raise ValueError('Writer changed after DEV selection')
+    if selection['training_code_sha256'] != file_hash(Path(__file__)):
+        raise ValueError('Training implementation changed after DEV selection')
+    if any(file_hash(root / name) != digest for name, digest in selection['frozen_files'].items()):
+        raise ValueError('Inputs changed after DEV selection')
+    if (root / 'test_predictions.json').exists() or (root / 'holdout_metrics.json').exists():
+        raise ValueError('Holdout predictions already frozen; verify and reuse them')
     rows, vectors, outcomes = [], [], []
     for split, filename in [('train', 'head_inputs'), ('dev', 'head_dev')]:
         group = read_rows(root / (filename + '.jsonl'))
         ids = [r['game_id'] for r in group]
-        saved = np.load(root / (split + '_vectors.npz'))
-        if (list(saved['game_ids']) != ids or str(saved['writer_sha256']) != writer
-                or any(r['split'] != split for r in group)):
+        if any(r['split'] != split for r in group):
             raise ValueError('Refit cohort or writer mismatch')
         labels = _labels(root, split, ids)
         rows.extend(group)
-        vectors.extend(saved['embeddings'])
+        vectors.extend(cached_report_vectors(root, config, group))
         outcomes.extend(labels[g] for g in ids)
     test = read_rows(root / 'head_test.jsonl')
     manifest = json.loads((root / 'report_cohort.json').read_bytes())
@@ -1010,18 +1041,36 @@ def refit_report_head(root, config):
     scaler = StandardScaler()
     inputs = _head_inputs(rows, vectors, scaler, fit=True)
     head = _fit_report_head(selection['head'], *inputs, torch.tensor(outcomes, dtype=torch.float32))
-    probs = _head_probs(head, _head_inputs(test, encode_report_vectors(root, config, test), scaler))
+    probs = _head_probs(head, _head_inputs(test, cached_report_vectors(root, config, test), scaler))
     dump(scaler, root / 'final_scaler.joblib')
     torch.save(head.state_dict(), root / 'final_head.pt')
     predictions = {r['game_id']: p for r, p in zip(test, probs, strict=True)}
     write_json(root / 'test_predictions.json', predictions)
-    return {'selected': selection['head'], 'fit_games': len(rows), 'test_predictions': len(test)}
+    from copy import deepcopy
+    from joblib import load
+    reloaded = deepcopy(head)
+    reloaded.load_state_dict(torch.load(root / 'final_head.pt', map_location='cpu', weights_only=True))
+    reloaded_probs = _head_probs(reloaded, _head_inputs(
+        test, cached_report_vectors(root, config, test), load(root / 'final_scaler.joblib')))
+    if reloaded_probs != probs:
+        raise ValueError('Saved final head does not reproduce holdout probabilities')
+    result = {'selected': selection['head'], 'fit_games': len(rows), 'test_predictions': len(test),
+              'reload_verified': True, 'training_game_ids': [r['game_id'] for r in rows],
+              'frozen_files': {name: file_hash(root / name) for name in (
+                  'head_selection.json', 'head_test.jsonl', 'final_head.pt', 'final_scaler.joblib',
+                  'test_predictions.json', 'report_cohort.json')}}
+    write_json(root / 'final_fit.json', result)
+    return result
 
 
 def score_report_holdout(root, config):
     path = root / 'holdout_metrics.json'
     if path.exists():
         return json.loads(path.read_bytes())
+    fitted = json.loads((root / 'final_fit.json').read_bytes())
+    if not fitted['reload_verified'] or any(file_hash(root / name) != digest
+            for name, digest in fitted['frozen_files'].items()):
+        raise ValueError('Final fit changed before holdout scoring')
     predictions = json.loads((root / 'test_predictions.json').read_bytes())
     rows = read_rows(root / 'head_test.jsonl')
     ids = [r['game_id'] for r in rows]

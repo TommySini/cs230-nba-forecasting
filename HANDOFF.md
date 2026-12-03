@@ -4,30 +4,40 @@
 
 The active experiment uses the locked **277 TRAIN / 59 DEV / 60 TEST** cohort in
 `runs/full_forecast/report_cohort.json`. The Stanford subscription teacher resumed
-under `runs/full_forecast/mixed/` at 23:18 UTC after the five-hour limit reset.
-The 23:39 UTC check verified 62 of 108 website TRAIN games with three completed
-sections each, 252 saved `claude-sonnet-4-6` responses, and the unchanged 507
-sections from 169 PDF TRAIN games. Writer PID 94971 holds `.writer.lock`; do not
-start another writer. Completion requires 831 rows with three distinct roles
-for every exact TRAIN ID; the gold file is still absent. The original
-`/tmp/mixed-queue.sh` is waiting for complete gold before invoking the idempotent
-`launch_fit.py`. Both local `cs230` and connected AWS MCP authentication now work.
-See `runs/full_forecast/mixed/monitor-status.json` for timestamped local checks
-and the initial two-game spot review. Citation, player-attribution and availability
-errors remain in the preserved targets; the spot review is not human approval.
+at 23:18 UTC after its limit reset. The December 3 00:02 UTC audit verified 71 of
+108 website games, 287 saved Sonnet 4.6 responses and unchanged 507 retained PDF
+targets. Writer PID 94971 holds `.writer.lock`; original queue PID 17444 is alive.
+Gold is absent; require exactly 831 rows and three roles per exact TRAIN game.
+The queue invokes `mixed/launch_fit.py` after gold and AWS sign-in. Both AWS
+access routes worked at the last check. See `mixed/monitor-status.json` for
+current progress and the preserved initial spot review; no critic or human
+approval is claimed.
 
-Follow the [locked protocol](docs/bam_training_first.md#forecast-cohort-and-writer-supervision-decision-december-2):
-verify the clean writer, exclude reassigned DEV/TEST games from supervised
-boosting, generate ordinary reports and full vectors, select the head on DEV,
-then refit on 336 and evaluate the 60-game holdout once. The old
-`cs230-dev-report-vectors` pilot is verified and reconciled: 25 reports, 75
-naturally completed sections and finite normalized 25×5120 vectors. Its sole
-worker terminated at 20:11:32 UTC, the fleet is deleted and no EBS volumes remain
-in `us-east-1`. The $2.20 estimate includes a $1 ancillary allowance; the ledger
-has $123.17 available under the $200 cap, not an invoice balance. Pilot artifacts
-and checks are under `runs/full_forecast/dev/`; do not reuse its old-writer vectors
-for the mixed cohort. Keep this experiment's automation active until
-final verification. Do not start another local writer or duplicate paid jobs.
+The split-safe booster is running on AWS as `cs230-mixed-report-priors`, worker
+`i-0aad6a2f2088bd3d4`, in `us-east-1`. Its 13,400 permissible fitting rows exclude
+all 57 season-TRAIN games assigned to report DEV/TEST. Each historical target
+uses strictly earlier seasons, with the published baseline settings held fixed.
+The dedicated role reads one admitted bundle and writes only its result prefix.
+The one-hour job reserves $1.15; verify saved models, predictions and termination
+before reconciliation. Inputs, receipt and template are under
+`runs/full_forecast/mixed/boosting/`. Run `validate_gradient_boosting.py
+--report-priors runs/full_forecast/mixed/boosting` after downloading artifacts;
+it does not open held-out outcomes.
+
+All 396 pregame report packets passed frozen-source, cutoff and readability
+checks using existing extraction/OCR. `/tmp/cs230-report-request.json.gz` is
+staged; replace its old priors with verified split-safe probabilities before
+submission. The report worker now writes one full-vector archive without outcome
+labels. The head stages freeze DEV selection and verify final saved-head reload
+before single holdout scoring. The [locked protocol](docs/bam_training_first.md#forecast-cohort-and-writer-supervision-decision-december-2)
+contains the stage contract. The clean mixed writer is still required before
+report generation; do not reuse old adapters or vectors.
+
+The superseded DEV pilot is verified and reconciled at $2.20: 25 reports, 75
+natural-stop sections, normalized 25×5120 vectors, terminated worker and deleted
+fleet. The regional volume check was empty. Its artifacts remain in
+`runs/full_forecast/dev/`. Keep this experiment's automation active until final
+verification. No second teacher or duplicate paid jobs.
 
 The earlier 209-game scout and report-network diagnostic is complete, with
 saved-head reload reproducing TRAIN Brier **0.123993**, log loss **0.411148** and

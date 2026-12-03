@@ -20,6 +20,7 @@ import io
 import json
 import math
 import platform
+from pathlib import Path
 import time
 
 import joblib
@@ -320,11 +321,140 @@ def run(config, jobs):
     return result
 
 
+def prepare_report_priors(run_dir, config):
+    """Export frozen features and only permissible labels for the AWS report-prior fit."""
+    import pyarrow.parquet as pq
+
+    run_dir = Path(run_dir)
+    cohort_path = run_dir / "report_cohort.json"
+    cohort = json.loads(cohort_path.read_text())
+    digest = hashlib.sha256("".join(f"{r['game_id']} {r['split']}\n" for r in cohort).encode()).hexdigest()
+    if digest != "90c38fdc4a09fc6280ec102519fbd792c1ae82cb69edfbeef24d9c4d90ba15fc":
+        raise ValueError("Report cohort differs from locked 277/59/60 split")
+    directory = run_dir / "mixed/boosting"
+    if directory.exists():
+        raise ValueError("Report-prior bundle already exists; verify and reuse it")
+    data = ROOT / config["dataset_dir"]
+    manifest = json.loads((data / "manifest.json").read_text())
+    if manifest["feature_names"] != list(FEATURE_NAMES):
+        raise ValueError("Frozen feature schema changed")
+    source_hashes = {}
+    for name in ("games", "features", "labels_train"):
+        entry = manifest["tables"][name]
+        path = data / entry["file"]
+        source_hashes[name] = sha256(path)
+        if source_hashes[name] != entry["sha256"]:
+            raise ValueError(f"Frozen table checksum mismatch: {name}")
+    games = pq.read_table(data / manifest["tables"]["games"]["file"], columns=[
+        "game_id", "season", "split", "feature_eligible", "game_date_et", "cutoff_utc"]).to_pylist()
+    catalog = {r["game_id"]: r for r in games}
+    heldout = {r["game_id"] for r in cohort if r["split"] != "train"}
+    train = sorted((r for r in games if r["split"] == "train" and r["feature_eligible"]
+                    and r["game_id"] not in heldout), key=lambda r: (r["game_date_et"], r["game_id"]))
+    train_ids = [r["game_id"] for r in train]
+    for row in cohort:
+        source = catalog[row["game_id"]]
+        if (not source["feature_eligible"] or str(source["game_date_et"]) != row["date"]
+                or source["split"] != row["season_split"]):
+            raise ValueError("Report game differs from frozen feature catalog")
+    # Filter at the Parquet reader: reassigned DEV/TEST outcomes never enter the bundle.
+    labels = pq.read_table(data / manifest["tables"]["labels_train"]["file"],
+                           columns=["game_id", "home_win"], filters=[("game_id", "in", train_ids)]).to_pylist()
+    outcomes = {r["game_id"]: r["home_win"] for r in labels}
+    if set(outcomes) != set(train_ids) or len(labels) != len(train_ids):
+        raise ValueError("Report-prior training labels are incomplete or duplicated")
+    features = {r["game_id"]: r for r in pq.read_table(
+        data / manifest["tables"]["features"]["file"]).to_pylist()}
+    target_ids = [r["game_id"] for r in cohort]
+    matrix = lambda ids: np.array([[features[g][name] for name in FEATURE_NAMES] for g in ids], dtype=float)
+    baseline_path = REPORT_DIR / "metrics.json"
+    baseline = json.loads(baseline_path.read_text())
+    candidate = config["candidates"][baseline["selected_candidate_index"]]
+    settings = {**config["model_parameters"], **candidate, "random_state": config["seed"]}
+    if settings != baseline["selected_parameters"]:
+        raise ValueError("Frozen baseline settings differ from current config")
+    metadata = {"cohort_sha256": digest, "cohort": cohort, "config": config,
+                "candidate": candidate, "feature_names": list(FEATURE_NAMES),
+                "source_table_sha256": source_hashes, "baseline_metrics_sha256": sha256(baseline_path),
+                "selection": "Reuse the frozen baseline's season-2024 DEV-selected settings; no new tuning. "
+                             "All report DEV/TEST IDs excluded from every supervised fit. "
+                             "Historical model selection and prior TEST inspection make this exploratory.",
+                "excluded_season_train_ids": sorted(r["game_id"] for r in games
+                    if r["split"] == "train" and r["feature_eligible"] and r["game_id"] in heldout)}
+    directory.mkdir(parents=True)
+    np.savez_compressed(directory / "inputs.npz", train_x=matrix(train_ids),
+                        train_y=[outcomes[g] for g in train_ids], train_ids=train_ids,
+                        train_seasons=[r["season"] for r in train], target_x=matrix(target_ids),
+                        target_ids=target_ids, target_seasons=[catalog[g]["season"] for g in target_ids])
+    metadata["inputs_sha256"] = sha256(directory / "inputs.npz")
+    write_json(directory / "inputs.json", metadata)
+    return {"training_games": len(train_ids), "forecast_games": len(cohort),
+            "excluded_season_train_games": len(metadata["excluded_season_train_ids"]), "directory": str(directory)}
+
+
+def fit_report_priors(directory):
+    """AWS worker: refit chronological boosters without any report DEV/TEST labels."""
+    directory = Path(directory)
+    if (directory / "predictions.json").exists() or (directory / "models.joblib").exists():
+        raise ValueError("Completed report-prior fit exists; verify and reuse it")
+    metadata = json.loads((directory / "inputs.json").read_text())
+    if sha256(directory / "inputs.npz") != metadata["inputs_sha256"]:
+        raise ValueError("Report-prior input digest mismatch")
+    with np.load(directory / "inputs.npz", allow_pickle=False) as saved:
+        data = dict(saved)
+    cohort = metadata["cohort"]
+    expected = [r["game_id"] for r in cohort]
+    heldout = {r["game_id"] for r in cohort if r["split"] != "train"}
+    ids, seasons = data["train_ids"], data["train_seasons"]
+    x, y = data["train_x"], data["train_y"]
+    if (len(set(ids)) != len(ids) or set(ids) & heldout or data["target_ids"].tolist() != expected
+            or len(set(expected)) != len(expected) or x.shape != (len(ids), len(FEATURE_NAMES))
+            or data["target_x"].shape != (len(expected), len(FEATURE_NAMES))
+            or y.shape != (len(ids),) or not np.isin(y, [0, 1]).all()
+            or any(season_splits(metadata["config"]).get(int(s)) != "train" for s in seasons)):
+        raise ValueError("Invalid or leaking report-prior input bundle")
+    models, probabilities = {}, np.full(len(expected), np.nan)
+    # Seasons after the original TRAIN range share its final fit. Historical
+    # reassigned games still use strictly earlier seasons, regardless of split.
+    cutoffs = np.minimum(data["target_seasons"], seasons.max() + 1)
+    for cutoff in sorted(set(cutoffs.tolist())):
+        selected = seasons < cutoff
+        if not selected.any() or len(set(y[selected])) != 2:
+            raise ValueError("Insufficient strictly earlier training games")
+        model = fit(metadata["config"], metadata["candidate"], x[selected], y[selected])
+        target = cutoffs == cutoff
+        probabilities[target] = model.predict_proba(data["target_x"][target])[:, 1]
+        models[cutoff] = {"model": model, "fit_game_ids": ids[selected].tolist()}
+    if not np.isfinite(probabilities).all() or not ((probabilities > 0) & (probabilities < 1)).all():
+        raise ValueError("Invalid report-prior probabilities")
+    joblib.dump(models, directory / "models.joblib")
+    reloaded = joblib.load(directory / "models.joblib")
+    for cutoff, item in reloaded.items():
+        target = cutoffs == cutoff
+        if not np.array_equal(item["model"].predict_proba(data["target_x"][target])[:, 1], probabilities[target]):
+            raise ValueError("Report-prior model reload changed predictions")
+    result = {"inputs_sha256": metadata["inputs_sha256"], "cohort_sha256": metadata["cohort_sha256"],
+              "models_sha256": sha256(directory / "models.joblib"), "reload_verified": True,
+              "predictions": [{"game_id": r["game_id"], "split": r["split"], "p_boost": float(p),
+                               "fit_before_season": int(cutoff)}
+                              for r, p, cutoff in zip(cohort, probabilities, cutoffs, strict=True)]}
+    write_json(directory / "predictions.json", result)
+    return {"forecast_games": len(expected), "chronological_fits": len(models), "reload_verified": True}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, default=-1, help="parallel model fits (joblib n_jobs)")
+    report = parser.add_mutually_exclusive_group()
+    report.add_argument("--prepare-report-run", type=Path, help="export a label-scoped report-prior bundle")
+    report.add_argument("--fit-report-priors", type=Path, help="fit a prepared bundle on the AWS worker")
     args = parser.parse_args()
-    run(json.loads(CONFIG_PATH.read_text()), args.jobs)
+    if args.prepare_report_run:
+        print(json.dumps(prepare_report_priors(args.prepare_report_run, json.loads(CONFIG_PATH.read_text()))))
+    elif args.fit_report_priors:
+        print(json.dumps(fit_report_priors(args.fit_report_priors)))
+    else:
+        run(json.loads(CONFIG_PATH.read_text()), args.jobs)
 
 
 if __name__ == "__main__":

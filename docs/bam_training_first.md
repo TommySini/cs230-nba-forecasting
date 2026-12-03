@@ -77,9 +77,31 @@ the selection and final refit are recorded.
 Before evaluating a hybrid head, exclude reassigned DEV/TEST games from
 all supervised upstream fits, including the booster used for prior probabilities.
 Audit hyperparameter selection and prior inspection when interpreting the holdout.
+The report-prior bundle excludes all 57 report DEV/TEST games that still have
+season-TRAIN labels, leaving 13,400 eligible fitting rows. It reuses the published
+baseline's selected settings (200 depth-2 trees, learning rate 0.05, minimum leaf
+20, seed 230), without selecting another candidate. Each historical target uses
+strictly earlier TRAIN seasons; targets after 2023–24 use the complete permissible
+TRAIN pool. The previous season-DEV choice and earlier TEST inspection remain
+limitations. The frozen shared dataset and baseline model are unchanged.
+
+Prepare the isolated inputs with `run_gradient_boosting.py --prepare-report-run
+runs/full_forecast`, fit the prepared `mixed/boosting` directory on AWS with
+`--fit-report-priors`, and validate the downloaded result with
+`validate_gradient_boosting.py --report-priors runs/full_forecast/mixed/boosting`.
+The validator reproduces the probabilities, fit membership and imputation
+without opening report DEV/TEST labels.
+
 Select architecture and training settings on DEV, lock them, then refit the
 head and its preprocessing on the combined 336 TRAIN+DEV games and score
 the 60 TEST games once. Keep the selected writer frozen for this final refit.
+The report worker has no outcome labels and writes one `report_vectors.npz` for
+all 396 ordinary reports. The head stages reuse its full coordinates and verify
+the exact cohort and writer digest. DEV selection freezes the prediction,
+input, vector, head and training-code hashes. The final head and preprocessing
+must reproduce the saved holdout probabilities after reload before its separate
+scoring stage can open TEST labels. Completed selection, refit and scoring
+artifacts are reused rather than overwritten.
 
 ## Model and review
 

@@ -49,6 +49,15 @@ uses DEV Brier before the 336-game refit and single holdout evaluation.
 The earlier 209-game writer saw some reassigned held-out games and cannot be
 used for this comparison. No held-out result from the new experiment is available.
 
+The upstream booster is being refitted on AWS after excluding all 57 historical
+season-TRAIN games assigned to this experiment's DEV/TEST, leaving 13,400 fitting
+rows. It retains the published 200-tree, depth-2 settings and uses strictly earlier
+seasons for each historical target. The earlier season-DEV model selection and
+prior TEST inspection still make the comparison exploratory. All 396 pregame
+report inputs passed frozen-source, cutoff and readability checks. Head selection
+and refit now freeze artifact hashes and require saved-head reload verification;
+these code checks are not a forecasting result.
+
 The superseded 25-game DEV pilot completed report generation and encoding with
 that earlier writer. All 75 sections stopped naturally; the 25×5120 vectors are
 finite and normalized. Exact source-request hashes, report rendering and writer
