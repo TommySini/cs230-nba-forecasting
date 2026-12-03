@@ -63,10 +63,13 @@ prior TEST inspection still make the comparison exploratory. All 396 pregame
 report inputs passed frozen-source, cutoff and readability checks. Head selection
 and refit now freeze artifact hashes and require saved-head reload verification;
 these code checks are not a forecasting result.
-The report workflow accepted the clean 277-game writer. Its launch is waiting
-for the finished writer to release the eight-vCPU AWS quota; its worker has no
-outcome-label access. Current execution and restart
-constraints are recorded in the [handoff](../HANDOFF.md).
+The writer workflow succeeded at 06:01 UTC on December 3; its worker terminated,
+its disk was deleted, and the ledger records a $3.49 usage estimate. The report
+workflow accepted the clean adapter and continues its first launch attempt.
+After the quota was released, AWS returned `Server.InsufficientInstanceCapacity`
+in all four configured zones. The existing workflow retries automatically; its
+worker has no outcome-label access. Current execution and restart constraints
+are recorded in the [handoff](../HANDOFF.md).
 
 The superseded 25-game DEV pilot completed report generation and encoding with
 that earlier writer. All 75 sections stopped naturally; the 25×5120 vectors are
