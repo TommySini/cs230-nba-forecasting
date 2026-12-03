@@ -1,47 +1,45 @@
 # CS230 NBA forecasting handoff
 
-## Current work as of December 2, 2026
+## Current work as of December 3, 2026
 
 The active experiment uses the locked **277 TRAIN / 59 DEV / 60 TEST** cohort in
 `runs/full_forecast/report_cohort.json`. The Stanford subscription teacher finished
-at **04:32 UTC on December 3**. All 108 website games are complete, with 432
-Sonnet 4.6 response/request receipts, natural stops and null fallback credits.
-The final gold file has exactly **831 rows and three distinct roles per exact
-277 TRAIN IDs**. All 507 retained PDF targets are unchanged; all 324 new website
-targets exactly match their saved role receipts. Gold SHA-256 is
+at 04:32 UTC. All 108 website games are complete, with 432 Sonnet 4.6
+response/request receipts, natural stops and null fallback credits. The gold file
+has exactly **831 rows and three distinct roles per exact TRAIN ID**: 507 unchanged
+PDF targets and 324 website targets matching their receipts. Its SHA-256 is
 `bd6c60331a9367df18896de2f464aa192d552846b36bc06926ed9f5b40810e2f`.
-The sole writer exited and released its lock. Initial spot-review limitations
+The local audit passed again at 05:32 UTC; the teacher lock is free and the original
+queue exited after launching the existing fit. Initial spot-review limitations
 remain in `mixed/monitor-status.json`; no critic or human approval is claimed.
 
-The original `/tmp/mixed-queue.sh` found valid local AWS credentials and invoked
-`mixed/launch_fit.py`. It reserved **$34.50 once** and created
-`cs230-mixed-writer-277` in `us-east-1`. The stack is `CREATE_COMPLETE`; its
-`mixed-writer-fit` execution started at 04:34 UTC and is `RUNNING`. Capacity became
-available at **04:55:05 UTC**: attempt 1 launched `i-0136e76c1dce7dd21`, a
-`g6e.2xlarge` in `us-east-1c`. The 05:15 UTC poll reports `training`; EC2 instance,
-system and attached-disk health checks pass. The checkpoint verified at 05:20 UTC records
-**143 of 416 optimizer updates**, 286 examples seen and finite mean completion
-cross-entropy of **1.401803** so far.
-Its manifest/cursor hashes, exact 831-row identity, configuration, pinned Qwen
-revision and deployed worker/helper source hashes passed verification. This is
-progress evidence, not a completed fit or final adapter verification.
-The launch receipt pins the unchanged gold digest. Both deployed templates match
-their local files; the worker uses the scoped training profile and its encrypted
-root disk has delete-on-termination enabled. Do not launch another fit. Require
-416 updates, exact TRAIN membership, finite loss, the pinned base model,
-downloaded final adapter digest and verified termination before reconciling usage.
-The existing report workflow handles the downstream handoff.
+The clean writer completed at **05:54 UTC**. Its downloaded adapter and final
+checkpoint metadata passed verification at 05:55 UTC: **416 optimizer updates**,
+831 examples from the exact 277 TRAIN games, mean completion cross-entropy
+**1.285831**, matching frozen rows/config, pinned Qwen revision and deployed source.
+All 384 adapter tensors are finite (12,582,912 trainable parameters). The adapter
+SHA-256 is `363285a70d20259c98f6708ed31569d436ffcd012848e037666293a4fcaf6c92`.
+Artifacts and verification are under `runs/full_forecast/mixed/fit/`.
+Do not run `launch_fit.py` again. The original `g6e.2xlarge` worker
+`i-0136e76c1dce7dd21` in `us-east-1c` is still `shutting-down`; its encrypted
+`vol-086ccfa3c88aef144` has delete-on-termination enabled. Verify both are gone
+before reconciling the existing $34.50 reservation.
 
-AWS MCP revalidated the report workflow's `RUNNING` /
-`waiting_for_fitted_writer` state at 05:15 UTC. The complete us-east-1 live-instance
-and EBS inventories contain only the mixed writer and its disk. The old DEV fleet
-is still deleted with zero active workers; its $2.20 estimate remains reconciled.
-The complete local teacher audit passed again at 05:18 UTC; the writer lock is
-free and the original queue has exited. The ledger remains $70.29 completed
-estimates, $70.83 reserved, a $5 buffer and $53.88 available. No new reservation
-was added. The split-safe boosting validator passes. The last regional GPU quota,
-pricing, credit and role-policy evidence remains in the monitor record; refresh
-it before a new launch. Final forecasting results remain pending.
+The existing report execution accepted the completed writer and reports
+`waiting_for_gpu`. CloudTrail records `Client.VcpuLimitExceeded` for all four
+approved pools at 05:55 UTC while the original writer is shutting down; the live
+regional GPU quota is eight vCPUs. Keep the original workflow and reservation;
+do not create another execution. Final reports, vectors and forecasting scores
+remain pending. Both deployed templates and scoped runtime role policies passed
+inspection. The complete us-east-1 inventory contains only the departing writer
+and its disk. The old DEV fleet remains deleted with zero active workers and
+its $2.20 estimate reconciled.
+
+The ledger remains $70.29 completed estimates, $70.83 reserved, a $5 buffer and
+$53.88 available. No new reservation was added. The 05:37 UTC AWS check reports
+$117.86 in account-plan credits, eight GPU vCPUs and 16 standard vCPUs; the planned
+`c7i.xlarge` head worker costs $0.1785/hour. These are estimates and launch evidence,
+not provider invoices. Refresh inventory and permissions before the head launch.
 
 The CPU head input bundle and bounded CloudFormation template are prepared under
 `mixed/heads/`; no head worker or reservation exists yet. Exact 277 TRAIN and
@@ -76,14 +74,14 @@ writes one full-vector archive without outcome labels. The head stages freeze DE
 selection and require final saved-head reload before single holdout scoring.
 The [locked protocol](docs/bam_training_first.md#forecast-cohort-and-writer-supervision-decision-december-2)
 contains the stage contract. The AWS execution
-`cs230-mixed-report-vectors/mixed-writer-to-report-vectors` is running and reports
-`waiting_for_fitted_writer`. Its deployed monitor checks exact 277 TRAIN IDs,
+`cs230-mixed-report-vectors/mixed-writer-to-report-vectors` owns report generation.
+Its deployed monitor checks exact 277 TRAIN IDs,
 831 rows, 416 optimizer steps, finite loss and the pinned base model. The worker
 verifies the downloaded adapter digest before inference. Its scoped role reads
 only prepared pregame inputs, the clean adapter and its own report outputs.
 The $34.50 ledger reservation bounds two six-hour attempts. See
 `mixed/reports/{workflow-receipt,launch-plan,preflight}.json`; do not start a
-duplicate execution. No report GPU has launched while the writer is incomplete.
+duplicate execution. The writer has passed this gate; its first launch is pending.
 
 The superseded DEV pilot is verified and reconciled at $2.20: 25 reports, 75
 natural-stop sections, normalized 25×5120 vectors, terminated worker and deleted
