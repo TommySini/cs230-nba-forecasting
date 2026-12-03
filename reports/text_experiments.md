@@ -134,6 +134,8 @@ These findings are not a systematic quality estimate or human approval. Original
 requests, responses and targets remain preserved under `runs/full_forecast/mixed/`;
 its `monitor-status.json` pins the reviewed receipts. No automatic critic was added.
 
+A follow-up on TRAIN and DEV narrowed both heads to 8→4. DEV Brier reached 0.1681 for statistics only and 0.1877 for the full hybrid. A fixed random projection to 128 report coordinates gave the hybrid 3,089 trainable parameters and DEV Brier 0.1714. The original 3,093-parameter statistics-only head scored 0.1685. These single-seed comparisons reused DEV for model development. [TRAIN and DEV comparison](../results/train_dev.html)
+
 ## TabPFN plus game notes (2026-11-10)
 
 This local experiment asks whether lexical features from admitted pregame notes
