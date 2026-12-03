@@ -20,6 +20,12 @@ All heads fit the same 277 TRAIN games and forecast the same 59 DEV games. Brier
 
 The combined-minus-statistics paired Brier difference averaged across seeds was +0.0269 (95% game-date bootstrap interval +0.0139 to +0.0398). The earlier boosting-offset networks use a different starting forecast. [Design rationale and paper references](../docs/bam_training_first.md#primary-matched-input-experiment)
 
+### Why report-only forecasts scored poorly on DEV
+
+At every seed, the report-only head assigned the home team over 50% in all 59 games. Its 64.4% accuracy equals the observed home-win rate (38/59). Across games and seeds the average forecast was 53.2% for eventual home wins and 52.8% for away wins. The statistics head separated them at 65.9% and 54.0%. The report head’s DEV ranking AUC ranged from 0.530 to 0.632 across seeds, versus 0.823 to 0.833 for statistics. A constant forecast equal to the TRAIN home-win rate of 58.1% would score 0.2332 DEV Brier, versus 0.2404 for reports. Report-only Brier was 0.2401 on 36 dual-PDF games and 0.2407 on 23 website-note games.
+
+For Detroit at Boston on December 28, 2023, the scouting report explicitly favored 23–6 Boston over 2–28 Detroit. Boston won. The report head gave Boston 54.0% on average across seeds and the statistics head gave it 89.5%. As a descriptive check, we read the first nonblank line of the matchup section on every DEV game, matched the two teams by nickname and extracted parenthesized win–loss records where both appeared and their winning percentages differed. On the 28 qualifying games, ranking by the reported home-minus-away winning percentage gave AUC 0.802 versus 0.545–0.626 for the report-only head on the same games. The rule uses records as written; this subset is selected by formatting, and this diagnostic was devised after viewing DEV. It suggests that the prose contains some directional evidence the end-to-end pipeline uses weakly. It cannot isolate the respective roles of the frozen encoder, PCA, component scaling or neural head.
+
 ## Scout and report-network fit (2026-12-02)
 
 The separate report-network pipeline completed a TRAIN-only fitting diagnostic on
