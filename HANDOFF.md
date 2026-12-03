@@ -9,13 +9,14 @@ was inspected and its lock verified free before resuming the same subscription
 run at 2026-12-03T01:04:39 UTC. The exception retained only the final 1,200 characters
 of provider output; the complete raw failed response is unavailable. New writer
 PID 78341 holds the sole `.writer.lock`; original queue PID 17444 is alive.
-The 01:22 UTC audit verified 85 of 108 website games, 346 saved Sonnet 4.6 responses
+The 01:37 UTC audit verified 89 of 108 website games, 361 saved Sonnet 4.6 responses
 and unchanged 507 retained PDF targets. Gold is absent; require exactly 831 rows
 and three roles per exact TRAIN game. The queue invokes `mixed/launch_fit.py`
-after gold and AWS sign-in. The Mac returned to full wake at 00:57:48 UTC after
-repeated sleep cycles on battery. Keep it awake and connected. AWS MCP verified
-the report execution still waiting for the fitted writer at 01:17 UTC; the
-deployed template matched the pinned source at 01:03 UTC.
+after gold and AWS sign-in. The teacher and queue retain active sleep-prevention assertions. At 01:31 UTC
+the Mac was on battery at 65%; keep it awake and connected. AWS MCP verified
+the report execution still waiting for the fitted writer at 01:32 UTC, with
+no live EC2 instances or EBS volumes in the complete us-east-1 inventory.
+The deployed template matched the pinned source at the prior verification.
 See `mixed/monitor-status.json` for evidence and the preserved initial
 spot review; no critic or human approval is claimed.
 
