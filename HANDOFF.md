@@ -19,12 +19,13 @@ the handler preserves only the final 1,200 characters of provider output. At
 03:47 UTC, no writer remains and the lock is free. An existing caffeinated
 restart waiter (PID 22483, caffeinate 22491) targets this workspace at or after
 04:10:10 UTC, checking absent gold and no open writer lock before resuming.
-Do not add another waiter or writer. All 402 receipts and the locked cohort
-were revalidated. Keep the Mac awake, powered and online; battery was 38% and
-discharging at 03:48 UTC.
+Do not add another waiter or writer. At 04:02 UTC, all 402 receipts and the
+locked cohort were revalidated; both waiters remain alive and the reset
+waiter's working directory matches this workspace. Keep the Mac awake,
+powered and online; battery was 30% and discharging at 04:02 UTC.
 
-AWS MCP verified `RUNNING` / `waiting_for_fitted_writer` at 03:47 UTC. Earlier
-deployed-template parity remains recorded; refreshed complete us-east-1
+AWS MCP verified `RUNNING` / `waiting_for_fitted_writer` at 04:03 UTC and
+rechecked deployed-template parity. Refreshed complete us-east-1
 live-instance and EBS-volume inventories are empty. The prior DEV fleet is `deleted` with zero
 fulfilled capacity; its CloudFormation stack remains `CREATE_COMPLETE`, and its
 earlier termination and $2.20 usage reconciliation remain recorded. Regional GPU
