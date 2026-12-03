@@ -3,35 +3,37 @@
 ## Current work as of December 2, 2026
 
 The active experiment uses the locked **277 TRAIN / 59 DEV / 60 TEST** cohort in
-`runs/full_forecast/report_cohort.json`. After the Mac woke at 03:29 UTC on
-December 3, the existing writer reached **99 of 108 website games and 402 saved
-Sonnet 4.6 responses**. All response/request hashes, natural stops, null fallback
-credits and 507 unchanged PDF targets pass the audit. Gold is absent; require
-exactly 831 rows and three roles per exact TRAIN game. Original queue PID 17444
-remains alive and invokes `mixed/launch_fit.py` after gold and AWS sign-in.
+`runs/full_forecast/report_cohort.json`. The Stanford subscription teacher finished
+at **04:32 UTC on December 3**. All 108 website games are complete, with 432
+Sonnet 4.6 response/request receipts, natural stops and null fallback credits.
+The final gold file has exactly **831 rows and three distinct roles per exact
+277 TRAIN IDs**. All 507 retained PDF targets are unchanged; all 324 new website
+targets exactly match their saved role receipts. Gold SHA-256 is
+`bd6c60331a9367df18896de2f464aa192d552846b36bc06926ed9f5b40810e2f`.
+The sole writer exited and released its lock. Initial spot-review limitations
+remain in `mixed/monitor-status.json`; no critic or human approval is claimed.
 
-The subscription limit is now the blocker. After inspecting the next complete
-600-second timeout and verifying the writer had exited with its lock free, I
-resumed the prescribed command at 03:40 UTC. It exited with HTTP 429,
-`usage_limit_reached`: the five-hour limit resets at **8:10 p.m. Pacific on
-December 2 / 04:10 UTC on December 3**. The complete saved traceback was inspected;
-the handler preserves only the final 1,200 characters of provider output. At
-03:47 UTC, no writer remains and the lock is free. An existing caffeinated
-restart waiter (PID 22483, caffeinate 22491) targets this workspace at or after
-04:10:10 UTC, checking absent gold and no open writer lock before resuming.
-Do not add another waiter or writer. At 04:02 UTC, all 402 receipts and the
-locked cohort were revalidated; both waiters remain alive and the reset
-waiter's working directory matches this workspace. Keep the Mac awake,
-powered and online; battery was 30% and discharging at 04:02 UTC.
+The original `/tmp/mixed-queue.sh` found valid local AWS credentials and invoked
+`mixed/launch_fit.py`. It reserved **$34.50 once** and created
+`cs230-mixed-writer-277` in `us-east-1`. The stack is `CREATE_COMPLETE`; its
+`mixed-writer-fit` execution started at 04:34 UTC and is `RUNNING`. The first
+GPU allocation poll is in progress.
+The deployed template matches the idempotent launcher, uses the scoped training
+instance profile and terminates the worker on shutdown. Do not launch another
+fit. Require 416 optimizer updates, exact TRAIN membership, finite loss, the
+pinned base model, downloaded adapter digest and verified termination before
+reconciling usage. The existing report workflow handles the downstream handoff.
+The Mac is now on AC power and charging.
 
-AWS MCP verified `RUNNING` / `waiting_for_fitted_writer` at 04:03 UTC and
-rechecked deployed-template parity. Refreshed complete us-east-1
-live-instance and EBS-volume inventories are empty. The prior DEV fleet is `deleted` with zero
-fulfilled capacity; its CloudFormation stack remains `CREATE_COMPLETE`, and its
-earlier termination and $2.20 usage reconciliation remain recorded. Regional GPU
-quota, price, credits and scoped execution-role policies were refreshed. No new
-paid job or reservation was created. See `mixed/monitor-status.json` for evidence
-and preserved initial spot-review limitations; no critic or human approval is claimed.
+AWS MCP revalidated the report workflow's `RUNNING` /
+`waiting_for_fitted_writer` state and deployed-template parity. At 04:33 UTC,
+the complete us-east-1 live-instance inventory was empty while the fit stack was
+being created. Prior DEV fleet deletion, zero capacity and empty EBS inventory
+were refreshed earlier this pass; its $2.20 estimate remains reconciled.
+Regional GPU quota, pricing, $117.86 account-plan credits and scoped execution-role
+policies were refreshed. The ledger has $70.29 completed estimates, $70.83 reserved,
+a $5 buffer and $53.88 available. Fifteen TRAIN-contract tests and the split-safe
+boosting validator pass. Final forecasting results remain pending.
 
 The CPU head input bundle and bounded CloudFormation template are prepared under
 `mixed/heads/`; no head worker or reservation exists yet. Exact 277 TRAIN and
