@@ -16,33 +16,31 @@ remain in `mixed/monitor-status.json`; no critic or human approval is claimed.
 The original `/tmp/mixed-queue.sh` found valid local AWS credentials and invoked
 `mixed/launch_fit.py`. It reserved **$34.50 once** and created
 `cs230-mixed-writer-277` in `us-east-1`. The stack is `CREATE_COMPLETE`; its
-`mixed-writer-fit` execution started at 04:34 UTC and is `RUNNING`. The latest
-completed GPU allocation poll at 04:45 UTC still returned
-`waiting_for_gpu` on attempt 1. All 80 CloudTrail requests recorded from
-04:40:56 through 04:45:50 UTC failed with `Server.InsufficientInstanceCapacity` for both
-`g6e.2xlarge` and `g6e.xlarge` across all four approved us-east-1a/b/c/d pools.
-The workflow retries automatically; no GPU instance has launched.
-At 04:48 UTC, the S3 launch receipt still pins the unchanged gold digest and has
-no instance assigned. The deployed template matches the idempotent launcher, uses
-the scoped training
-instance profile and terminates the worker on shutdown. Do not launch another
-fit. Require 416 optimizer updates, exact TRAIN membership, finite loss, the
-pinned base model, downloaded adapter digest and verified termination before
-reconciling usage. The existing report workflow handles the downstream handoff.
-The Mac is now on AC power and charging.
+`mixed-writer-fit` execution started at 04:34 UTC and is `RUNNING`. Capacity became
+available at **04:55:05 UTC**: attempt 1 launched `i-0136e76c1dce7dd21`, a
+`g6e.2xlarge` in `us-east-1c`. The 05:05 UTC poll reports `training`; EC2 instance,
+system and attached-disk health checks pass. The first saved checkpoint records
+**24 of 416 optimizer updates**, 48 examples seen and finite accumulated loss.
+Its manifest/cursor hashes, exact 831-row identity, configuration, pinned Qwen
+revision and deployed worker/helper source hashes passed verification. This is
+progress evidence, not a completed fit or final adapter verification.
+The launch receipt pins the unchanged gold digest. Both deployed templates match
+their local files; the worker uses the scoped training profile and its encrypted
+root disk has delete-on-termination enabled. Do not launch another fit. Require
+416 updates, exact TRAIN membership, finite loss, the pinned base model,
+downloaded final adapter digest and verified termination before reconciling usage.
+The existing report workflow handles the downstream handoff.
 
 AWS MCP revalidated the report workflow's `RUNNING` /
-`waiting_for_fitted_writer` state at 04:46 UTC and deployed-template parity. At
-04:48 UTC,
-the complete us-east-1 live-instance and EBS inventories were empty while the
-writer workflow retried capacity allocation. Prior DEV fleet deletion, zero active
-workers and empty EBS inventory were refreshed in this pass; its $2.20 estimate
-remains reconciled. The complete local teacher audit passed again at 04:47 UTC;
-the writer lock remains free and the original queue has exited.
-Regional GPU quota, pricing, $117.86 account-plan credits and scoped execution-role
-policies were refreshed. The ledger has $70.29 completed estimates, $70.83 reserved,
-a $5 buffer and $53.88 available. Fifteen TRAIN-contract tests and the split-safe
-boosting validator pass. Final forecasting results remain pending.
+`waiting_for_fitted_writer` state at 05:03 UTC. The complete us-east-1 live-instance
+and EBS inventories contain only the mixed writer and its disk. The old DEV fleet
+is still deleted with zero active workers; its $2.20 estimate remains reconciled.
+The complete local teacher audit passed again at 05:02 UTC; the writer lock is
+free and the original queue has exited. The ledger remains $70.29 completed
+estimates, $70.83 reserved, a $5 buffer and $53.88 available. No new reservation
+was added. The split-safe boosting validator passes. The last regional GPU quota,
+pricing, credit and role-policy evidence remains in the monitor record; refresh
+it before a new launch. Final forecasting results remain pending.
 
 The CPU head input bundle and bounded CloudFormation template are prepared under
 `mixed/heads/`; no head worker or reservation exists yet. Exact 277 TRAIN and
@@ -60,8 +58,8 @@ The split-safe booster completed on AWS as `cs230-mixed-report-priors`.
 Its 13,400 permissible fitting rows exclude all 57 season-TRAIN games assigned
 to report DEV/TEST. All 396 probabilities reproduced from 12 saved chronological
 models, including exact fitting membership and TRAIN-only imputation checks.
-The worker terminated, the stack is `DELETE_COMPLETE`, and no live instances or
-EBS volumes remain in `us-east-1`. The fleet also reached
+The worker terminated, the stack is `DELETE_COMPLETE`, and its instance and
+EBS volume are gone. The fleet also reached
 `deleted`, verified at 00:19 UTC. The ledger reconciles
 the job to a conservative $0.29 estimate, including ancillary allowance. Inputs,
 models, predictions, receipt and template are under
@@ -88,7 +86,7 @@ duplicate execution. No report GPU has launched while the writer is incomplete.
 
 The superseded DEV pilot is verified and reconciled at $2.20: 25 reports, 75
 natural-stop sections, normalized 25×5120 vectors, terminated worker and deleted
-fleet. The regional volume check was empty. Its artifacts remain in
+fleet. No disk remains attached to that pilot worker. Its artifacts remain in
 `runs/full_forecast/dev/`. Keep this experiment's automation active until final
 verification. No second teacher or duplicate paid jobs.
 

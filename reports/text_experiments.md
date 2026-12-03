@@ -42,8 +42,10 @@ error for `espn:400489136`. Both original outputs are preserved for review.
 ## Mixed-source full-vector comparison (in progress)
 
 The [locked protocol](../docs/bam_training_first.md#forecast-cohort-and-writer-supervision-decision-december-2)
-uses 277 TRAIN, 59 DEV and 60 TEST games. The clean writer will learn from 507
-retained PDF targets and 324 Stanford Sonnet 4.6 website targets. Its full
+uses 277 TRAIN, 59 DEV and 60 TEST games. The clean writer is training on 507
+retained PDF targets and 324 Stanford Sonnet 4.6 website targets. All 831 rows
+passed exact TRAIN-ID, role and receipt checks; the first AWS checkpoint records
+24 optimizer updates with finite accumulated loss. The final fit is pending. Its full
 5,120-dimensional report vectors feed the three predeclared heads; selection
 uses DEV Brier before the 336-game refit and single holdout evaluation.
 The earlier 209-game writer saw some reassigned held-out games and cannot be
@@ -60,7 +62,7 @@ report inputs passed frozen-source, cutoff and readability checks. Head selectio
 and refit now freeze artifact hashes and require saved-head reload verification;
 these code checks are not a forecasting result.
 The report workflow is queued on AWS behind the clean 277-game writer; its
-worker has no outcome-label access. Current teacher progress and restart
+worker has no outcome-label access. Current writer progress and restart
 constraints are recorded in the [handoff](../HANDOFF.md).
 
 The superseded 25-game DEV pilot completed report generation and encoding with
