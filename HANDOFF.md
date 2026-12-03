@@ -72,15 +72,26 @@ The archive preserves the original source files and adds both frozen configs;
 its downloaded SHA-256 is `9fab2957356f77aa05b9d019cbda775bbc4146f644b69c39b6ceb94fc3904dd8`.
 An independent isolated check reached the inference entry point with the real
 CLI arguments and loaded configuration. The worker now validates that config
-before downloading the model. At **06:58 UTC**, the same execution was waiting
-for GPU capacity on attempt 3; CloudTrail records insufficient capacity with
-template version 3. Both head/scoring CodeBuild projects still have zero builds.
+before downloading the model. At **07:07 UTC**, the same execution was waiting
+for GPU capacity on attempt 3; CloudTrail records insufficient capacity in all
+four approved zones with template version 3. No third worker has started, and
+the last uploaded worker log still belongs to attempt 2. Both head/scoring
+CodeBuild projects still have zero builds.
 Reports, vectors and final metrics remain pending. See
 `mixed/reports/{workflow-receipt,launch-plan,preflight}.json`; do not start a
 duplicate execution or reserve another job.
 
 The head-fitting bundle has the exact locked membership, clean-writer digest and
 no TEST labels; its only cohort additions are 40 DEV and 22 TEST cutoff prices.
+The pinned TabPFN v2.5 local run completed all **119 probabilities** (59 DEV,
+60 TEST), with exact membership, finite values, checkpoint/package pins and
+chronological fitting pools verified without opening evaluation labels. The
+uploader completed the existing head stack update (`UPDATE_COMPLETE`). The live
+scorer buildspec includes TabPFN, and its S3 score-bundle SHA-256 matches
+`3c8a6df0dbc789a60ab5e49671c3d290291f84ff6d7a75e5ecb6ed79cf47c580`.
+The prediction SHA-256 is `ee9bcb9a2ab5f029e112ea3d9cc8019dece4e6ceee3c636f56e74f5c3341310f`.
+It will add the matched DEV and all-60 holdout baseline during the sole scoring
+pass. No Polymarket collection is running; existing coverage is retained.
 Both CPU jobs remain pending. Four variants per family and the sole
 `cs230-mixed-heads/overnight` execution are explicitly authorized; the old EC2
 preparation is superseded. Keep scheduling until final artifacts, shutdown and

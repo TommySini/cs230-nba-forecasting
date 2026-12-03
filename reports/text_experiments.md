@@ -79,6 +79,15 @@ and owns two scoped CPU jobs: selection/refitting, then holdout scoring. No
 held-out metrics are available yet. Execution, repair provenance and pending
 usage reconciliation are recorded in the [handoff](../HANDOFF.md).
 
+TabPFN v2.5 has produced the exact 119 DEV/TEST probabilities locally from the
+same 252 pregame features and permissible chronological fitting pools. Membership,
+finite probabilities, pinned checkpoint and package version passed verification;
+evaluation labels were not opened locally. The existing AWS scorer now includes
+the checksum-verified probabilities for matched 59-game DEV and all-60 holdout
+scorecards, including the paired hybrid-minus-TabPFN holdout interval. Both CPU
+jobs remain unstarted while report attempt 3 waits for capacity in the four
+approved zones (07:07 UTC December 3). No additional market collection is needed.
+
 The superseded 25-game DEV pilot completed report generation and encoding with
 that earlier writer. All 75 sections stopped naturally; the 25×5120 vectors are
 finite and normalized. Exact source-request hashes, report rendering and writer
