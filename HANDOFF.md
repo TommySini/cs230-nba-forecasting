@@ -3,15 +3,18 @@
 ## Current work as of December 2, 2026
 
 The active experiment uses the locked **277 TRAIN / 59 DEV / 60 TEST** cohort in
-`runs/full_forecast/report_cohort.json`. The Stanford subscription teacher resumed
-at 23:18 UTC after its limit reset. The 2026-12-03T01:00 UTC audit verified 78 of
-108 website games, 318 saved Sonnet 4.6 responses and unchanged 507 retained PDF
-targets. Writer PID 94971 holds `.writer.lock`; original queue PID 17444 is alive.
-Gold is absent; require exactly 831 rows and three roles per exact TRAIN game.
-The queue invokes `mixed/launch_fit.py` after gold and AWS sign-in. The last
-saved response is from 00:59 UTC; provider calls remain active. Power logs
-confirm repeated Mac sleep cycles on battery. Keep the Mac awake and connected.
-AWS MCP access recovered; the report execution was verified at 01:00 UTC.
+`runs/full_forecast/report_cohort.json`. The Stanford teacher stopped with
+`connection_failed` / `ECONNRESET` after 79 website games. Its full saved traceback
+was inspected and its lock verified free before resuming the same subscription
+run at 2026-12-03T01:04:39 UTC. The exception retained only the final 1,200 characters
+of provider output; the complete raw failed response is unavailable. New writer
+PID 78341 holds the sole `.writer.lock`; original queue PID 17444 is alive.
+The 01:07 UTC audit verified 81 of 108 website games, 325 saved Sonnet 4.6 responses
+and unchanged 507 retained PDF targets. Gold is absent; require exactly 831 rows
+and three roles per exact TRAIN game. The queue invokes `mixed/launch_fit.py`
+after gold and AWS sign-in. The Mac returned to full wake at 00:57:48 UTC after
+repeated sleep cycles on battery. Keep it awake and connected. AWS MCP verified
+the waiting report execution and matching deployed template at 01:03 UTC.
 See `mixed/monitor-status.json` for evidence and the preserved initial
 spot review; no critic or human approval is claimed.
 
