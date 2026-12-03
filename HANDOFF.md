@@ -18,9 +18,10 @@ The original `/tmp/mixed-queue.sh` found valid local AWS credentials and invoked
 `cs230-mixed-writer-277` in `us-east-1`. The stack is `CREATE_COMPLETE`; its
 `mixed-writer-fit` execution started at 04:34 UTC and is `RUNNING`. Capacity became
 available at **04:55:05 UTC**: attempt 1 launched `i-0136e76c1dce7dd21`, a
-`g6e.2xlarge` in `us-east-1c`. The 05:05 UTC poll reports `training`; EC2 instance,
-system and attached-disk health checks pass. The first saved checkpoint records
-**24 of 416 optimizer updates**, 48 examples seen and finite accumulated loss.
+`g6e.2xlarge` in `us-east-1c`. The 05:15 UTC poll reports `training`; EC2 instance,
+system and attached-disk health checks pass. The checkpoint verified at 05:20 UTC records
+**143 of 416 optimizer updates**, 286 examples seen and finite mean completion
+cross-entropy of **1.401803** so far.
 Its manifest/cursor hashes, exact 831-row identity, configuration, pinned Qwen
 revision and deployed worker/helper source hashes passed verification. This is
 progress evidence, not a completed fit or final adapter verification.
@@ -32,10 +33,10 @@ downloaded final adapter digest and verified termination before reconciling usag
 The existing report workflow handles the downstream handoff.
 
 AWS MCP revalidated the report workflow's `RUNNING` /
-`waiting_for_fitted_writer` state at 05:03 UTC. The complete us-east-1 live-instance
+`waiting_for_fitted_writer` state at 05:15 UTC. The complete us-east-1 live-instance
 and EBS inventories contain only the mixed writer and its disk. The old DEV fleet
 is still deleted with zero active workers; its $2.20 estimate remains reconciled.
-The complete local teacher audit passed again at 05:02 UTC; the writer lock is
+The complete local teacher audit passed again at 05:18 UTC; the writer lock is
 free and the original queue has exited. The ledger remains $70.29 completed
 estimates, $70.83 reserved, a $5 buffer and $53.88 available. No new reservation
 was added. The split-safe boosting validator passes. The last regional GPU quota,
