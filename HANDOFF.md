@@ -60,7 +60,18 @@ verifies the downloaded adapter digest before inference. Its scoped role reads
 only prepared pregame inputs, the clean adapter and its own report outputs.
 The $34.50 ledger reservation bounds two six-hour attempts. See
 `mixed/reports/{workflow-receipt,launch-plan,preflight}.json`; do not start a
-duplicate execution. The writer has passed this gate; its first launch is pending.
+duplicate execution. After capacity delays in all four approved pools, the existing
+workflow launched attempt 1 at **06:16 UTC on December 3**: worker
+`i-084d64b23aefe5098`, `g6e.2xlarge` in `us-east-1c`. Startup passed the code and
+request checksum checks. The report and head stacks are `CREATE_COMPLETE` and
+their deployed templates match the saved specifications. The head-fitting bundle has
+the exact locked membership, clean-writer digest and no TEST labels; its only
+cohort additions are the 40 DEV and 22 TEST cutoff market prices. Neither
+CodeBuild job had started at 06:18 UTC. Continue monitoring the existing jobs;
+the old EC2 head preparation is superseded. No protocol clarification is pending:
+four variants per family and the sole `cs230-mixed-heads/overnight` execution
+are explicitly authorized. Keep scheduling until final artifacts, shutdown and
+usage estimates are verified.
 
 The superseded DEV pilot is verified and reconciled at $2.20: 25 reports, 75
 natural-stop sections, normalized 25×5120 vectors, terminated worker and deleted

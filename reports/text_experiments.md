@@ -48,8 +48,11 @@ passed exact TRAIN-ID, role and receipt checks. The December 3 fit completed
 416 optimizer updates with mean completion cross-entropy 1.285831. The downloaded
 adapter digest, all 384 finite adapter tensors, exact TRAIN membership, pinned
 base model and deployed training source passed verification. Its full
-5,120-dimensional report vectors feed the three predeclared heads; selection
-uses DEV Brier before the 336-game refit and single holdout evaluation.
+5,120-dimensional report vectors join 252 pregame statistics in four heads:
+20→8, 12→4, 32→12 and 20→8 with 30% dropout. Four matched stats-only heads
+use the same boosting offset and fitting procedure. DEV Brier selects each
+family's winner before both are refitted on 336 games and scored once on the
+60-game holdout. Cutoff Polymarket comparisons cover 40 DEV and 22 TEST games.
 The earlier 209-game writer saw some reassigned held-out games and cannot be
 used for this comparison. No held-out result from the new experiment is available.
 
@@ -65,11 +68,12 @@ and refit now freeze artifact hashes and require saved-head reload verification;
 these code checks are not a forecasting result.
 The writer workflow succeeded at 06:01 UTC on December 3; its worker terminated,
 its disk was deleted, and the ledger records a $3.49 usage estimate. The report
-workflow accepted the clean adapter and continues its first launch attempt.
-After the quota was released, AWS returned `Server.InsufficientInstanceCapacity`
-in all four configured zones. The existing workflow retries automatically; its
-worker has no outcome-label access. Current execution and restart constraints
-are recorded in the [handoff](../HANDOFF.md).
+workflow accepted the clean adapter. After capacity delays in all four configured
+zones, its first worker launched at 06:16 UTC in `us-east-1c` and passed the code
+and request checksum checks. The separate Oregon head workflow waits for its
+completion marker and owns two scoped CPU CodeBuild jobs: selection/refitting,
+then holdout scoring. No held-out metrics are available yet. Current execution
+and restart constraints are recorded in the [handoff](../HANDOFF.md).
 
 The superseded 25-game DEV pilot completed report generation and encoding with
 that earlier writer. All 75 sections stopped naturally; the 25×5120 vectors are
