@@ -3,23 +3,25 @@
 ## Current work as of December 2, 2026
 
 The active experiment uses the locked **277 TRAIN / 59 DEV / 60 TEST** cohort in
-`runs/full_forecast/report_cohort.json`. The Stanford teacher stopped with
-`connection_failed` / `ECONNRESET` after 79 website games. Its full saved traceback
-was inspected and its lock verified free before resuming the same subscription
-run at 2026-12-03T01:04:39 UTC. The exception retained only the final 1,200 characters
-of provider output; the complete raw failed response is unavailable. New writer
-PID 78341 holds the sole `.writer.lock`; original queue PID 17444 is alive.
-The 02:04 UTC audit verified 97 of 108 website games, 394 saved Sonnet 4.6 responses
+`runs/full_forecast/report_cohort.json`. The Stanford teacher has halted with
+`subprocess.TimeoutExpired` after a 600-second Claude call while the Mac was
+cycling through clamshell and maintenance sleep. The entire saved traceback
+was inspected. At 02:38 UTC, PID 78341 was absent, no direct-teacher process
+remained, and a nonblocking exclusive lock check confirmed `.writer.lock` free.
+Original queue PID 17444 is alive. The 02:35 UTC audit verified
+97 of 108 website games, 394 saved Sonnet 4.6 responses
 and unchanged 507 retained PDF targets. Gold is absent; require exactly 831 rows
 and three roles per exact TRAIN game. The queue invokes `mixed/launch_fit.py`
 after gold and AWS sign-in. Local power is the current blocker: the Mac entered
-clamshell sleep at 01:58:53 UTC, then maintenance sleep at 02:00:29 and DarkWake
-at 02:03:37, with no subsequent FullWake in the inspected power log. Its last
-teacher response is timestamped 01:58:53 UTC. At 02:04 UTC it was on battery at
-52% despite active caffeinate assertions. Keep the lid open and connect power;
-the original writer still holds its lock, so do not restart it. No new provider
-failure is recorded. AWS MCP verified
-the report execution still waiting for the fitted writer at 02:04 UTC, with
+clamshell sleep at 01:58:53 UTC and continued maintenance sleep/DarkWake cycles
+through 02:35 UTC, with no subsequent FullWake in the inspected power log.
+Its last teacher response is timestamped 01:58:53 UTC. Battery was 50% during
+the latest sleep cycle. Open the lid and connect power, then recheck the lock
+and resume the prescribed subscription-only command using existing receipts.
+This timeout contains no rate-limit/reset response; do not infer a new quota
+block. The earlier ECONNRESET failure remains in `worker.log`; its raw provider
+output was truncated by the existing exception handler. AWS MCP verified
+the report execution still RUNNING at 02:38 UTC, with
 no live EC2 instances or EBS volumes in the complete us-east-1 inventory.
 The deployed template matched the pinned source at the prior verification.
 See `mixed/monitor-status.json` for evidence and the preserved initial
