@@ -26,7 +26,7 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 uv venv --python 3.13 .inference
 uv pip install --python .inference/bin/python --group research
 export PATH=/opt/repo/.inference/bin:$PATH VLLM_USE_FLASHINFER_SAMPLER=0 PYTHONPATH=/opt/repo/scripts
-python -c 'import bam_pilot'
+python -c 'from bam_pilot import load_config; load_config()'
 model=$(python - <<'PY'
 import json
 from bam_training import _adapter_hash

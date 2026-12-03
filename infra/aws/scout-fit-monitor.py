@@ -78,7 +78,7 @@ def handler(event, context):
         raise ValueError("Training data changed between attempts")
     pending = old and "pool" in old
     attempt = old["attempt"] if pending else (old["attempt"] + 1 if old else 1)
-    if attempt > 2:
+    if attempt > int(os.environ.get("MAX_ATTEMPTS", "2")):
         return {"status":"needs_repair"}
     put(os.environ["INPUTS"] + "/input.json", {"sha256":digest})
     pools = json.loads(os.environ["POOLS"])
