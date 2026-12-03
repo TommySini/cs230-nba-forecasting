@@ -72,21 +72,24 @@ workflow accepted the clean adapter. Its first two workers failed before
 inference because the package omitted the fixed split config and then the CLI's
 pilot config. The repaired archive preserves the original source and adds both
 configs; its downloaded checksum and isolated inference entry point check pass.
-The same stack now permits one recovery attempt within its existing reservation,
-using launch-template version 3 and the six-hour worker limit. The separate
-Oregon head workflow waits for its completion marker
-and owns two scoped CPU jobs: selection/refitting, then holdout scoring. No
-held-out metrics are available yet. Execution, repair provenance and pending
-usage reconciliation are recorded in the [handoff](../HANDOFF.md).
+The repaired worker generated 396 reports and their vectors. Both AWS workflows
+succeeded. The two CPU builds froze model selection on 59 DEV games, refit each
+family winner on all 336 TRAIN+DEV games and scored 60 held-out games once.
+The smaller 12→4 architecture won in both families.
 
-TabPFN v2.5 has produced the exact 119 DEV/TEST probabilities locally from the
-same 252 pregame features and permissible chronological fitting pools. Membership,
-finite probabilities, pinned checkpoint and package version passed verification;
-evaluation labels were not opened locally. The existing AWS scorer now includes
-the checksum-verified probabilities for matched 59-game DEV and all-60 holdout
-scorecards, including the paired hybrid-minus-TabPFN holdout interval. Both CPU
-jobs remain unstarted while report attempt 3 waits for capacity in the four
-approved zones (07:07 UTC December 3). No additional market collection is needed.
+| Model | DEV Brier | Holdout Brier | Holdout accuracy |
+|---|---:|---:|---:|
+| TabPFN | 0.1714 | 0.1986 | 71.7% |
+| Gradient boosting | 0.1746 | 0.1991 | 73.3% |
+| Statistics-only network | 0.1685 | 0.2070 | 71.7% |
+| Statistics + Qwen reports | 0.1924 | 0.2346 | 65.0% |
+
+The report network assigned an average home-win probability of 69.5% on
+holdout games, of which 51.7% were home wins. Its paired Brier difference
+was +0.0355 versus boosting (95% date-bootstrap interval −0.0163 to +0.0892)
+and +0.0360 versus TabPFN (−0.0163 to +0.0887). Neither comparison showed
+a forecasting improvement from the report network. Full per-game forecasts and
+the AWS scorecards are under `runs/full_forecast/mixed/heads/`.
 
 The superseded 25-game DEV pilot completed report generation and encoding with
 that earlier writer. All 75 sections stopped naturally; the 25×5120 vectors are
