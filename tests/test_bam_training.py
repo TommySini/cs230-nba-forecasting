@@ -102,6 +102,22 @@ class FullReportVectorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Duplicate'):
                 bam.cached_report_vectors(root, config, [{'game_id': 'a'}, {'game_id': 'a'}])
 
+    def test_dedicated_encoder_requires_matching_checkpoint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rows = [{'game_id': 'g'}]
+            (root / 'report_cohort.json').write_text(json.dumps(rows))
+            config = {'report_encoder': bam.REPORT_ENCODER, 'writer_adapter_sha256': 'writer'}
+            vectors = np.eye(1, 1024, dtype=np.float32)
+            for revision in ('wrong', bam.REPORT_ENCODER_REVISION):
+                np.savez(root / 'report_vectors.npz', game_ids=['g'], embeddings=vectors,
+                         writer_sha256='writer', encoder=bam.REPORT_ENCODER, encoder_revision=revision)
+                if revision == 'wrong':
+                    with self.assertRaisesRegex(ValueError, 'encoder checkpoint'):
+                        bam.cached_report_vectors(root, config, rows)
+                else:
+                    np.testing.assert_array_equal(bam.cached_report_vectors(root, config, rows), vectors)
+
     def test_reduced_or_nonfinite_vectors_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

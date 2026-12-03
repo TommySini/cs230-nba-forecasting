@@ -851,10 +851,29 @@ def _offset(rows):
 
 
 
+REPORT_ENCODER = 'Qwen/Qwen3-Embedding-0.6B'
+REPORT_ENCODER_REVISION = '97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3'
+
+
 def encode_report_vectors(root, config, rows):
     import numpy as np
     import torch
-    model, tokenizer = _load_model(config)
+    encoder = config.get('report_encoder')
+    if encoder == REPORT_ENCODER:
+        from transformers import AutoModel, AutoTokenizer
+        tokenizer = AutoTokenizer.from_pretrained(encoder, revision=REPORT_ENCODER_REVISION)
+        model = AutoModel.from_pretrained(encoder, revision=REPORT_ENCODER_REVISION,
+                                          attn_implementation='sdpa')
+        if torch.cuda.is_available():
+            dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+            model = model.to(device='cuda', dtype=dtype)
+        model.eval()
+        reader = model
+    elif encoder is None:
+        model, tokenizer = _load_model(config)
+        reader = model.base_model
+    else:
+        raise ValueError(f'Unknown report encoder: {encoder}')
     vectors = []
     for row in rows:
         report_path = root / 'output' / row['game_id'].replace(':', '_') / 'research-report.md'
@@ -862,17 +881,19 @@ def encode_report_vectors(root, config, rows):
         if trace['config'].get('writer_adapter_sha256') != config['writer_adapter_sha256']:
             raise ValueError('Report writer checkpoint differs from approved checkpoint')
         report = report_path.read_text()
-        ids = tokenizer.encode(report, add_special_tokens=False)
+        ids = tokenizer.encode(report, add_special_tokens=encoder is not None)
         if not ids or len(ids) > model.config.max_position_embeddings:
             raise ValueError('Empty or oversized report')
         with torch.inference_mode():
-            state = model.base_model(input_ids=torch.tensor([ids], device=model.device),
-                                     use_cache=False).last_hidden_state[0, -1].float()
+            tokens = torch.tensor([ids], device=model.device)
+            state = reader(input_ids=tokens, use_cache=False).last_hidden_state[0, -1].float()
             vectors.append(torch.nn.functional.normalize(state, dim=0).cpu().numpy())
-    del model
+    del reader, model
     _release()
     np.savez_compressed(root / 'report_vectors.npz', game_ids=[r['game_id'] for r in rows], embeddings=vectors,
-                        writer_sha256=config['writer_adapter_sha256'])
+                        writer_sha256=config['writer_adapter_sha256'],
+                        encoder=encoder or config['model_id'],
+                        encoder_revision=REPORT_ENCODER_REVISION if encoder else config['model_revision'])
     return np.stack(vectors)
 
 
@@ -880,8 +901,9 @@ def _head_inputs(rows, vectors, scaler, *, fit=False):
     import numpy as np
     import torch
     vectors = np.asarray(vectors)
-    if vectors.shape != (len(rows), 5120) or not np.isfinite(vectors).all():
-        raise ValueError('Expected one finite 5,120-coordinate report vector per game')
+    if (vectors.ndim != 2 or vectors.shape[0] != len(rows) or vectors.shape[1] not in (1024, 5120)
+            or not np.isfinite(vectors).all()):
+        raise ValueError('Invalid report vector shape or values')
     x = scaler.fit_transform(vectors) if fit else scaler.transform(vectors)
     return torch.tensor(x, dtype=torch.float32), torch.tensor(_offset(rows), dtype=torch.float32)
 
@@ -891,8 +913,12 @@ def cached_report_vectors(root, config, rows):
     import numpy as np
     with np.load(root / 'report_vectors.npz', allow_pickle=False) as saved:
         ids, vectors = saved['game_ids'].tolist(), saved['embeddings']
+        dedicated = config.get('report_encoder') == REPORT_ENCODER
+        if dedicated and ('encoder_revision' not in saved or str(saved['encoder_revision']) != REPORT_ENCODER_REVISION
+                          or str(saved['encoder']) != REPORT_ENCODER):
+            raise ValueError('Report encoder checkpoint differs from requested encoder')
         if (str(saved['writer_sha256']) != config['writer_adapter_sha256']
-                or len(set(ids)) != len(ids) or vectors.shape != (len(ids), 5120)
+                or len(set(ids)) != len(ids) or vectors.shape != (len(ids), 1024 if dedicated else 5120)
                 or not np.isfinite(vectors).all()
                 or not np.allclose(np.linalg.norm(vectors, axis=1), 1., atol=1e-5)):
             raise ValueError('Invalid full report vectors or writer identity')
@@ -1159,7 +1185,7 @@ def fit_report_network(root, config):
     head = _fit_report_head('original', *inputs, torch.tensor(outcomes, dtype=torch.float32))
     dump(scaler, root / 'report_preprocess.joblib')
     torch.save(head.state_dict(), root / 'report_head.pt')
-    result = {'train_games': len(rows), 'embedding_dimensions': 5120, 'hidden_units': [20, 8],
+    result = {'train_games': len(rows), 'embedding_dimensions': vectors.shape[1], 'hidden_units': [20, 8],
               'epochs': 60, 'train_only_metrics': metrics(_head_probs(head, inputs), outcomes),
               'writer_adapter_sha256': config['writer_adapter_sha256']}
     write_json(root / 'report_fit.json', result)

@@ -48,7 +48,9 @@ python - <<'PY'
 import json
 from pathlib import Path
 path = Path('/opt/batch/config.json')
+from bam_training import REPORT_ENCODER
 config = json.loads(path.read_bytes())
+config['report_encoder'] = REPORT_ENCODER
 config['writer_adapter_sha256'] = json.loads(Path('/tmp/writer.json').read_bytes())['sha256']
 path.write_text(json.dumps(config))
 PY

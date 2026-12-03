@@ -284,3 +284,37 @@ is supplied to the direct forecaster. Fit the head only on training games, using
 scout reports for a generalization estimate. Score on identical games using paired Brier
 differences. Include an untuned direct-Qwen forecast on identical inputs to isolate the
 effect of the adapter, and a stats-only control to isolate the contribution of the text.
+
+## Dedicated report encoder and independent DEV comparisons
+
+Use the frozen reasoning-tuned writer's ordinary reports for the locked 277 TRAIN
+and 59 DEV games. Encode each complete report as a document with
+`Qwen/Qwen3-Embedding-0.6B` revision `97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3`,
+last-token pooling and L2 normalization. Save the 1,024 coordinates once per game.
+The earlier writer and 5,120-coordinate vectors provide the historical control.
+
+1. Change the encoder alone in the existing dense 8→4 hybrid recipe. Keep the
+   252 statistics, boosting offset, TRAIN-only scaling, seed 230, 60 full-batch
+   AdamW updates, learning rate 0.001, weight decay 0.01 and zero dropout.
+   Report TRAIN and DEV Brier, per-game DEV forecasts, and trainable parameters.
+   The dimension change necessarily changes the size of the first dense layer.
+2. For compression, compare each candidate directly with the uncompressed
+   Qwen3 hybrid using hard targets. Fit PCA on centered native TRAIN vectors
+   and apply that transform to DEV. Record TRAIN variance retained at 32, 64,
+   128 and 256 components. Compare 256-coordinate PCA, the model's native
+   256-coordinate prefix (renormalized), and a jointly trained projection as
+   separate branches. Count every trainable projection weight. A 1,024→256
+   affine projection alone has 262,400 parameters. DEV Brier measures forecast
+   utility; high explained variance alone does not establish it.
+3. Test smoothing as an independent change to the hard-target statistics-only
+   8→4 head. Compare hard targets with 70% actual outcome plus 30% chronological
+   boosting probability. Repeat the same pair on the uncompressed Qwen3 hybrid
+   to test whether the effect transfers. Evaluate against actual binary outcomes.
+4. For the report-only diagnostic, use the Qwen3 vector alone and drop both
+   the numerical statistics and the boosting offset. Study seed sensitivity with
+   the same prespecified seeds in paired arms. Use DEV for these comparisons.
+
+The encoder replacement can change both the information represented and head
+capacity. Later interventions have their own controls and do not inherit the
+winner of an unrelated comparison. The previously inspected holdout supplies
+no fresh blind validation for this sequence.

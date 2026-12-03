@@ -148,6 +148,35 @@ The shared-weight heads and the narrow statistics-only control were then refitte
 
 The paired date-bootstrap 95% interval for the DEV-preferred Qwen head minus the statistics-only control was [+0.0067, +0.0435] Brier. These architecture follow-ups are exploratory because earlier experiments had already scored this holdout.
 
+
+### Dedicated Qwen3 report encoder
+
+The same 336 ordinary scouting reports were encoded with frozen
+Qwen3-Embedding-0.6B. All normalized vectors have 1,024 coordinates and match
+the exact TRAIN and DEV IDs. Both dense hybrid runs used the same 252 statistics,
+boosting offset, scaling recipe, hard outcome targets and 8→4 hidden widths.
+
+| Dense head inputs | Parameters | TRAIN Brier (277) | DEV Brier (59) |
+|---|---:|---:|---:|
+| Statistics | 2,065 | 0.2044 | 0.1681 |
+| Statistics + earlier 5,120-coordinate reader | 43,025 | 0.1078 | 0.1877 |
+| Statistics + Qwen3-Embedding-0.6B | 10,257 | 0.1557 | 0.1953 |
+
+The new encoder increased DEV Brier by 0.0076 against the comparable dense
+hybrid. Its smaller native dimension reduced first-layer capacity. This
+single-seed experiment measures the practical encoder swap. The 0.1698 shared
+head uses a different architecture and is a separate experiment.
+
+PCA on centered, unscaled TRAIN embeddings retained 81.33%, 90.38%, 96.86% and
+99.90% of TRAIN variance at 32, 64, 128 and 256 components, respectively.
+The TRAIN-fitted 256-component subspace captured 88.15% of squared DEV
+distance from the TRAIN mean. The reported forecast uses all 1,024 coordinates.
+The scoring code reproduced DEV Brier from the saved predictions. Vectors,
+per-game probabilities and checkpoint/build provenance are under
+`runs/full_forecast/mixed/qwen3_embedding/`. The sole AWS build finished in
+145 seconds at an estimated $0.17. Follow-ups are specified in the
+[experimental protocol](../docs/bam_training_first.md#dedicated-report-encoder-and-independent-dev-comparisons).
+
 ## TabPFN plus game notes (2026-11-10)
 
 This local experiment asks whether lexical features from admitted pregame notes
