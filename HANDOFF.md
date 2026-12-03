@@ -4,14 +4,16 @@
 
 The active experiment uses the locked **277 TRAIN / 59 DEV / 60 TEST** cohort in
 `runs/full_forecast/report_cohort.json`. The Stanford subscription teacher resumed
-at 23:18 UTC after its limit reset. The 2026-12-03T00:19 UTC audit verified 78 of
-108 website games, 314 saved Sonnet 4.6 responses and unchanged 507 retained PDF
+at 23:18 UTC after its limit reset. The 2026-12-03T00:34 UTC audit verified 78 of
+108 website games, 316 saved Sonnet 4.6 responses and unchanged 507 retained PDF
 targets. Writer PID 94971 holds `.writer.lock`; original queue PID 17444 is alive.
 Gold is absent; require exactly 831 rows and three roles per exact TRAIN game.
-The queue invokes `mixed/launch_fit.py` after gold and AWS sign-in. Both AWS
-access routes worked at the last check. See `mixed/monitor-status.json` for
-current progress and the preserved initial spot review; no critic or human
-approval is claimed.
+The queue invokes `mixed/launch_fit.py` after gold and AWS sign-in. The last
+saved response is from 00:20 UTC; two provider calls remain active. Power logs
+confirm repeated Mac sleep cycles on battery. Keep the Mac awake and connected.
+The latest AWS MCP check failed with `Connection closed`, blocking a fresh live
+check. See `mixed/monitor-status.json` for evidence and the preserved initial
+spot review; no critic or human approval is claimed.
 
 The split-safe booster completed on AWS as `cs230-mixed-report-priors`.
 Its 13,400 permissible fitting rows exclude all 57 season-TRAIN games assigned
@@ -33,8 +35,10 @@ matches the worktree and all bundle hashes match the launch plan. The report wor
 writes one full-vector archive without outcome labels. The head stages freeze DEV
 selection and require final saved-head reload before single holdout scoring.
 The [locked protocol](docs/bam_training_first.md#forecast-cohort-and-writer-supervision-decision-december-2)
-contains the stage contract. Wait for complete gold and the verified clean writer
-before launching report generation; do not reuse old adapters or vectors.
+contains the stage contract. A concurrent session recorded the report workflow
+under `mixed/reports/workflow-receipt.json` and reserved $34.50. Its live state
+needs verification after the MCP connection recovers. Keep its clean-writer
+gate and do not create a duplicate workflow or reuse old adapters or vectors.
 
 The superseded DEV pilot is verified and reconciled at $2.20: 25 reports, 75
 natural-stop sections, normalized 25×5120 vectors, terminated worker and deleted
