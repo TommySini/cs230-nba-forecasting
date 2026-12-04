@@ -75,7 +75,7 @@ def statistics_curve(inputs, dev_labels):
     }
 
 
-def fine_tune_reports(model, stats, reports, target, learning_rate, anchor_penalty=0.0):
+def fine_tune_reports(model, stats, reports, target, learning_rate, anchor_penalty=0.0, weights=None):
     model.statistics.requires_grad_(False)
     model.output.requires_grad_(False)
     model.eval()  # Keep dropout in the frozen statistics network disabled.
@@ -86,7 +86,8 @@ def fine_tune_reports(model, stats, reports, target, learning_rate, anchor_penal
     while True:
         optimizer.zero_grad()
         forecast = model(stats, reports)
-        loss = (forecast - target).square().mean()
+        errors = (forecast - target).square()
+        loss = errors.mean() if weights is None else (weights * errors).sum() / weights.sum()
         if baseline is not None:
             loss = loss + anchor_penalty * (forecast - baseline).square().mean()
         loss.backward()
@@ -96,7 +97,7 @@ def fine_tune_reports(model, stats, reports, target, learning_rate, anchor_penal
 
 def train(
     inputs, dev_labels, checkpoint_path, pretrained_checkpoint=None, dev_only=False, epochs=16,
-    *, smoothing=0.3, report_components=252, anchor_penalty=0.0, widths=(128, 32), supervision=None, fixed_adapter=None
+    *, smoothing=0.3, report_components=252, anchor_penalty=0.0, widths=(128, 32), supervision=None, fixed_adapter=None, report_weights=None
 ):
     if not 0 <= smoothing <= 1 or not 1 <= report_components <= 252 or not anchor_penalty >= 0:
         raise ValueError("Invalid adapter training settings")
@@ -129,6 +130,11 @@ def train(
         target = statistics_target[mask["train"]]
     else:
         target = (1 - smoothing) * y[mask["train"]] + smoothing * torch.from_numpy(inputs["train_prior"])
+    weights = None
+    if report_weights is not None:
+        weights = torch.as_tensor(report_weights, dtype=target.dtype)
+        if weights.shape != target.shape or not torch.all(torch.isfinite(weights) & (weights > 0)):
+            raise ValueError("Expected a positive finite weight for every paired TRAIN game")
     originals = []
     saved = None
     if pretrained_checkpoint is not None:
@@ -158,7 +164,7 @@ def train(
         selected, selected_rate = fixed_adapter
         winner = copy.deepcopy(originals)
         for model in winner:
-            updates = fine_tune_reports(model, paired, v["train"], target, selected_rate, anchor_penalty)
+            updates = fine_tune_reports(model, paired, v["train"], target, selected_rate, anchor_penalty, weights)
             for _ in range(selected):
                 next(updates)
     else:
@@ -166,7 +172,7 @@ def train(
         for rate in (0.0001, 0.001):
             models = copy.deepcopy(originals)
             updates = [
-                fine_tune_reports(m, paired, v["train"], target, rate, anchor_penalty) for m in models
+                fine_tune_reports(m, paired, v["train"], target, rate, anchor_penalty, weights) for m in models
             ]
             curve = []
             while True:

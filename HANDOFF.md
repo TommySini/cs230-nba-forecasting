@@ -2,6 +2,8 @@
 
 ## Current work as of December 4, 2026
 
+Mixed-format weighting is recorded in report_conditioned_network.mixed_format_weighting. At 1.25×, paired DEV Brier improved from 0.19104 to 0.19004 overall and worsened from 0.19674 to 0.19804 on the 25 mixed-format games. Keep uniform weighting as the default.
+
 Historical market supervision is complete. The raw market-supervised ensemble scored 0.20816 on all DEV games and 0.19104 with reports. See report_conditioned_network.historical_market_supervision and the TRAIN/DEV scorecard.
 
 The fixed two-epoch width comparison selected (64, 16) on paired DEV Brier (0.19161). See the TRAIN/DEV scorecard and report_conditioned_network.width_comparison.
