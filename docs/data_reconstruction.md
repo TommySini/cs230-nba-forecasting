@@ -11,8 +11,6 @@ Install the `local` dependency group from `pyproject.toml` into the repo `.venv`
 ```bash
 .venv/bin/python scripts/download_data.py
 .venv/bin/python scripts/nba_dataset.py validate
-.venv/bin/python scripts/validate_tabpfn.py --stage train-smoke
-.venv/bin/python scripts/validate_tabpfn.py --stage dev
 ```
 
 The default bundle contains all shared tables, audit metadata, saved boosting model
@@ -253,8 +251,6 @@ The full unit suite below also requires the optional `tabpfn` dependency group; 
 ```bash
 .venv/bin/python -m unittest discover -s tests
 .venv/bin/python scripts/validate_gradient_boosting.py
-.venv/bin/python scripts/validate_tabpfn.py --stage train-smoke
-.venv/bin/python scripts/validate_tabpfn.py --stage dev
 .venv/bin/python scripts/validate_notes_v2.py
 .venv/bin/python scripts/validate_polymarket.py
 .venv/bin/python scripts/bam_data.py validate data/processed

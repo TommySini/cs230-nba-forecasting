@@ -28,14 +28,6 @@ local = [
     "tzdata==2026.6",
 ]
 
-# Optional TabPFN baseline/adaptation; install together with `local`.
-# The model checkpoint is pinned separately in config/tabpfn.json.
-tabpfn = [
-    "tabpfn==9.2.0",
-    "torch==2.15.0",
-    "tabpfn-extensions==0.6.3",
-]
-
 # Linux/CUDA training worker, Python 3.12; never install on the Mac.
 training = [
     "torch==2.6.0",
@@ -79,8 +71,6 @@ conflicts = [
     [{ group = "local" }, { group = "training" }],
     [{ group = "local" }, { group = "research" }],
     [{ group = "training" }, { group = "research" }],
-    [{ group = "tabpfn" }, { group = "training" }],
-    [{ group = "tabpfn" }, { group = "research" }],
 ]
 
 [tool.uv.dependency-groups]

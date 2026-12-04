@@ -1,27 +1,11 @@
 # Data coverage, provenance and eligibility
 
-The statistical history is broad; the text corpus is selective. The frozen BAM
+The statistical history is broad. The text corpus is selective. The frozen BAM
 snapshot contains **1,922 games with pregame notes**, of which **1,768 have an
 eligible statistical forecast**. These games support an exploratory comparison
 of statistics with text, but they do not represent league-wide availability of
 game notes. The distinction matters: a strong result on this corpus would not
 automatically transfer to every NBA game.
-
-## 2026–27 game notes through December 3
-
-The season supplement covers the first **325 completed regular-season games**. The 30-team source search increased full-PDF coverage from 102 to **167 team packets** and from 29 to **51 games with both packets**. Every franchise appears as a PDF publisher. The Clippers have all 21 of their games covered on their own side. Collection dates and evidence vary across teams. [Game-by-game source index](../data/supplements/recent_notes/coverage.csv) · [Search results for all 30 teams](../data/supplements/recent_notes/team_search.json)
-
-| Eligible sources | Games with at least one side | Games with both sides |
-| --- | ---: | ---: |
-| Full team PDFs | 116 | 51 |
-| Full PDFs, team-site game notes or labeled notes sections | 160 | 59 |
-| Including team-site matchup previews | 207 | 74 |
-
-The website search recovered **185 articles from 12 team sites**. One is a dedicated game-notes article, 83 supply labeled sections such as Orlando’s *Key Stats* and LA’s *Five Things to Know*, and 101 are matchup previews. Boston’s 11 previews credit Field Level Media. The article index stores only selected article text alongside its game ID, publication and revision times, source URL and checksum. Some games have both a PDF and an article from the same publisher. Each side counts once per game. [Article index](../data/supplements/recent_notes/articles.jsonl) · [Clippers example](https://www.nba.com/clippers/news/clippers-vs-timberwolves-preview-2026-12-02)
-
-The Clippers’ public media archive provided the largest PDF gain. Its 21 game folders contained 39 individually named packets. Comparing covers to the schedule and checking Drive file and folder timestamps yielded 38 eligible packets, including both teams for 17 games. Thirty filled previously uncovered team/game combinations. One Memphis file filed under November 25 covered a November 23 game whose cutoff preceded the upload. The archive is accessible anonymously today. Historical sharing-permission changes are unavailable, so these files carry publisher-timestamp evidence. [Clippers media hub](https://www.nba.com/clippers/media) · [Public game folders](https://drive.google.com/drive/folders/1omK7D6gMxgZR3UKKCIY9UoCfVz-rfPAz)
-
-The retrospective manifest gained **61 team/game sources**. Reviewing previously captured PDFs confirmed four further team/game sources for completed games. The season index combines these sources with earlier pregame captures. The 26 outstanding PDF replays were resolved. Some fresh archive index searches encountered connection failures, and several teams direct media to credentialed portals. The 2026–27 supplement sits outside the fixed model splits. The table measures document coverage. [Collection and verification commands](../docs/bam_training_first.md#validation-and-prospective-evaluation)
 
 ## From collected material to usable forecasts
 
@@ -159,11 +143,4 @@ complete historical availability or perfect semantic interpretation.
 
 The separate supplement in `data/supplements/historical_moneylines/` uses the timestamped movements in `csv/game_odds.csv` from the [public NBA Stats Dataset](https://www.kaggle.com/datasets/chevronronson/nba-stats-dataset). Keep the downloaded CSV gzip-compressed as `game_odds.csv.gz`. Its uncompressed SHA-256 is `e91eef1c143a347eeeddb2a3446cc4e4bd1e65d824f6bd94d9401e594f829a75`. Each selected row retains its TeamRankings page URL, both American moneylines, the quote timestamp, and the ESPN cutoff. For example, the October 30, 2012 Washington–Cleveland line at 5:18 p.m. Eastern was +210 away and −250 home. Normalizing the two implied probabilities gives Cleveland 68.89%. [Original line history](https://www.teamrankings.com/nba/matchup/wizards-cavaliers-2012-10-30/money-line-movement)
 
-From the repository root, rebuild the supplement and run the matched comparison with:
-
-```sh
-.venv/bin/python scripts/prepare_market_supervision.py data/supplements/historical_moneylines/game_odds.csv.gz runs/season_2026_27/transfer/inputs.npz data/supplements/historical_moneylines
-.venv/bin/python scripts/train_report_conditioned_network.py compare-market-targets runs/season_2026_27/transfer/inputs.npz runs/season_2026_27/transfer/dev_labels.json data/supplements/historical_moneylines/priors.npz scores.json winner.pt
-```
-
-Each arm uses the same games. The market and boosting arms apply a fixed 30% target weight to the intersection of eligible historical priors. For the backbone, boosting probabilities come from earlier-season fits, with the established report-cohort priors used on paired TRAIN games. The fixed weight reflects a single pregame forecast horizon. Balyasny varied the training-target weight with time to resolution. [Balyasny et al., §4.2.2](https://arxiv.org/html/2607.09921v1#S4.SS2.SSS2)
+The forecasting worker uses these eligible odds in neural training targets. For exact derived input archives, see the [final run handoff](../HANDOFF.md).
