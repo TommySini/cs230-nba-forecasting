@@ -77383,6 +77383,269 @@
      0.0443280497067273
     ]
    }
+  },
+  "representation_study": {
+   "build": "cs230-mixed-heads-fit:e1b5d035-6c54-44fd-8d80-66209aec29dd",
+   "paired": {
+    "arms": [
+     {
+      "stats": 252,
+      "reports": 0,
+      "hidden": 8,
+      "parameters": 2065,
+      "updates": 120,
+      "train": 0.15680963455183905,
+      "dev": 0.22151730898803132,
+      "original": 0.19223422078470276,
+      "fresh": 0.2855062795064158,
+      "variance": null
+     },
+     {
+      "stats": 64,
+      "reports": 0,
+      "hidden": 8,
+      "parameters": 561,
+      "updates": 160,
+      "train": 0.15752637529541288,
+      "dev": 0.23328249001386028,
+      "original": 0.2189349565021661,
+      "fresh": 0.26463450768756236,
+      "variance": null
+     },
+     {
+      "stats": 252,
+      "reports": 16,
+      "hidden": 6,
+      "parameters": 1647,
+      "updates": 240,
+      "train": 0.08230944913675836,
+      "dev": 0.22058301697727506,
+      "original": 0.20827600575770444,
+      "fresh": 0.24747611556818883,
+      "variance": 0.6934044003905189
+     },
+     {
+      "stats": 252,
+      "reports": 32,
+      "hidden": 6,
+      "parameters": 1743,
+      "updates": 160,
+      "train": 0.12100236153510761,
+      "dev": 0.2196878859324824,
+      "original": 0.18979709965856736,
+      "fresh": 0.28500478927177814,
+      "variance": 0.8010858956369117
+     },
+     {
+      "stats": 252,
+      "reports": 64,
+      "hidden": 6,
+      "parameters": 1935,
+      "updates": 130,
+      "train": 0.13718707253487158,
+      "dev": 0.22165257066866825,
+      "original": 0.19456601783898014,
+      "fresh": 0.2808417046298385,
+      "variance": 0.8857841627941812
+     },
+     {
+      "stats": 252,
+      "reports": 128,
+      "hidden": 6,
+      "parameters": 2319,
+      "updates": 150,
+      "train": 0.10400769452111532,
+      "dev": 0.2175118020638062,
+      "original": 0.183322316018984,
+      "fresh": 0.2922221604580471,
+      "variance": 0.9516545991497937
+     },
+     {
+      "stats": 252,
+      "reports": 252,
+      "hidden": 6,
+      "parameters": 3063,
+      "updates": 320,
+      "train": 0.035112953783943225,
+      "dev": 0.2093861122684103,
+      "original": 0.17444395729069945,
+      "fresh": 0.28574119166414874,
+      "variance": 0.9963264016903276
+     },
+     {
+      "stats": 252,
+      "reports": 5120,
+      "hidden": 6,
+      "parameters": 32271,
+      "updates": 70,
+      "train": 0.06231906821572471,
+      "dev": 0.2373040447669313,
+      "original": 0.22280738207508313,
+      "fresh": 0.2689819373157846,
+      "variance": null
+     },
+     {
+      "stats": 64,
+      "reports": 32,
+      "hidden": 6,
+      "parameters": 615,
+      "updates": 170,
+      "train": 0.14745751920717987,
+      "dev": 0.23889077931031605,
+      "original": 0.22067583926488568,
+      "fresh": 0.2786937964466269,
+      "variance": 0.8010858956369117
+     },
+     {
+      "stats": 252,
+      "reports": 32,
+      "hidden": 4,
+      "parameters": 1165,
+      "updates": 140,
+      "train": 0.15031068995699587,
+      "dev": 0.22898367037475414,
+      "original": 0.19023371264229985,
+      "fresh": 0.3136595039382656,
+      "variance": 0.8010858956369117
+     },
+     {
+      "stats": 252,
+      "reports": 32,
+      "hidden": 16,
+      "parameters": 4633,
+      "updates": 80,
+      "train": 0.16761118393424765,
+      "dev": 0.2243399371552635,
+      "original": 0.19143719542543502,
+      "fresh": 0.2962385209352589,
+      "variance": 0.8010858956369117
+     }
+    ],
+    "stats_variance": 0.9546979067963082
+   },
+   "adapter": [
+    {
+     "reports": 16,
+     "hidden": 8,
+     "rate": 0.0001,
+     "updates": 482,
+     "variance": 0.6931361593872859,
+     "train": [
+      0.21075420820064497,
+      0.20263032211564935
+     ],
+     "dev": [
+      0.20841517793532593,
+      0.19368816588235058
+     ]
+    },
+    {
+     "reports": 32,
+     "hidden": 8,
+     "rate": 0.001,
+     "updates": 60,
+     "variance": 0.7983095157384157,
+     "train": [
+      0.21051295657110303,
+      0.1922261650140869
+     ],
+     "dev": [
+      0.20834012622461795,
+      0.190762359676202
+     ]
+    },
+    {
+     "reports": 64,
+     "hidden": 8,
+     "rate": 0.0001,
+     "updates": 197,
+     "variance": 0.8794355375082848,
+     "train": [
+      0.21072693103071904,
+      0.20145397374555096
+     ],
+     "dev": [
+      0.20846951197706648,
+      0.19580631715471977
+     ]
+    },
+    {
+     "reports": 128,
+     "hidden": 8,
+     "rate": 0.001,
+     "updates": 46,
+     "variance": 0.9429362815467179,
+     "train": [
+      0.20987230332792806,
+      0.16459751437129513
+     ],
+     "dev": [
+      0.20826303140936797,
+      0.18775690534621384
+     ]
+    },
+    {
+     "reports": 252,
+     "hidden": 8,
+     "rate": 0.0001,
+     "updates": 331,
+     "variance": 0.9882193163379777,
+     "train": [
+      0.2092515094064006,
+      0.1378253118393145
+     ],
+     "dev": [
+      0.20829565177042697,
+      0.18902857329266065
+     ]
+    },
+    {
+     "reports": 5120,
+     "hidden": 8,
+     "rate": 0.001,
+     "updates": 4,
+     "variance": null,
+     "train": [
+      0.21087758946515367,
+      0.20795123149883368
+     ],
+     "dev": [
+      0.20846646838610125,
+      0.19568766619725206
+     ]
+    },
+    {
+     "reports": 32,
+     "hidden": 4,
+     "rate": 0.001,
+     "updates": 73,
+     "variance": 0.7983095157384157,
+     "train": [
+      0.21057811316701414,
+      0.19503609198266125
+     ],
+     "dev": [
+      0.2083377955898662,
+      0.19067150251176768
+     ]
+    },
+    {
+     "reports": 32,
+     "hidden": 16,
+     "rate": 0.001,
+     "updates": 40,
+     "variance": 0.7983095157384157,
+     "train": [
+      0.2105426066782812,
+      0.19350484807933915
+     ],
+     "dev": [
+      0.20833147369806493,
+      0.19042505069751392
+     ]
+    }
+   ],
+   "protocol": "Two independent TRAIN/DEV evaluations. Paired: 277 TRAIN and 86 DEV with 10 seeds and boosting-smoothed targets. Adapter: frozen chronological market-supervised backbone, 334 paired TRAIN, 62 paired DEV, five seeds, 1.25x mixed weight. All PCA and scaling fitted on TRAIN. Full vectors standardized coordinate-wise. First-layer width and effective parameter count vary with representation. No TEST scoring."
   }
  }
 }
