@@ -2,6 +2,8 @@
 
 ## Current work as of December 4, 2026
 
+Historical market supervision is complete. The raw market-supervised ensemble scored 0.20816 on all DEV games and 0.19104 with reports. See report_conditioned_network.historical_market_supervision and the TRAIN/DEV scorecard.
+
 The fixed two-epoch width comparison selected (64, 16) on paired DEV Brier (0.19161). See the TRAIN/DEV scorecard and report_conditioned_network.width_comparison.
 
 The one-setting-at-a-time report adapter comparison selected 128 components (paired DEV Brier 0.19269, 46/62 winners). Details and forecasts are in report_conditioned_network.adapter_variations.

@@ -3,6 +3,8 @@
 import argparse
 import copy
 import json
+import hashlib
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -94,7 +96,7 @@ def fine_tune_reports(model, stats, reports, target, learning_rate, anchor_penal
 
 def train(
     inputs, dev_labels, checkpoint_path, pretrained_checkpoint=None, dev_only=False, epochs=16,
-    *, smoothing=0.3, report_components=252, anchor_penalty=0.0, widths=(128, 32)
+    *, smoothing=0.3, report_components=252, anchor_penalty=0.0, widths=(128, 32), supervision=None
 ):
     if not 0 <= smoothing <= 1 or not 1 <= report_components <= 252 or not anchor_penalty >= 0:
         raise ValueError("Invalid adapter training settings")
@@ -116,6 +118,14 @@ def train(
     y = torch.from_numpy(inputs["train_y"])
     paired = x["train"][mask["train"]]
     target = (1 - smoothing) * y[mask["train"]] + smoothing * torch.from_numpy(inputs["train_prior"])
+    statistics_target = y
+    if supervision is not None:
+        if pretrained_checkpoint is not None:
+            raise ValueError("Both-stage supervision requires a new statistics fit")
+        statistics_target = torch.as_tensor(supervision, dtype=y.dtype)
+        if statistics_target.shape != y.shape or not torch.all((statistics_target >= 0) & (statistics_target <= 1)):
+            raise ValueError("Expected one bounded training target per game")
+        target = statistics_target[mask["train"]]
     originals = []
     saved = None
     if pretrained_checkpoint is not None:
@@ -129,7 +139,7 @@ def train(
         torch.manual_seed(seed)
         model = Forecaster(widths)
         if saved is None:
-            for _ in statistics_epochs(model, x["train"], y, epochs):
+            for _ in statistics_epochs(model, x["train"], statistics_target, epochs):
                 pass
         else:
             model.load_state_dict(saved["pretrained"][index])
@@ -203,6 +213,39 @@ def train(
         "paired_dev_curve": curves,
         "predictions": results,
     }
+
+
+def compare_market_targets(inputs, dev_labels, priors, checkpoint):
+    outcomes = inputs["train_y"]
+    matched = np.isfinite(priors["market"]) & np.isfinite(priors["boosting"])
+    results = {}
+    best = float("inf")
+    with tempfile.TemporaryDirectory(dir=checkpoint.parent) as directory:
+        candidate = Path(directory) / "candidate.pt"
+        for name in ("outcome", "boosting", "market"):
+            target = outcomes.copy()
+            if name != "outcome":
+                target[matched] = 0.7 * outcomes[matched] + 0.3 * priors[name][matched]
+            run = train(inputs, dev_labels, candidate, dev_only=True, epochs=2,
+                        widths=(64, 16), report_components=128, supervision=target,
+                        smoothing=0.0 if name == "outcome" else 0.3)
+            metrics = {}
+            for split, labels in (("train", outcomes), ("dev", dev_labels)):
+                predictions = run["predictions"][split]
+                for group, mask in (("all", np.ones(len(labels), dtype=bool)), ("paired", inputs[split + "_mask"])):
+                    metrics[split + "_" + group] = {
+                        key: float(np.mean((np.asarray(predictions[key])[mask] - labels[mask]) ** 2))
+                        for key in ("reports_off", "available_reports")
+                    }
+            results[name] = dict(metrics=metrics, updates=run["selected_updates"], rate=run["selected_learning_rate"],
+                                 dev_probabilities=run["predictions"]["dev"]["available_reports"])
+            score = metrics["dev_all"]["available_reports"]
+            if score < best:
+                best = score
+                state = torch.load(candidate, weights_only=True)
+                state["supervision"] = name
+                torch.save(state, checkpoint)
+    return results
 
 
 def prepare(directory):
@@ -304,6 +347,9 @@ if __name__ == "__main__":
     curve.add_argument("inputs", type=Path)
     curve.add_argument("dev_labels", type=Path)
     curve.add_argument("output", type=Path)
+    comparison = commands.add_parser("compare-market-targets")
+    for field in ("inputs", "dev_labels", "priors", "output", "checkpoint"):
+        comparison.add_argument(field, type=Path)
     fit = commands.add_parser("fit")
     fit.add_argument("inputs", type=Path)
     fit.add_argument("dev_labels", type=Path)
@@ -326,7 +372,12 @@ if __name__ == "__main__":
         raise SystemExit(0)
     with np.load(args.inputs, allow_pickle=False) as data:
         dev_labels = np.array(json.loads(args.dev_labels.read_bytes()))
-        if args.command == "statistics-curve":
+        if args.command == "compare-market-targets":
+            with np.load(args.priors, allow_pickle=False) as priors:
+                if str(priors["inputs_sha256"]) != hashlib.sha256(args.inputs.read_bytes()).hexdigest():
+                    raise ValueError("Historical prices belong to a different input bundle")
+                result = compare_market_targets(data, dev_labels, priors, args.checkpoint)
+        elif args.command == "statistics-curve":
             result = statistics_curve(data, dev_labels)
         else:
             result = train(

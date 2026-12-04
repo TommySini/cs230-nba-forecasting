@@ -154,3 +154,16 @@ sources and snapshot; they do not collect data or fit models:
 The first checks the collection's policy; the second checks the stricter frozen
 snapshot. A pass is an integrity check within those policies, not a claim of
 complete historical availability or perfect semantic interpretation.
+
+### Historical moneylines for training supervision
+
+The separate supplement in `data/supplements/historical_moneylines/` uses the timestamped movements in `csv/game_odds.csv` from the [public NBA Stats Dataset](https://www.kaggle.com/datasets/chevronronson/nba-stats-dataset). Keep the downloaded CSV gzip-compressed as `game_odds.csv.gz`. Its uncompressed SHA-256 is `e91eef1c143a347eeeddb2a3446cc4e4bd1e65d824f6bd94d9401e594f829a75`. Each selected row retains its TeamRankings page URL, both American moneylines, the quote timestamp, and the ESPN cutoff. For example, the October 30, 2012 Washington–Cleveland line at 5:18 p.m. Eastern was +210 away and −250 home. Normalizing the two implied probabilities gives Cleveland 68.89%. [Original line history](https://www.teamrankings.com/nba/matchup/wizards-cavaliers-2012-10-30/money-line-movement)
+
+From the repository root, rebuild the supplement and run the matched comparison with:
+
+```sh
+.venv/bin/python scripts/prepare_market_supervision.py data/supplements/historical_moneylines/game_odds.csv.gz runs/season_2026_27/transfer/inputs.npz data/supplements/historical_moneylines
+.venv/bin/python scripts/train_report_conditioned_network.py compare-market-targets runs/season_2026_27/transfer/inputs.npz runs/season_2026_27/transfer/dev_labels.json data/supplements/historical_moneylines/priors.npz scores.json winner.pt
+```
+
+Each arm uses the same games. The market and boosting arms apply a fixed 30% target weight to the intersection of eligible historical priors. For the backbone, boosting probabilities come from earlier-season fits, with the established report-cohort priors used on paired TRAIN games. The fixed weight reflects a single pregame forecast horizon. Balyasny varied the training-target weight with time to resolution. [Balyasny et al., §4.2.2](https://arxiv.org/html/2607.09921v1#S4.SS2.SSS2)
