@@ -1,0 +1,254 @@
+"""Train the statistics forecaster, then fine-tune it to use optional report vectors."""
+
+import argparse
+import copy
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
+from torch import nn
+
+
+class Forecaster(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.statistics = nn.Sequential(
+            nn.Linear(252, 128),
+            nn.ReLU(),
+            nn.Dropout(0.1),
+            nn.Linear(128, 32),
+            nn.ReLU(),
+        )
+        self.output = nn.Linear(32, 1)
+        self.condition = nn.Sequential(nn.Linear(252, 8), nn.Tanh(), nn.Linear(8, 64))
+        nn.init.zeros_(self.condition[-1].weight)
+        nn.init.zeros_(self.condition[-1].bias)
+
+    def forward(self, stats, reports=None):
+        hidden = self.statistics(stats)
+        if reports is not None:
+            scale, shift = self.condition(reports).chunk(2, dim=1)
+            hidden = hidden * (1 + scale) + shift
+        return self.output(hidden).flatten().sigmoid()
+
+
+def predict(model, stats, reports=None):
+    model.eval()
+    with torch.no_grad():
+        return model(stats, reports).numpy()
+
+
+def train(inputs, dev_labels, checkpoint_path):
+    ss = StandardScaler().fit(inputs["train_x"])
+    pca = PCA(n_components=252, svd_solver="full").fit(inputs["train_v"].astype(float))
+    rs = StandardScaler().fit(pca.transform(inputs["train_v"].astype(float)))
+    x, v, mask = {}, {}, {}
+    for k in ("train", "dev", "test"):
+        x[k] = torch.tensor(
+            np.nan_to_num(ss.transform(inputs[k + "_x"])), dtype=torch.float32
+        )
+        v[k] = torch.tensor(
+            rs.transform(pca.transform(inputs[k + "_v"].astype(float))),
+            dtype=torch.float32,
+        )
+        mask[k] = inputs[k + "_mask"]
+    y = torch.from_numpy(inputs["train_y"])
+    paired = x["train"][mask["train"]]
+    target = 0.7 * y[mask["train"]] + 0.3 * torch.from_numpy(inputs["train_prior"])
+    checkpoints = (40, 80, 120)
+    by_step = {n: [] for n in checkpoints}
+    originals = []
+    for seed in range(230, 235):
+        torch.manual_seed(seed)
+        model = Forecaster()
+        opt = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.01)
+        for _ in range(16):
+            for batch in torch.randperm(len(y)).split(256):
+                opt.zero_grad()
+                (model(x["train"][batch]) - y[batch]).square().mean().backward()
+                opt.step()
+        originals.append(copy.deepcopy(model))
+        opt = torch.optim.AdamW(
+            [
+                {"params": model.statistics.parameters()},
+                {"params": model.output.parameters()},
+                {"params": model.condition.parameters(), "lr": 0.001},
+            ],
+            lr=0.0001,
+            weight_decay=0.01,
+        )
+        for n in range(1, max(checkpoints) + 1):
+            model.train()
+            opt.zero_grad()
+            loss = (
+                (model(paired, v["train"]) - target).square().mean()
+                + (model(paired) - target).square().mean()
+            ) / 2
+            loss.backward()
+            opt.step()
+            if n in by_step:
+                by_step[n].append(copy.deepcopy(model))
+
+    def ensemble(models, stats, reports=None):
+        return np.mean(
+            [predict(m, stats, reports) for m in models], axis=0, dtype=np.float64
+        )
+
+    curves = {
+        n: float(
+            np.mean(
+                (
+                    ensemble(ms, x["dev"][mask["dev"]], v["dev"])
+                    - dev_labels[mask["dev"]]
+                )
+                ** 2
+            )
+        )
+        for n, ms in by_step.items()
+    }
+    selected = min(curves, key=curves.get)
+    results = {}
+    for k in ("dev", "test"):
+        off = ensemble(by_step[selected], x[k])
+        on = off.copy()
+        on[mask[k]] = ensemble(by_step[selected], x[k][mask[k]], v[k])
+        results[k] = {
+            "pretrained": ensemble(originals, x[k]).tolist(),
+            "reports_off": off.tolist(),
+            "available_reports": on.tolist(),
+        }
+    # Persist both stages so report ablations can share the exact pretrained weights.
+    torch.save(
+        {
+            "statistics_mean": torch.from_numpy(ss.mean_),
+            "statistics_scale": torch.from_numpy(ss.scale_),
+            "pca_mean": torch.from_numpy(pca.mean_),
+            "pca_components": torch.from_numpy(pca.components_),
+            "report_mean": torch.from_numpy(rs.mean_),
+            "report_scale": torch.from_numpy(rs.scale_),
+            "pretrained": [m.state_dict() for m in originals],
+            "fine_tuned": [m.state_dict() for m in by_step[selected]],
+            "seeds": list(range(230, 235)),
+            "updates": selected,
+        },
+        checkpoint_path,
+    )
+    return {
+        "selected_updates": selected,
+        "paired_dev_curve": curves,
+        "predictions": results,
+    }
+
+
+def prepare(directory):
+    """Build the outcome-scoped AWS inputs and a separate local scoring manifest."""
+    import gzip
+
+    import run_gradient_boosting as gb
+
+    mixed = gb.ROOT / "runs/full_forecast/mixed"
+    season = gb.ROOT / "runs/season_2026_27"
+    supplement = gb.ROOT / "data/supplements/recent_notes"
+    config = json.loads(gb.CONFIG_PATH.read_bytes())
+    history = gb.load_verified_history(config)
+    boxes, _ = gb.load_box_scores(config)
+    rows, labels, excluded = gb.prepare_examples(
+        history, boxes, dict(config, min_previous_games=0, min_box_score_games=0)
+    )
+    if excluded:
+        raise ValueError("Unexpected exclusions with opener coverage enabled")
+    meta = json.loads((mixed / "boosting/inputs.json").read_bytes())
+    omit = set(meta["excluded_season_train_ids"])
+    rows = [r for r in rows if r["game_id"] not in omit]
+    rows.extend(
+        json.loads(
+            gzip.decompress((supplement / "pregame_features.json.gz").read_bytes())
+        )
+    )
+    outcomes = {r["game_id"]: r["home_win"] for r in labels}
+    with (supplement / "outcomes.jsonl").open() as stream:
+        outcomes.update({r["game_id"]: r["home_win"] for r in map(json.loads, stream)})
+    assignment = json.loads((gb.ROOT / "results/report_forecasts.json").read_bytes())[
+        "assignment"
+    ]
+    report_train = {g for g, split in assignment.items() if split == "train"}
+    vectors = {}
+    for path in (
+        mixed / "reports/report_vectors.npz",
+        season / "reports/report_vectors.npz",
+    ):
+        with np.load(path, allow_pickle=False) as archive:
+            vectors.update(zip(archive["game_ids"], archive["embeddings"], strict=True))
+    priors = json.loads((mixed / "boosting/predictions.json").read_bytes())
+    prior = {r["game_id"]: r["p_boost"] for r in priors["predictions"]}
+    data, scoring = {}, {}
+    for k, years in (
+        ("train", range(2012, 2024)),
+        ("dev", (2024, 2025)),
+        ("test", (2026,)),
+    ):
+        group = [r for r in rows if r["season"] in years]
+        ids = [r["game_id"] for r in group]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Duplicate game ID")
+        mask = np.array([g in (report_train if k == "train" else vectors) for g in ids])
+        data[k + "_mask"] = mask
+        data[k + "_x"] = np.array(
+            [[r["features"][f] for f in gb.FEATURE_NAMES] for r in group],
+            dtype=np.float32,
+        )
+        data[k + "_v"] = np.stack(
+            [vectors[g] for g, paired in zip(ids, mask) if paired]
+        ).astype(np.float32)
+        if k == "train":
+            data["train_y"] = np.array([outcomes[g] for g in ids], dtype=np.float32)
+            data["train_prior"] = np.array(
+                [prior[g] for g, paired in zip(ids, mask) if paired], dtype=np.float32
+            )
+        else:
+            scoring[k] = [
+                {
+                    "id": g,
+                    "date": r["game_date_et"],
+                    "year": r["season"],
+                    "home_win": outcomes[g],
+                    "reports": bool(paired),
+                }
+                for r, g, paired in zip(group, ids, mask)
+            ]
+    booster = gb.fit(config, meta["candidate"], data["train_x"], data["train_y"])
+    for k, games in scoring.items():
+        for game, probability in zip(
+            games, booster.predict_proba(data[k + "_x"])[:, 1], strict=True
+        ):
+            game["boost"] = float(probability)
+    directory.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(directory / "inputs.npz", **data)
+    (directory / "dev_labels.json").write_text(
+        json.dumps([r["home_win"] for r in scoring["dev"]])
+    )
+    (directory / "scoring.json").write_text(json.dumps(scoring))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    build = commands.add_parser("prepare")
+    build.add_argument("directory", type=Path)
+    fit = commands.add_parser("fit")
+    fit.add_argument("inputs", type=Path)
+    fit.add_argument("dev_labels", type=Path)
+    fit.add_argument("output", type=Path)
+    fit.add_argument("checkpoint", type=Path)
+    args = parser.parse_args()
+    if args.command == "prepare":
+        prepare(args.directory)
+        raise SystemExit(0)
+    with np.load(args.inputs, allow_pickle=False) as data:
+        result = train(
+            data, np.array(json.loads(args.dev_labels.read_bytes())), args.checkpoint
+        )
+    args.output.write_text(json.dumps(result, allow_nan=False))
