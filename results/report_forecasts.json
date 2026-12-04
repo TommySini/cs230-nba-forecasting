@@ -98606,7 +98606,67 @@
      "on": 0.719248757320756,
      "boost": 0.7697955137532605
     }
-   ]
+   ],
+   "evaluation_calibration_comparison": {
+    "columns": [
+     "inference",
+     "subset",
+     "games",
+     "statistics",
+     "statistics_reports",
+     "boosting"
+    ],
+    "rows": [
+     [
+      "Raw",
+      "All evaluation games",
+      2742,
+      0.21020717263647726,
+      0.21022997252024223,
+      0.2117044637767612
+     ],
+     [
+      "Raw",
+      "With reports",
+      121,
+      0.21046539685811608,
+      0.21098206860426244,
+      0.21280721922797033
+     ],
+     [
+      "Phase temperature only",
+      "All evaluation games",
+      2742,
+      0.21032270076990545,
+      0.2103048805724854,
+      0.2117044637767612
+     ],
+     [
+      "Phase temperature only",
+      "With reports",
+      121,
+      0.21129330415142478,
+      0.21088947785947676,
+      0.21280721922797033
+     ],
+     [
+      "Phase temperature and 30% market",
+      "All evaluation games",
+      2742,
+      0.20418401271628817,
+      0.20415866066490607,
+      0.20510691344532048
+     ],
+     [
+      "Phase temperature and 30% market",
+      "With reports",
+      121,
+      0.21285599292939952,
+      0.21228148611212888,
+      0.21368856180139503
+     ]
+    ]
+   }
   }
  }
 }
