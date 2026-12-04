@@ -24194,6 +24194,838 @@
    }
   ],
   "split_design": "Frozen before scoring. 30 DEV, 29 TEST; four website pairs each; all five Cleveland games to DEV to equalize expanded Cleveland counts. Each month and fewer-than-five-prior-game cases split as evenly as possible. Minimized total absolute expanded DEV/TEST team appearance gaps, with seeded tie-break (230).",
-  "split_sha256": "0d49ad7abf9e49e6f6fa95f196c01086ec1209af0876ad51aa75229475054ac7"
+  "split_sha256": "0d49ad7abf9e49e6f6fa95f196c01086ec1209af0876ad51aa75229475054ac7",
+  "unscored": {
+   "espn:401909279": [
+    "home: fewer than 5 previous games"
+   ],
+   "espn:401909284": [
+    "away: fewer than 5 previous games"
+   ],
+   "espn:401909842": [
+    "home: fewer than 5 previous games",
+    "away: fewer than 5 previous games"
+   ],
+   "espn:401909851": [
+    "home: fewer than 5 previous games",
+    "away: fewer than 5 previous games"
+   ],
+   "espn:401909854": [
+    "home: fewer than 5 previous games",
+    "away: fewer than 5 previous games"
+   ],
+   "espn:401909892": [
+    "home: fewer than 5 previous games",
+    "away: fewer than 5 previous games"
+   ]
+  },
+  "evaluation": {
+   "build": "cs230-mixed-heads-fit:73c924d9-788d-43b4-9dee-34cb7953c8c2",
+   "model": "Published 30% target smoothing, statistics plus reports, 504-6-4-1, 200 updates, ten seeds. DEV uses 277 historical TRAIN games. TEST uses the published 336-game refit. No new-game labels used for fitting or selection.",
+   "baseline": "Frozen 13,400-game split-safe gradient booster for new games. Historical games retain original chronological probabilities.",
+   "new_game_predictions": [
+    {
+     "game_id": "espn:401909289",
+     "game_date_et": "2026-11-06",
+     "home": "CLE",
+     "away": "PHI",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.41141311079263687,
+     "p_boost": 0.49515003019699677,
+     "brier_difference": 0.09156103413670746
+    },
+    {
+     "game_id": "espn:401909304",
+     "game_date_et": "2026-11-13",
+     "home": "LAC",
+     "away": "OKC",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.21538785547018052,
+     "p_boost": 0.34942882704590983,
+     "brier_difference": 0.1923733662648217
+    },
+    {
+     "game_id": "espn:401909328",
+     "game_date_et": "2026-11-27",
+     "home": "IND",
+     "away": "PHI",
+     "split": "test",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.5129267543554306,
+     "p_boost": 0.4006876111773274,
+     "brier_difference": 0.10254329358260311
+    },
+    {
+     "game_id": "espn:401909335",
+     "game_date_et": "2026-11-27",
+     "home": "LAC",
+     "away": "NOP",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.6312296658754348,
+     "p_boost": 0.4721959292763148,
+     "brier_difference": 0.1754818954560906
+    },
+    {
+     "game_id": "espn:401909905",
+     "game_date_et": "2026-11-01",
+     "home": "GSW",
+     "away": "LAC",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.2187842375598848,
+     "p_boost": 0.6528712289797589,
+     "brier_difference": 0.4897996838148676
+    },
+    {
+     "game_id": "espn:401909911",
+     "game_date_et": "2026-11-02",
+     "home": "ORL",
+     "away": "WAS",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.41409861743450166,
+     "p_boost": 0.28216218103262114,
+     "brier_difference": 0.09186216855608009
+    },
+    {
+     "game_id": "espn:401909920",
+     "game_date_et": "2026-11-02",
+     "home": "LAC",
+     "away": "TOR",
+     "split": "test",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.38891235291957854,
+     "p_boost": 0.24322744434354127,
+     "brier_difference": 0.09209322857155233
+    },
+    {
+     "game_id": "espn:401909922",
+     "game_date_et": "2026-11-04",
+     "home": "DET",
+     "away": "PHI",
+     "split": "test",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.573759138584137,
+     "p_boost": 0.6507889830120244,
+     "brier_difference": -0.09432675130101403
+    },
+    {
+     "game_id": "espn:401909935",
+     "game_date_et": "2026-11-04",
+     "home": "LAC",
+     "away": "MIA",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.33346876949071885,
+     "p_boost": 0.32515931930744585,
+     "brier_difference": 0.005472837293172661
+    },
+    {
+     "game_id": "espn:401909936",
+     "game_date_et": "2026-11-05",
+     "home": "PHX",
+     "away": "ORL",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.25590023398399353,
+     "p_boost": 0.3745940769613693,
+     "brier_difference": 0.162551893213274
+    },
+    {
+     "game_id": "espn:401909942",
+     "game_date_et": "2026-11-07",
+     "home": "GSW",
+     "away": "ORL",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.34759767465293406,
+     "p_boost": 0.8391311141413564,
+     "brier_difference": 0.39974999568085756
+    },
+    {
+     "game_id": "espn:401909950",
+     "game_date_et": "2026-11-08",
+     "home": "LAC",
+     "away": "NOP",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.6055963695049286,
+     "p_boost": 0.32672770097755455,
+     "brier_difference": -0.29774136488327635
+    },
+    {
+     "game_id": "espn:401909987",
+     "game_date_et": "2026-11-15",
+     "home": "LAC",
+     "away": "CHA",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.6638523936271667,
+     "p_boost": 0.48106824036110013,
+     "brier_difference": -0.15629495789173964
+    },
+    {
+     "game_id": "espn:401910006",
+     "game_date_et": "2026-11-17",
+     "home": "LAC",
+     "away": "UTA",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.6667910546064377,
+     "p_boost": 0.6980421927794012,
+     "brier_difference": -0.042652592397109224
+    },
+    {
+     "game_id": "espn:401910010",
+     "game_date_et": "2026-11-18",
+     "home": "ORL",
+     "away": "PHI",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.4153903409838676,
+     "p_boost": 0.4408094963450982,
+     "brier_difference": -0.021763876685325312
+    },
+    {
+     "game_id": "espn:401910022",
+     "game_date_et": "2026-11-19",
+     "home": "SAS",
+     "away": "LAC",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.8072759568691253,
+     "p_boost": 0.8171025872714571,
+     "brier_difference": 0.0036910932179162748
+    },
+    {
+     "game_id": "espn:401910025",
+     "game_date_et": "2026-11-21",
+     "home": "DAL",
+     "away": "LAC",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.4922093987464905,
+     "p_boost": 0.6998400297959838,
+     "brier_difference": 0.16775528700852477
+    },
+    {
+     "game_id": "espn:401910035",
+     "game_date_et": "2026-11-22",
+     "home": "GSW",
+     "away": "BOS",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.32879526615142823,
+     "p_boost": 0.4042810413788613,
+     "brier_difference": 0.0956347170800782
+    },
+    {
+     "game_id": "espn:401910036",
+     "game_date_et": "2026-11-23",
+     "home": "CHA",
+     "away": "MEM",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.7796491775661707,
+     "p_boost": 0.40717320442967775,
+     "brier_difference": 0.44206282167407424
+    },
+    {
+     "game_id": "espn:401910037",
+     "game_date_et": "2026-11-23",
+     "home": "PHI",
+     "away": "POR",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.6759662926197052,
+     "p_boost": 0.5708742136216539,
+     "brier_difference": 0.13103306097988715
+    },
+    {
+     "game_id": "espn:401910038",
+     "game_date_et": "2026-11-23",
+     "home": "IND",
+     "away": "OKC",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.5003920078277588,
+     "p_boost": 0.3377839893481335,
+     "brier_difference": -0.18892189892129482
+    },
+    {
+     "game_id": "espn:401910039",
+     "game_date_et": "2026-11-23",
+     "home": "TOR",
+     "away": "MIL",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.595458060503006,
+     "p_boost": 0.79491144218531,
+     "brier_difference": -0.27731389909912785
+    },
+    {
+     "game_id": "espn:401910040",
+     "game_date_et": "2026-11-23",
+     "home": "MIN",
+     "away": "BKN",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.7645670294761657,
+     "p_boost": 0.8339039371706632,
+     "brier_difference": 0.027840781522269632
+    },
+    {
+     "game_id": "espn:401910041",
+     "game_date_et": "2026-11-23",
+     "home": "CHI",
+     "away": "CLE",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.4478915065526962,
+     "p_boost": 0.2650510674410247,
+     "brier_difference": -0.23532614493292586
+    },
+    {
+     "game_id": "espn:401910042",
+     "game_date_et": "2026-11-23",
+     "home": "NOP",
+     "away": "PHX",
+     "split": "test",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.13862265702337026,
+     "p_boost": 0.33831269782839485,
+     "brier_difference": -0.09523924047170786
+    },
+    {
+     "game_id": "espn:401910043",
+     "game_date_et": "2026-11-23",
+     "home": "HOU",
+     "away": "LAC",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.7065910339355469,
+     "p_boost": 0.8057726137581543,
+     "brier_difference": 0.048364543800672295
+    },
+    {
+     "game_id": "espn:401910044",
+     "game_date_et": "2026-11-23",
+     "home": "LAL",
+     "away": "UTA",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.792382436990738,
+     "p_boost": 0.8236374760806262,
+     "brier_difference": 0.012001312626693197
+    },
+    {
+     "game_id": "espn:401910045",
+     "game_date_et": "2026-11-23",
+     "home": "SAC",
+     "away": "SAS",
+     "split": "test",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.13993242681026458,
+     "p_boost": 0.2740380238389575,
+     "brier_difference": -0.055515754436550976
+    },
+    {
+     "game_id": "espn:401910059",
+     "game_date_et": "2026-11-29",
+     "home": "GSW",
+     "away": "LAC",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.37830995470285417,
+     "p_boost": 0.7291882098500266,
+     "brier_difference": 0.31315948673733407
+    },
+    {
+     "game_id": "espn:401910061",
+     "game_date_et": "2026-11-30",
+     "home": "CHA",
+     "away": "WAS",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.6748686373233795,
+     "p_boost": 0.5062225474878715,
+     "brier_difference": -0.13810576961341117
+    },
+    {
+     "game_id": "espn:401910065",
+     "game_date_et": "2026-11-30",
+     "home": "DAL",
+     "away": "BOS",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.37473998963832855,
+     "p_boost": 0.5062636755658222,
+     "brier_difference": -0.11587284936328146
+    },
+    {
+     "game_id": "espn:401910066",
+     "game_date_et": "2026-11-30",
+     "home": "MIL",
+     "away": "SAS",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.26407325714826585,
+     "p_boost": 0.2620170697644802,
+     "brier_difference": -0.0030306344746416913
+    },
+    {
+     "game_id": "espn:401910068",
+     "game_date_et": "2026-12-01",
+     "home": "CLE",
+     "away": "IND",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.7973534882068634,
+     "p_boost": 0.6314826398724591,
+     "brier_difference": 0.23700226069536273
+    },
+    {
+     "game_id": "espn:401910069",
+     "game_date_et": "2026-12-01",
+     "home": "PHI",
+     "away": "MEM",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.9451442241668702,
+     "p_boost": 0.5078392961494664,
+     "brier_difference": -0.23921300227239803
+    },
+    {
+     "game_id": "espn:401910070",
+     "game_date_et": "2026-12-01",
+     "home": "MIA",
+     "away": "ATL",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.7915912330150604,
+     "p_boost": 0.5202097023919354,
+     "brier_difference": -0.18676451552265233
+    },
+    {
+     "game_id": "espn:401910071",
+     "game_date_et": "2026-12-01",
+     "home": "CHI",
+     "away": "NYK",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.4631307512521744,
+     "p_boost": 0.38320968408654366,
+     "brier_difference": -0.09220170355356666
+    },
+    {
+     "game_id": "espn:401910072",
+     "game_date_et": "2026-12-01",
+     "home": "HOU",
+     "away": "TOR",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.6715359926223755,
+     "p_boost": 0.730438448447932,
+     "brier_difference": 0.035225174067409964
+    },
+    {
+     "game_id": "espn:401910073",
+     "game_date_et": "2026-12-01",
+     "home": "PHX",
+     "away": "LAC",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.6938144117593765,
+     "p_boost": 0.7718444212806297,
+     "brier_difference": -0.11436537269702052
+    },
+    {
+     "game_id": "espn:401910074",
+     "game_date_et": "2026-12-01",
+     "home": "POR",
+     "away": "MIN",
+     "split": "test",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.5329876035451889,
+     "p_boost": 0.5450061811831244,
+     "brier_difference": -0.012955951994969128
+    },
+    {
+     "game_id": "espn:401910075",
+     "game_date_et": "2026-12-01",
+     "home": "GSW",
+     "away": "UTA",
+     "split": "test",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.38786151707172395,
+     "p_boost": 0.6898100448590538,
+     "brier_difference": -0.3254013415632707
+    },
+    {
+     "game_id": "espn:401910076",
+     "game_date_et": "2026-12-02",
+     "home": "DET",
+     "away": "MEM",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.9503070771694183,
+     "p_boost": 0.5602189967079536,
+     "brier_difference": -0.19093794427711278
+    },
+    {
+     "game_id": "espn:401910077",
+     "game_date_et": "2026-12-02",
+     "home": "PHI",
+     "away": "DEN",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.6883835226297379,
+     "p_boost": 0.5604251129064005,
+     "brier_difference": -0.09612125239469967
+    },
+    {
+     "game_id": "espn:401910078",
+     "game_date_et": "2026-12-02",
+     "home": "BOS",
+     "away": "CHA",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.7124480962753296,
+     "p_boost": 0.8135333582019861,
+     "brier_difference": 0.04791628883225332
+    },
+    {
+     "game_id": "espn:401910079",
+     "game_date_et": "2026-12-02",
+     "home": "DAL",
+     "away": "ORL",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.6310203522443771,
+     "p_boost": 0.5887363532566792,
+     "brier_difference": 0.05157619130064445
+    },
+    {
+     "game_id": "espn:401910080",
+     "game_date_et": "2026-12-02",
+     "home": "MIL",
+     "away": "NYK",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.411156365275383,
+     "p_boost": 0.34386887357012297,
+     "brier_difference": -0.08377122891444111
+    },
+    {
+     "game_id": "espn:401910081",
+     "game_date_et": "2026-12-02",
+     "home": "NOP",
+     "away": "LAL",
+     "split": "test",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.20560783445835112,
+     "p_boost": 0.3076839004466429,
+     "brier_difference": -0.05239480100340694
+    },
+    {
+     "game_id": "espn:401910082",
+     "game_date_et": "2026-12-02",
+     "home": "OKC",
+     "away": "BKN",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.6807359367609024,
+     "p_boost": 0.7282794443636811,
+     "brier_difference": -0.06698953348492875
+    },
+    {
+     "game_id": "espn:401910083",
+     "game_date_et": "2026-12-02",
+     "home": "PHX",
+     "away": "SAC",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.5614309251308441,
+     "p_boost": 0.736167063462833,
+     "brier_difference": 0.12273501502976245
+    },
+    {
+     "game_id": "espn:401910084",
+     "game_date_et": "2026-12-02",
+     "home": "LAC",
+     "away": "MIN",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.24996796548366546,
+     "p_boost": 0.27699672390384195,
+     "brier_difference": -0.014243201285418276
+    },
+    {
+     "game_id": "espn:401910086",
+     "game_date_et": "2026-12-03",
+     "home": "MIA",
+     "away": "WAS",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.7661533564329147,
+     "p_boost": 0.7783697846555073,
+     "brier_difference": 0.005564300353945235
+    },
+    {
+     "game_id": "espn:401910087",
+     "game_date_et": "2026-12-03",
+     "home": "CHI",
+     "away": "CLE",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 0,
+     "p_model": 0.6089444816112518,
+     "p_boost": 0.45508416722764955,
+     "brier_difference": 0.16371178242351292
+    },
+    {
+     "game_id": "espn:401910088",
+     "game_date_et": "2026-12-02",
+     "home": "SAS",
+     "away": "TOR",
+     "split": "dev",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.6962897688150406,
+     "p_boost": 0.7840060199963405,
+     "brier_difference": 0.04558650512860022
+    },
+    {
+     "game_id": "espn:401910089",
+     "game_date_et": "2026-12-03",
+     "home": "POR",
+     "away": "UTA",
+     "split": "test",
+     "fresh": true,
+     "home_win": 1,
+     "p_model": 0.5993913054466248,
+     "p_boost": 0.7570622106165944,
+     "brier_difference": 0.10146855664126354
+    }
+   ],
+   "summary": {
+    "Fresh TEST": {
+     "All": {
+      "n": 26,
+      "model_brier": 0.20380519418743873,
+      "boost_brier": 0.18066866282865374,
+      "hybrid_minus_boost_brier": 0.023136531358784983,
+      "ci95": [
+       -0.04384680771574351,
+       0.12572329187329653
+      ],
+      "date_clusters": 15,
+      "samples": 5000,
+      "scope": "Conditional on fitted models and dev selection; excludes training uncertainty"
+     },
+     "Cleveland": {
+      "n": 0
+     },
+     "Other teams": {
+      "n": 26,
+      "model_brier": 0.20380519418743873,
+      "boost_brier": 0.18066866282865374,
+      "hybrid_minus_boost_brier": 0.023136531358784983,
+      "ci95": [
+       -0.04384680771574351,
+       0.12572329187329653
+      ],
+      "date_clusters": 15,
+      "samples": 5000,
+      "scope": "Conditional on fitted models and dev selection; excludes training uncertainty"
+     }
+    },
+    "Expanded TEST": {
+     "All": {
+      "n": 86,
+      "model_brier": 0.18802759560857066,
+      "boost_brier": 0.17931848233897074,
+      "hybrid_minus_boost_brier": 0.008709113269599928,
+      "ci95": [
+       -0.019867960613911637,
+       0.0400681623237215
+      ],
+      "date_clusters": 71,
+      "samples": 5000,
+      "scope": "Conditional on fitted models and dev selection; excludes training uncertainty"
+     },
+     "Cleveland": {
+      "n": 23,
+      "model_brier": 0.2095749528822901,
+      "boost_brier": 0.21698733054394784,
+      "hybrid_minus_boost_brier": -0.007412377661657624,
+      "ci95": [
+       -0.04347737535980904,
+       0.027183741356349156
+      ],
+      "date_clusters": 23,
+      "samples": 5000,
+      "scope": "Conditional on fitted models and dev selection; excludes training uncertainty"
+     },
+     "Other teams": {
+      "n": 63,
+      "model_brier": 0.1801611000959429,
+      "boost_brier": 0.16556636315302675,
+      "hybrid_minus_boost_brier": 0.014594736942916178,
+      "ci95": [
+       -0.0204944501148715,
+       0.056310485172385814
+      ],
+      "date_clusters": 51,
+      "samples": 5000,
+      "scope": "Conditional on fitted models and dev selection; excludes training uncertainty"
+     }
+    },
+    "Fresh DEV": {
+     "All": {
+      "n": 27,
+      "model_brier": 0.29778480418673,
+      "boost_brier": 0.2956809828190807,
+      "hybrid_minus_boost_brier": 0.002103821367649301,
+      "ci95": [
+       -0.03921297495097445,
+       0.06706237546596722
+      ],
+      "date_clusters": 14,
+      "samples": 5000,
+      "scope": "Conditional on fitted models and dev selection; excludes training uncertainty"
+     },
+     "Cleveland": {
+      "n": 4,
+      "model_brier": 0.41446107038097524,
+      "boost_brier": 0.3502238373003109,
+      "hybrid_minus_boost_brier": 0.06423723308066431,
+      "ci95": [
+       -0.13556666309381615,
+       0.2006419540556989
+      ],
+      "date_clusters": 4,
+      "samples": 5000,
+      "scope": "Conditional on fitted models and dev selection; excludes training uncertainty"
+     },
+     "Other teams": {
+      "n": 23,
+      "model_brier": 0.27749327963120907,
+      "boost_brier": 0.286195268996258,
+      "hybrid_minus_boost_brier": -0.008701989365048962,
+      "ci95": [
+       -0.07110614143899623,
+       0.06880446980725322
+      ],
+      "date_clusters": 12,
+      "samples": 5000,
+      "scope": "Conditional on fitted models and dev selection; excludes training uncertainty"
+     }
+    },
+    "Expanded DEV": {
+     "All": {
+      "n": 86,
+      "model_brier": 0.2121402178582681,
+      "boost_brier": 0.22681675727138903,
+      "hybrid_minus_boost_brier": -0.014676539413120948,
+      "ci95": [
+       -0.03711661775312919,
+       0.009881290498517114
+      ],
+      "date_clusters": 55,
+      "samples": 5000,
+      "scope": "Conditional on fitted models and dev selection; excludes training uncertainty"
+     },
+     "Cleveland": {
+      "n": 22,
+      "model_brier": 0.19725961338295814,
+      "boost_brier": 0.1996596118332248,
+      "hybrid_minus_boost_brier": -0.0023999984502666716,
+      "ci95": [
+       -0.0652079247825776,
+       0.05975925145357209
+      ],
+      "date_clusters": 22,
+      "samples": 5000,
+      "scope": "Conditional on fitted models and dev selection; excludes training uncertainty"
+     },
+     "Other teams": {
+      "n": 64,
+      "model_brier": 0.21725542564665587,
+      "boost_brier": 0.236152026015758,
+      "hybrid_minus_boost_brier": -0.018896600369102106,
+      "ci95": [
+       -0.04607392997423176,
+       0.011080065963111936
+      ],
+      "date_clusters": 37,
+      "samples": 5000,
+      "scope": "Conditional on fitted models and dev selection; excludes training uncertainty"
+     }
+    }
+   },
+   "provenance": {
+    "feature_names": "runs/full_forecast/mixed/boosting/inputs.json",
+    "frozen_model_sha256": "cc54b483d31abdb8647c277dc9d43b8dfa5692e755ab1d465100cba6882f2b6a",
+    "feature_archive": "runs/season_2026_27/features.json.gz",
+    "feature_archive_sha256": "f3c00838131971ca7eae584ffd4cbff8bc743d3a4c0cffdab1accd84d8d7e10d",
+    "fresh_build_input_sha256": "fc4d7c931ee09ccd61e2fca632ff9141b157f61701de195cc5cb88a2f306337c",
+    "box_scores": "324 of 325 normalized. Prior box espn:401909850 unavailable after source validation. Used the published missing-box indicators and frozen TRAIN preprocessing.",
+    "anchor_check": "Reproduced individual historical DEV and both original TEST model fits within 0.000001 before scoring."
+   }
+  }
  }
 }

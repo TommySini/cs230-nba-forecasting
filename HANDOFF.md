@@ -1,8 +1,10 @@
 # CS230 NBA forecasting handoff
 
-## Current work as of December 3, 2026
+## Current work as of December 4, 2026
 
-The current results are consolidated in [one self-contained HTML scorecard](results/train_dev.html). Statistics and reports each have 252 inputs. With 30% boosting target smoothing, the 504 → 6 → 4 → 1 combined model scored 0.1729 DEV Brier at 200 updates, 0.1899 on TEST and 0.1812 after TRAIN + DEV refit. At the DEV-selected 45% weight, the combined head scored 0.1723 on DEV at 240 updates, 0.1868 on TEST and 0.1807 after refit. Smoothed statistics alone at 30% scored 0.1852 after refit. Gradient boosting scored 0.1787 and TabPFN 0.1740 on the same 60 retrospective holdout games. The shared result record `runs/full_forecast/mixed/heads/home-rate-sensitivity.json` holds the assignment, per-game predictions and the prior 256-component run for comparison. The [published results](results/report_forecasts.json) include the matched-data controls and per-game evaluation records.
+The 2026–27 evaluation adds 30 DEV and 29 TEST games to the existing assignments. The published 30% smoothing model and historical booster scored 27 and 26 respectively after the five-prior-game requirement. Fresh TEST Brier was 0.2038 versus 0.1807 for boosting, a paired difference of +0.0231 (95% game-date bootstrap interval −0.0438 to +0.1257). The scorecard now includes expanded DEV and TEST, Cleveland subgroups and the individual new-game forecasts. Membership was locked in commit 004dfc1 before scoring.
+
+The historical results are consolidated in [one self-contained HTML scorecard](results/train_dev.html). Statistics and reports each have 252 inputs. With 30% boosting target smoothing, the 504 → 6 → 4 → 1 combined model scored 0.1729 DEV Brier at 200 updates, 0.1899 on TEST and 0.1812 after TRAIN + DEV refit. At the DEV-selected 45% weight, the combined head scored 0.1723 on DEV at 240 updates, 0.1868 on TEST and 0.1807 after refit. Smoothed statistics alone at 30% scored 0.1852 after refit. Gradient boosting scored 0.1787 and TabPFN 0.1740 on the same 60 retrospective holdout games. The shared result record `runs/full_forecast/mixed/heads/home-rate-sensitivity.json` holds the assignment, per-game predictions and the prior 256-component run for comparison. The [published results](results/report_forecasts.json) include the matched-data controls and per-game evaluation records.
 
 ### Historical workflow records
 
