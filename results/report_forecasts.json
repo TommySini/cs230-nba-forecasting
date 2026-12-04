@@ -64077,7 +64077,33 @@
       0.7150822281837463,
       0.8469726324081421
      ],
-     "statistics_parameters": 36545
+     "statistics_parameters": 36545,
+     "brier_by_cohort": {
+      "train_all": {
+       "n": 14347,
+       "statistics": 0.20969492129553066,
+       "available_reports": 0.20904909411748554,
+       "boosting": 0.20712902910280157
+      },
+      "train_paired": {
+       "n": 277,
+       "statistics": 0.21875394557481323,
+       "available_reports": 0.1853038281617666,
+       "boosting": 0.21643660708956122
+      },
+      "dev_all": {
+       "n": 2417,
+       "statistics": 0.2092852522652784,
+       "available_reports": 0.2092081863237836,
+       "boosting": 0.21036352494574126
+      },
+      "dev_paired": {
+       "n": 62,
+       "statistics": 0.19569366640176314,
+       "available_reports": 0.19268933768252378,
+       "boosting": 0.19835536694912606
+      }
+     }
     },
     "(64, 16)": {
      "stats_dev": 0.20869232421638526,
@@ -64152,7 +64178,33 @@
       0.7155376076698303,
       0.8248306751251221
      ],
-     "statistics_parameters": 17249
+     "statistics_parameters": 17249,
+     "brier_by_cohort": {
+      "train_all": {
+       "n": 14347,
+       "statistics": 0.21141268379001815,
+       "available_reports": 0.21086248691421125,
+       "boosting": 0.20712902910280157
+      },
+      "train_paired": {
+       "n": 277,
+       "statistics": 0.2214256859374819,
+       "available_reports": 0.19292866580317863,
+       "boosting": 0.21643660708956122
+      },
+      "dev_all": {
+       "n": 2417,
+       "statistics": 0.20869232421638526,
+       "available_reports": 0.20862021052863933,
+       "boosting": 0.21036352494574126
+      },
+      "dev_paired": {
+       "n": 62,
+       "statistics": 0.1944206173203894,
+       "available_reports": 0.19160934662229406,
+       "boosting": 0.19835536694912606
+      }
+     }
     },
     "(32, 8)": {
      "stats_dev": 0.21064681891578602,
@@ -64227,10 +64279,37 @@
       0.698696517944336,
       0.7816754817962647
      ],
-     "statistics_parameters": 8369
+     "statistics_parameters": 8369,
+     "brier_by_cohort": {
+      "train_all": {
+       "n": 14347,
+       "statistics": 0.21423102109217662,
+       "available_reports": 0.2137476680925717,
+       "boosting": 0.20712902910280157
+      },
+      "train_paired": {
+       "n": 277,
+       "statistics": 0.22499335032153273,
+       "available_reports": 0.19995845687268243,
+       "boosting": 0.21643660708956122
+      },
+      "dev_all": {
+       "n": 2417,
+       "statistics": 0.21064681891578602,
+       "available_reports": 0.21060810405405103,
+       "boosting": 0.21036352494574126
+      },
+      "dev_paired": {
+       "n": 62,
+       "statistics": 0.1948902899326157,
+       "available_reports": 0.1933810347582048,
+       "boosting": 0.19835536694912606
+      }
+     }
     }
    },
-   "paired_dev_winner": "(64, 16)"
+   "paired_dev_winner": "(64, 16)",
+   "cohort_scoring_build": "cs230-mixed-heads-fit:d9e3547e-6dc9-480b-b300-327e588a5f96"
   }
  }
 }

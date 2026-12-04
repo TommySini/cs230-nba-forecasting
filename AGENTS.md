@@ -29,7 +29,7 @@
   active code needs them or they preserve essential unique results. Update the
   owning report, delete superseded prose/copies, and cite Git history for retired
   investigations. Collectors and evaluators must not write report narratives.
-- During model development, keep the HTML scorecard focused on the current experiment and show only TRAIN and DEV. Include holdout results only when explicitly requested for the scorecard.
+- During model development, keep the HTML scorecard focused on the current experiment and show only TRAIN and DEV. Include holdout results only when explicitly requested for the scorecard. For model comparisons, show all TRAIN, TRAIN with paired reports, all DEV, and DEV with paired reports, in that order, with matching baseline scores.
 - **Fixed splits:** TRAIN = seasons 2012–13 to 2023–24, DEV = 2024–25,
   TEST = 2025–26, defined once in `config/gradient_boosting.json`. Fit on TRAIN,
   choose on DEV, score TEST once. Do not change the splits.
