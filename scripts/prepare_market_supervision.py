@@ -80,19 +80,8 @@ def cutoff_quotes(raw, games):
 
 def prepare(raw, inputs_path, directory):
     directory.mkdir(parents=True, exist_ok=True)
-    excluded = set(
-        json.loads(
-            (ROOT / "runs/full_forecast/mixed/boosting/inputs.json").read_bytes()
-        )["excluded_season_train_ids"]
-    )
     games = sorted(
-        (
-            g
-            for g in Dataset(ROOT, ROOT / "data/processed").history(
-                seasons=range(2012, 2024)
-            )
-            if g["game_id"] not in excluded
-        ),
+        Dataset(ROOT, ROOT / "data/processed").history(seasons=range(2012, 2024)),
         key=lambda g: (g["scheduled_start_utc"], g["game_id"]),
     )
     latest = cutoff_quotes(raw, games)
@@ -104,13 +93,8 @@ def prepare(raw, inputs_path, directory):
             if r["split"] == "train" and r["produced_by"] == "prior_seasons"
         }
     ids = [g["game_id"] for g in games]
-    assignment = json.loads((ROOT / "results/report_forecasts.json").read_bytes())[
-        "assignment"
-    ]
     with np.load(inputs_path) as a:
-        np.testing.assert_array_equal(
-            a["train_mask"], [assignment.get(i) == "train" for i in ids]
-        )
+        np.testing.assert_array_equal(a["train_ids"], ids)
         np.testing.assert_array_equal(
             a["train_y"], [g["home_score"] > g["away_score"] for g in games]
         )

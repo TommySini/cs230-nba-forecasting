@@ -301,8 +301,6 @@ def prepare(directory):
     if excluded:
         raise ValueError("Unexpected exclusions with opener coverage enabled")
     meta = json.loads((mixed / "boosting/inputs.json").read_bytes())
-    omit = set(meta["excluded_season_train_ids"])
-    rows = [r for r in rows if r["game_id"] not in omit]
     rows.extend(
         json.loads(
             gzip.decompress((supplement / "pregame_features.json.gz").read_bytes())
@@ -311,10 +309,6 @@ def prepare(directory):
     outcomes = {r["game_id"]: r["home_win"] for r in labels}
     with (supplement / "outcomes.jsonl").open() as stream:
         outcomes.update({r["game_id"]: r["home_win"] for r in map(json.loads, stream)})
-    assignment = json.loads((gb.ROOT / "results/report_forecasts.json").read_bytes())[
-        "assignment"
-    ]
-    report_train = {g for g, split in assignment.items() if split == "train"}
     vectors = {}
     for path in (
         mixed / "reports/report_vectors.npz",
@@ -334,7 +328,7 @@ def prepare(directory):
         ids = [r["game_id"] for r in group]
         if len(ids) != len(set(ids)):
             raise ValueError("Duplicate game ID")
-        mask = np.array([g in (report_train if k == "train" else vectors) for g in ids])
+        mask = np.array([g in vectors for g in ids])
         data[k + "_mask"] = mask
         data[k + "_x"] = np.array(
             [[r["features"][f] for f in gb.FEATURE_NAMES] for r in group],
@@ -344,6 +338,7 @@ def prepare(directory):
             [vectors[g] for g, paired in zip(ids, mask) if paired]
         ).astype(np.float32)
         if k == "train":
+            data["train_ids"] = np.array(ids)
             data["train_y"] = np.array([outcomes[g] for g in ids], dtype=np.float32)
             data["train_prior"] = np.array(
                 [prior[g] for g, paired in zip(ids, mask) if paired], dtype=np.float32
@@ -360,6 +355,7 @@ def prepare(directory):
                 for r, g, paired in zip(group, ids, mask)
             ]
     booster = gb.fit(config, meta["candidate"], data["train_x"], data["train_y"])
+    data["train_boost"] = booster.predict_proba(data["train_x"])[:, 1]
     for k, games in scoring.items():
         for game, probability in zip(
             games, booster.predict_proba(data[k + "_x"])[:, 1], strict=True
@@ -385,6 +381,10 @@ if __name__ == "__main__":
     comparison = commands.add_parser("compare-market-targets")
     for field in ("inputs", "dev_labels", "priors", "output", "checkpoint"):
         comparison.add_argument(field, type=Path)
+    weighted = commands.add_parser("fit-market-weighted")
+    for field in ("inputs", "dev_labels", "priors", "cohort", "output", "checkpoint"):
+        weighted.add_argument(field, type=Path)
+    weighted.add_argument("--mixed-weight", type=float, required=True)
     refit = commands.add_parser("refit-market")
     for field in ("inputs", "dev_labels", "priors", "dev_market", "output", "checkpoint"):
         refit.add_argument(field, type=Path)
@@ -412,11 +412,22 @@ if __name__ == "__main__":
         raise SystemExit(0)
     with np.load(args.inputs, allow_pickle=False) as data:
         dev_labels = np.array(json.loads(args.dev_labels.read_bytes()))
-        if args.command in ("compare-market-targets", "refit-market"):
+        if args.command in ("compare-market-targets", "refit-market", "fit-market-weighted"):
             with np.load(args.priors, allow_pickle=False) as priors:
                 if str(priors["inputs_sha256"]) != hashlib.sha256(args.inputs.read_bytes()).hexdigest():
                     raise ValueError("Historical prices belong to a different input bundle")
-                if args.command == "refit-market":
+                if args.command == "fit-market-weighted":
+                    np.testing.assert_array_equal(priors["game_ids"], data["train_ids"])
+                    formats = {r["game_id"]: r["home_format"] != r["away_format"]
+                               for r in json.loads(args.cohort.read_bytes())}
+                    mixed = [formats[g] for g in data["train_ids"][data["train_mask"]]]
+                    target = data["train_y"].copy()
+                    matched = np.isfinite(priors["market"]) & np.isfinite(priors["boosting"])
+                    target[matched] = 0.7 * target[matched] + 0.3 * priors["market"][matched]
+                    result = train(data, dev_labels, args.checkpoint, epochs=2, widths=(64, 16),
+                                   report_components=128, supervision=target,
+                                   report_weights=np.where(mixed, args.mixed_weight, 1.0))
+                elif args.command == "refit-market":
                     result = refit_market(data, dev_labels, priors, np.load(args.dev_market), args.checkpoint,
                                           args.updates, args.rate)
                 else:

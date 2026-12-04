@@ -2,6 +2,8 @@
 
 ## Current work as of December 4, 2026
 
+The chronological training cohort now includes all 334 historical report pairs and 14,404 statistics games. The current scorecard compares uniform and 1.25× mixed-format weighting. For holdout predictions and the matched boosting baseline see report_conditioned_network.chronological_mixed_weighting in the results record.
+
 Mixed-format weighting is recorded in report_conditioned_network.mixed_format_weighting. At 1.25×, paired DEV Brier improved from 0.19104 to 0.19004 overall and worsened from 0.19674 to 0.19804 on the 25 mixed-format games. Keep uniform weighting as the default.
 
 Historical market supervision is complete. The raw market-supervised ensemble scored 0.20816 on all DEV games and 0.19104 with reports. See report_conditioned_network.historical_market_supervision and the TRAIN/DEV scorecard.
