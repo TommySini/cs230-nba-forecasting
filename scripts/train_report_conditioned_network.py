@@ -41,27 +41,29 @@ def predict(model, stats, reports=None):
         return model(stats, reports).numpy()
 
 
-def fine_tune_reports(model, stats, reports, target, checkpoints):
+def fine_tune_reports(model, stats, reports, target, learning_rate):
     model.statistics.requires_grad_(False)
     model.output.requires_grad_(False)
     model.eval()  # Keep dropout in the frozen statistics network disabled.
     optimizer = torch.optim.AdamW(
-        model.condition.parameters(), lr=0.001, weight_decay=0.01
+        model.condition.parameters(), lr=learning_rate, weight_decay=0.01
     )
-    for step in range(1, max(checkpoints) + 1):
+    while True:
         optimizer.zero_grad()
         (model(stats, reports) - target).square().mean().backward()
         optimizer.step()
-        if step in checkpoints:
-            yield step, copy.deepcopy(model)
+        yield model
 
 
-def train(inputs, dev_labels, checkpoint_path, pretrained_checkpoint=None):
+def train(
+    inputs, dev_labels, checkpoint_path, pretrained_checkpoint=None, dev_only=False
+):
     ss = StandardScaler().fit(inputs["train_x"])
     pca = PCA(n_components=252, svd_solver="full").fit(inputs["train_v"].astype(float))
     rs = StandardScaler().fit(pca.transform(inputs["train_v"].astype(float)))
     x, v, mask = {}, {}, {}
-    for k in ("train", "dev", "test"):
+    splits = ("train", "dev") if dev_only else ("train", "dev", "test")
+    for k in splits:
         x[k] = torch.tensor(
             np.nan_to_num(ss.transform(inputs[k + "_x"])), dtype=torch.float32
         )
@@ -73,8 +75,6 @@ def train(inputs, dev_labels, checkpoint_path, pretrained_checkpoint=None):
     y = torch.from_numpy(inputs["train_y"])
     paired = x["train"][mask["train"]]
     target = 0.7 * y[mask["train"]] + 0.3 * torch.from_numpy(inputs["train_prior"])
-    checkpoints = (40, 80, 120)
-    by_step = {n: [] for n in checkpoints}
     originals = []
     saved = None
     if pretrained_checkpoint is not None:
@@ -97,34 +97,41 @@ def train(inputs, dev_labels, checkpoint_path, pretrained_checkpoint=None):
         else:
             model.load_state_dict(saved["pretrained"][index])
         originals.append(copy.deepcopy(model))
-        for step, tuned in fine_tune_reports(
-            model, paired, v["train"], target, checkpoints
-        ):
-            by_step[step].append(tuned)
 
     def ensemble(models, stats, reports=None):
         return np.mean(
             [predict(m, stats, reports) for m in models], axis=0, dtype=np.float64
         )
 
-    curves = {
-        n: float(
-            np.mean(
-                (
-                    ensemble(ms, x["dev"][mask["dev"]], v["dev"])
-                    - dev_labels[mask["dev"]]
-                )
-                ** 2
-            )
-        )
-        for n, ms in by_step.items()
-    }
-    selected = min(curves, key=curves.get)
+    curves = {}
+    best = float("inf")
+    for rate in (0.0001, 0.001):
+        models = copy.deepcopy(originals)
+        updates = [
+            fine_tune_reports(m, paired, v["train"], target, rate) for m in models
+        ]
+        curve = []
+        while True:
+            train_probs = ensemble(models, paired, v["train"])
+            dev_probs = ensemble(models, x["dev"][mask["dev"]], v["dev"])
+            tr = float(np.mean((train_probs - y[mask["train"]].numpy()) ** 2))
+            dv = float(np.mean((dev_probs - dev_labels[mask["dev"]]) ** 2))
+            if not np.isfinite([tr, dv]).all():
+                raise ValueError("Nonfinite learning curve")
+            curve.append([len(curve), tr, dv])
+            if dv < best:
+                best, selected, selected_rate = dv, len(curve) - 1, rate
+                winner = copy.deepcopy(models)
+            if len(curve) > 1 and dv > curve[-2][2]:
+                break
+            for update in updates:
+                next(update)
+        curves[rate] = curve
     results = {}
-    for k in ("dev", "test"):
-        off = ensemble(by_step[selected], x[k])
+    for k in splits:
+        off = ensemble(winner, x[k])
         on = off.copy()
-        on[mask[k]] = ensemble(by_step[selected], x[k][mask[k]], v[k])
+        on[mask[k]] = ensemble(winner, x[k][mask[k]], v[k])
         pretrained = ensemble(originals, x[k])
         np.testing.assert_array_equal(off, pretrained)
         results[k] = {
@@ -142,14 +149,16 @@ def train(inputs, dev_labels, checkpoint_path, pretrained_checkpoint=None):
             "report_mean": torch.from_numpy(rs.mean_),
             "report_scale": torch.from_numpy(rs.scale_),
             "pretrained": [m.state_dict() for m in originals],
-            "fine_tuned": [m.state_dict() for m in by_step[selected]],
+            "fine_tuned": [m.state_dict() for m in winner],
             "seeds": list(range(230, 235)),
             "updates": selected,
+            "learning_rate": selected_rate,
         },
         checkpoint_path,
     )
     return {
         "selected_updates": selected,
+        "selected_learning_rate": selected_rate,
         "paired_dev_curve": curves,
         "predictions": results,
     }
@@ -260,6 +269,7 @@ if __name__ == "__main__":
         type=Path,
         help="Reuse the original statistics ensemble",
     )
+    fit.add_argument("--dev-only", action="store_true")
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.directory)
@@ -270,5 +280,6 @@ if __name__ == "__main__":
             np.array(json.loads(args.dev_labels.read_bytes())),
             args.checkpoint,
             args.pretrained_checkpoint,
+            args.dev_only,
         )
     args.output.write_text(json.dumps(result, allow_nan=False))

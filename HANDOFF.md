@@ -2,7 +2,7 @@
 
 ## Current work as of December 4, 2026
 
-The next two-stage fit freezes the pretrained statistics and output layers and updates only the report adapter. Supply the existing transfer checkpoint with `fit --pretrained-checkpoint` and a distinct output checkpoint path to reuse the original weights. The scorecard still describes the completed joint fine-tuning experiment.
+The frozen-adapter run selected 14 updates at learning rate 0.001 across five seeds. On 277 paired TRAIN games Brier improved from 0.16554 to 0.14358, and on 62 paired DEV games from 0.20766 to 0.20601. DEV first rose at update 15. At 0.0001 the best checkpoint was update 107, with the first rise at 108. The original statistics and output weights matched exactly. The consolidated scorecard shows both curves. This run evaluated TRAIN and DEV only.
 
 The two-stage experiment is complete. On the 59 paired TEST games, reports on minus off Brier was -0.0001. The consolidated scorecard includes the pretrained, fine-tuned and gradient boosting results on both full chronological sets. The 14,347-game pretraining pool includes 947 additional early-season games. Use `scripts/train_report_conditioned_network.py prepare <directory>` to rebuild inputs. The `fit` subcommand takes the input archive, DEV labels, predictions destination and checkpoint destination.
 

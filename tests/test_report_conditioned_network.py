@@ -15,7 +15,9 @@ class FrozenStatisticsTest(unittest.TestCase):
         before = model(x).detach()
         self.assertTrue(torch.equal(before, model(x, reports)))
         initial = {k: v.clone() for k, v in model.state_dict().items()}
-        for _, tuned in fine_tune_reports(model, x, reports, target, (1, 5)):
+        updates = fine_tune_reports(model, x, reports, target, 0.001)
+        for _ in range(5):
+            tuned = next(updates)
             for key, tensor in tuned.state_dict().items():
                 if not key.startswith("condition."):
                     self.assertTrue(torch.equal(initial[key], tensor), key)
