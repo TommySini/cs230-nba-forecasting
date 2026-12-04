@@ -81654,7 +81654,133 @@
       "sha256": "1555c21fce3f4fe5c4d8b490af6a02135955eb479c5124c7533210b58b8af41e"
      }
     ],
-    "protocol": "2012\u201315 season starts warm up expanding forecasts. Five seeds per expanding fit, two epochs, identical market-smoothed statistics protocol. Subsequent eight seasons supply out-of-sample predictions for calibration fitting. Early/middle/late use mean home and away prior regular-season games <27, 27 to <54, >=54. Optimize Brier for temperature then bounded analytical market weight. NN columns use stats only unless marked reports. Missing quotes fall back to phase-calibrated forecast for phase blends, globally calibrated forecast for global blend. Market benchmark only on priced rows. The fixed 30% blend is a sensitivity control."
+    "protocol": "2012\u201315 season starts warm up expanding forecasts. Five seeds per expanding fit, two epochs, identical market-smoothed statistics protocol. Subsequent eight seasons supply out-of-sample predictions for calibration fitting. Early/middle/late use mean home and away prior regular-season games <27, 27 to <54, >=54. Optimize Brier for temperature then bounded analytical market weight. NN columns use stats only unless marked reports. Missing quotes fall back to phase-calibrated forecast for phase blends, globally calibrated forecast for global blend. Market benchmark only on priced rows. The fixed 30% blend is a sensitivity control.",
+    "dev_report_effect_by_phase": {
+     "rows": [
+      {
+       "season": "Both",
+       "phase": "Early",
+       "all_n": 818,
+       "n": 14,
+       "all_off": 0.21170695276943483,
+       "all_on": 0.2117004568720542,
+       "off": 0.16619950815158982,
+       "on": 0.1658199621474899,
+       "delta": -0.0003795460040998915,
+       "boost": 0.16413901330970557,
+       "improved": 6
+      },
+      {
+       "season": "Both",
+       "phase": "Middle",
+       "all_n": 805,
+       "n": 24,
+       "all_off": 0.2188317803612286,
+       "all_on": 0.2185215110189904,
+       "off": 0.22922524576029635,
+       "on": 0.21881829490605642,
+       "delta": -0.01040695085423993,
+       "boost": 0.22474198032779716,
+       "improved": 16
+      },
+      {
+       "season": "Both",
+       "phase": "Late",
+       "all_n": 794,
+       "n": 24,
+       "all_off": 0.17761500859038618,
+       "all_on": 0.17733938288916984,
+       "off": 0.18987578984996833,
+       "on": 0.18075717290139373,
+       "delta": -0.009118616948574632,
+       "boost": 0.19597720821442374,
+       "improved": 17
+      },
+      {
+       "season": "2024\u201325",
+       "phase": "Early",
+       "all_n": 410,
+       "n": 9,
+       "all_off": 0.21307235097722624,
+       "all_on": 0.21293316129116566,
+       "off": 0.09755761570491195,
+       "on": 0.09121675222881959,
+       "delta": -0.006340863476092361,
+       "boost": 0.09380727697291014,
+       "improved": 4
+      },
+      {
+       "season": "2024\u201325",
+       "phase": "Middle",
+       "all_n": 403,
+       "n": 14,
+       "all_off": 0.21302836365709607,
+       "all_on": 0.21252334739400183,
+       "off": 0.19310331911816042,
+       "on": 0.17856606525909022,
+       "delta": -0.014537253859070173,
+       "boost": 0.19508620937802257,
+       "improved": 9
+      },
+      {
+       "season": "2024\u201325",
+       "phase": "Late",
+       "all_n": 388,
+       "n": 17,
+       "all_off": 0.18851504776088987,
+       "all_on": 0.1879009736684232,
+       "off": 0.22287421513911745,
+       "on": 0.20885887702870037,
+       "delta": -0.014015338110417093,
+       "boost": 0.22636331398221038,
+       "improved": 13
+      },
+      {
+       "season": "2025\u201326",
+       "phase": "Early",
+       "all_n": 408,
+       "n": 5,
+       "all_off": 0.21033486143317393,
+       "all_on": 0.21046170978422157,
+       "off": 0.28975491455561,
+       "on": 0.30010574000109647,
+       "delta": 0.010350825445486555,
+       "boost": 0.2907361387159373,
+       "improved": 2
+      },
+      {
+       "season": "2025\u201326",
+       "phase": "Middle",
+       "all_n": 402,
+       "n": 10,
+       "all_off": 0.22464963342532168,
+       "all_on": 0.22453459544901633,
+       "off": 0.2797959430592867,
+       "on": 0.2751714164118091,
+       "delta": -0.004624526647477585,
+       "boost": 0.2662600596574817,
+       "improved": 7
+      },
+      {
+       "season": "2025\u201326",
+       "phase": "Late",
+       "all_n": 406,
+       "n": 7,
+       "all_off": 0.1671982223880329,
+       "all_on": 0.16724603997697696,
+       "off": 0.10973675700489198,
+       "on": 0.11251017716364907,
+       "delta": 0.0027734201587570604,
+       "boost": 0.12218237992122748,
+       "improved": 4
+      }
+     ],
+     "late_minus_early_ci95": [
+      -0.03086625903773221,
+      0.017181714195028775
+     ],
+     "interval_method": "10,000 paired game-date bootstrap samples within each phase, conditional on the fitted model."
+    }
    }
   }
  }
