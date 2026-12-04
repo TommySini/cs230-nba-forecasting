@@ -2,6 +2,8 @@
 
 ## Current work as of December 4, 2026
 
+The proposed two-stage forecaster now has 325 pregame statistics rows through December 3 in `data/supplements/recent_notes/pregame_features.json.gz` (SHA-256 `fa576418268fb04ab248068230c2ebe9aca5fc258a346300b01aa8812815464e`). All 59 report IDs join. The archive preserves the 245 previously eligible rows and uses zero minimum history to include 80 early-season games. Of these, 16 have at least one team with no prior game. The 252 numeric fields retain nulls for undefined rates and explicit coverage and missingness indicators. Earlier ET dates supply the historical statistics. One prior box (ESPN 401909850) failed validation and is reflected in coverage. Outcomes live separately. This is an input extension for the proposed experiment; the earlier published scores still use the original eligibility rules.
+
 The selected 320-update head refitted on 363 TRAIN + DEV games scored 0.2080 on the 86 eligible TEST games, versus 0.1793 for historical boosting. Per-game probabilities and the date-bootstrap comparisons are in the consolidated scorecard and result record.
 
 The 24-model expanded DEV comparison is at the top of the consolidated scorecard. On 86 scorable games the combined 6 → 4 head with zero dropout and AdamW weight decay 0.01 ranked first (0.2094, 320 updates). The best statistics-only head used 8 → 4 and 10% dropout (0.2191). Historical boosting scored 0.2268. All configurations used the same 277 TRAIN games and 30% target smoothing.

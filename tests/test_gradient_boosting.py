@@ -401,6 +401,21 @@ class BoxScoreFeatureTests(unittest.TestCase):
         self.assertTrue(math.isnan(interior["features"]["home_last5_max_player_minutes_per_game"]))
         self.assertAlmostEqual(interior["features"]["home_last5_player_boxscore_coverage"], .8)
 
+    def test_partial_history_keeps_openers_and_one_game_windows(self):
+        history, boxes = fixtures()
+        rows, _, excluded = prepare_examples(history, boxes, dict(CONFIG, min_previous_games=0, min_box_score_games=0))
+        self.assertFalse(excluded)
+        self.assertEqual(len(rows), len(history))
+        first, second = [r["features"] for r in rows[:2]]
+        self.assertEqual(first["home_previous_games"], 0)
+        self.assertIsNone(first["home_season_win_rate"])
+        self.assertIsNone(first["difference_season_effective_fg_pct"])
+        self.assertEqual(first["home_season_team_boxscore_missing"], 1)
+        self.assertIsNotNone(second["home_season_effective_fg_pct"])
+        self.assertIsNone(second["home_season_consecutive_game_minutes_overlap"])
+        original, _, _ = prepare_examples(history, boxes, CONFIG)
+        self.assertEqual(rows[-len(original):], original)
+
     def test_player_workload_absent_games_count_zero_and_continuity_changes(self):
         row = self.build()
         self.assertAlmostEqual(row["features"]["home_last5_max_player_minutes_per_game"], 36)
