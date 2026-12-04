@@ -2,7 +2,7 @@
 
 ## Current work as of December 4, 2026
 
-The representation study compares 11 paired-head and eight frozen-backbone configurations on TRAIN and DEV. The current scorecard and report_conditioned_network.representation_study record the results.
+The representation study compares 11 paired-head and eight frozen-backbone configurations on TRAIN and DEV. The scorecard and report_conditioned_network.representation_study also give all-game and report-subset TEST scores at the frozen DEV-selected checkpoints.
 
 The PDF-only adapter experiment is in report_conditioned_network.pdf_only and the TRAIN/DEV scorecard. It uses 209 paired TRAIN games, 32 paired DEV games and 51 paired TEST games. Comparators use the same PDF-only inference rule.
 
