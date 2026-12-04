@@ -10,6 +10,7 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import collect_notes_v2 as notes
 import capture_pregame_notes as prospective
+import collect_recent_articles as articles
 from bam_data import availability_time
 from collect_pilot import stamp
 from validate_notes_v2 import api_notes_blocks, archived_notes_list
@@ -30,6 +31,40 @@ def capture(ts, original, digest, status="200"):
 
 
 class NotesV2Tests(unittest.TestCase):
+    def test_team_site_revision_and_game_tag(self):
+        first = game("g1", "2026-11-01T23:00Z", "BOS", "CLE")
+        second = game("g2", "2026-11-03T23:00Z", "NYK", "BOS")
+        games = [first, second]
+        url = "https://www.nba.com/celtics/news/knicks-preview"
+        item = dict(title="11/3 Game Preview: Celtics at Knicks", date="2026-11-01T12:00Z",
+                    modified="2026-11-03T22:00Z", type="article", status="publish", permalink=url,
+                    taxonomy={"games": {"2": "11/03/2026 BOS@NYK 2"}},
+                    contentExpanded=[{"type": "paragraph", "text": "A pregame matchup. " * 30},
+                                     {"type": "nba/standings", "text": "live scores"}])
+
+        def record():
+            props = {"props": {"pageProps": {"pageObject": item}}}
+            raw = ('<script id="__NEXT_DATA__">' + json.dumps(props) + '</script>').encode()
+            return articles.article_record("BOS", url, raw, games, notes.records_before(games), 60)
+
+        self.assertEqual(record()["game_id"], "g2")
+        self.assertNotIn("live scores", record()["text"])
+        item["modified"] = "2026-11-03T22:00:01Z"
+        self.assertIsNone(record())
+        item["modified"] = item["date"]
+        item["title"] = "11/1 Game Preview: Celtics at Knicks"
+        self.assertIsNone(record())
+
+    def test_game_notes_section_stops_at_end_of_list(self):
+        blocks = [{"type": "heading", "text": "Noteworthy"},
+                  {"type": "list", "html": "<ul><li>" + "Three-point defense " * 12 + "</li></ul>"},
+                  {"type": "heading", "text": "Broadcast information"},
+                  {"type": "paragraph", "text": "Buy tickets"}]
+        genre, body = articles.article_body("IND", {"title": "Game Preview", "contentExpanded": blocks})
+        self.assertEqual(genre, "notes_section")
+        self.assertIn("Three-point defense", body)
+        self.assertNotIn("Buy tickets", body)
+
     def test_scheduled_pass_uses_eastern_date_and_retries_only_unfinished_prior_slates(self):
         with tempfile.TemporaryDirectory() as staging:
             directory = Path(staging)

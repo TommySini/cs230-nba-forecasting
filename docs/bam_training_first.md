@@ -161,7 +161,7 @@ and released data intact. Run `.venv/bin/python scripts/capture_pregame_notes.py
 before games reach tipoff minus 60 minutes. The capture stages team PDFs and
 schedule evidence in `data/supplements/prospective_notes/YYYY-MM-DD/`. Its
 manifest records the URL, receipt time, checksum, page count and header check.
-The local Paradev job runs the same script with `--scheduled-pass` at 10:10 a.m.,
+For Clippers games, capture also checks the named team PDFs in the public game folder when the rolling links fail to match. The local Paradev job runs the same script with `--scheduled-pass` at 10:10 a.m.,
 2:10 p.m., 5:10 p.m., and 8:10 p.m. Eastern each day while the Mac and workspace
 are available. It retries the current slate and collects final scores for unfinished
 prior slates.
@@ -180,16 +180,29 @@ records each page's publisher, original PDF checksum, page number and extraction
 method. The final scoreboard and outcomes are scoring inputs only. Forecasts
 first generated after the games count as retrospective.
 
-For a retrospective dry run on completed 2026–27 games, the [recent notes manifest](../data/supplements/recent_notes/manifest.json)
-lists both teams’ full packets, their publisher or archive timestamps, and each
-game’s prediction cutoff. The separate `outcomes.jsonl` contains all 303 regular-season
-finals through November 30, 2026, including games with no paired notes. Join by game ID
-for scoring after predictions are saved. Verify the manifest against the PDFs and
-scoreboards with `scripts/capture_pregame_notes.py --validate-recent`. Record these
-runs as backtests. December 1 and December 2 pregame captures live in their respective
-prospective slate directories. `pending.jsonl` indexes verified single-team packets for
-future pairing. `archive_retry.jsonl` identifies indexed archive captures still awaiting
-replay. Neither file contributes games to the paired evaluation count.
+For completed 2026–27 games the local supplement keeps paired retrospective PDFs in
+`recent_notes/manifest.json`, single-team PDFs in `pending.jsonl`, and official team-site
+articles in `articles.jsonl`. Paths are under `data/supplements/`. The season-wide
+`outcomes.jsonl` contains the final scores separately. Match records by ESPN game ID.
+The [coverage index](../data/supplements/recent_notes/coverage.csv) combines reviewed
+prospective captures and retrospective sources. Each CSV row is a completed game,
+including games with no text. PDF paths are relative to `data/supplements/`.
+Article URLs select the corresponding clean text in `articles.jsonl`. If a team
+has several articles, the CSV prefers dedicated notes, then notes sections, then a preview.
+
+Extend the scoreboards through a completed Eastern date and search all 30 team sites
+with the first two commands. The last two commands validate the selected sources
+offline and regenerate the game index. For prospective slate checks use the dated
+validation command above. The PDF search also used the Clippers’ public game folders,
+archived rolling PDFs, direct team files and cover review. The team search audit lists
+those sources and unresolved access limits. [Coverage and provenance](../reports/data.md#202627-game-notes-through-december-3)
+
+```bash
+.venv/bin/python scripts/capture_pregame_notes.py --recent-finals-through 2026-12-03
+.venv/bin/python scripts/collect_recent_articles.py
+.venv/bin/python scripts/capture_pregame_notes.py --validate-recent
+.venv/bin/python scripts/capture_pregame_notes.py --write-coverage
+```
 
 ## Execution status and spending
 
