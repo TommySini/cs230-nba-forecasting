@@ -1025,6 +1025,79 @@ def _initialization_comparison(x, z, target, dev_outcomes, first, away_weight):
     return rows
 
 
+def _size_curves(x, z, target, dev_outcomes, first, *, widths=None, fit_target=None):
+    """Stop each ensemble after eight checks without a material DEV improvement."""
+    import numpy as np
+
+    results = []
+    if widths is None:
+        widths = (4, 6, 8, 16) if first == 4 else (4, 8, 12, 16, 32)
+    for width in widths:
+        steps = range(10, 1201, 10)
+        members = [_head_checkpoints(None, x, 0., target if fit_target is None else fit_target, architecture=(width, 4, 0.),
+                                     seed=seed, steps=steps, random_output=True)
+                   for seed in range(230, 240)]
+        curve = []
+        anchor = best = float('inf')
+        for step in steps:
+            heads = [next(member)[1] for member in members]
+            train, dev = (np.mean([_head_probs(head, (values, 0.)) for head in heads], axis=0)
+                          for values in (x, z))
+            train_brier = float(np.mean((train - target.numpy()) ** 2))
+            dev_brier = float(np.mean((dev - dev_outcomes) ** 2))
+            curve.append([step, train_brier, dev_brier])
+            if dev_brier < best:
+                best, best_predictions = dev_brier, dev.tolist()
+            if dev_brier < anchor - .0005:
+                anchor, last_improvement = dev_brier, step
+            if step - last_improvement >= 80:
+                break
+        results.append({'widths': [x.shape[1], width, 4, 1],
+                        'parameters': sum(p.numel() for p in heads[0].parameters()),
+                        'curve': curve, 'dev_predictions': best_predictions, 'selected': min(curve, key=lambda row: row[2]),
+                        'stopped': step, 'reason': 'patience' if step - last_improvement >= 80 else 'cap'})
+    return results
+
+
+def _boosting_prior_comparison(inputs, rows, outcomes):
+    """Learn a correction to the frozen historical forecast with each selected head."""
+    import numpy as np
+    import torch
+
+    splits = ('train', 'dev')
+    priors = {s: torch.tensor(_offset(rows[s]), dtype=torch.float32) for s in splits}
+    labels = {s: np.asarray(outcomes[s], dtype=float) for s in splits}
+    target = torch.tensor(labels['train'], dtype=torch.float32)
+    baseline = {s: np.array([r['p_boost'] for r in rows[s]]) for s in splits}
+    initial = [0] + [float(np.mean((baseline[s] - labels[s]) ** 2)) for s in splits]
+    result = {'boosting': initial, 'dev_ids': [r['game_id'] for r in rows['dev']],
+              'dev_prior': baseline['dev'].tolist(), 'arms': {}}
+    for name, first in [('stats', 16), ('combined', 6)]:
+        steps = range(10, 1201, 10)
+        members = [_head_checkpoints(None, inputs['train'][name], priors['train'], target,
+                                     architecture=(first, 4, 0.), seed=seed, steps=steps)
+                   for seed in range(230, 240)]
+        curve = [initial]
+        best = initial
+        predictions = baseline['dev'].tolist()
+        anchor, last = initial[2], 0
+        for step in steps:
+            heads = [next(member)[1] for member in members]
+            forecasts = {s: np.mean([_head_probs(h, (inputs[s][name], priors[s])) for h in heads],
+                                    axis=0) for s in splits}
+            point = [step] + [float(np.mean((forecasts[s] - labels[s]) ** 2)) for s in splits]
+            curve.append(point)
+            if point[2] < best[2]:
+                best, predictions = point, forecasts['dev'].tolist()
+            if point[2] < anchor - .0005:
+                anchor, last = point[2], step
+            if step - last >= 80:
+                break
+        result['arms'][name] = {'widths': [inputs['train'][name].shape[1], first, 4, 1],
+                                'selected': best, 'curve': curve, 'dev_predictions': predictions}
+    return result
+
+
 def matched_report_heads(root, config):
     """Compare raw statistics, PCA report scores, and their union on identical DEV games."""
     import numpy as np
@@ -1047,7 +1120,7 @@ def matched_report_heads(root, config):
         vectors[split] = cached_report_vectors(root, config, group).astype(np.float64)
     if set(ids['train']) & set(ids['dev']):
         raise ValueError('Overlapping TRAIN and DEV games')
-    pca = PCA(n_components=256, svd_solver='full').fit(vectors['train'])
+    pca = PCA(n_components=252, svd_solver='full').fit(vectors['train'])
     result = {'train_variance_retained': float(pca.explained_variance_ratio_.sum()),
               'dev_ids': ids['dev'], 'arms': {}}
     stats_scaler, report_scaler = StandardScaler(), StandardScaler()
@@ -1068,10 +1141,35 @@ def matched_report_heads(root, config):
         inputs[split] = {name: torch.tensor(values, dtype=torch.float32) for name, values in
                          [('stats', stats), ('reports', reports), ('combined', np.column_stack((stats, reports)))]}
 
+    if config.get('boosting_prior_comparison'):
+        return _boosting_prior_comparison(inputs, rows, outcomes)
+
     target = torch.tensor(outcomes['train'], dtype=torch.float32)
+    if 'boosting_target_weight' in config or 'boosting_target_weights' in config:
+        if 'boosting_target_weights' in config:
+            weights = config['boosting_target_weights']
+            candidates = [(str(w), w) for w in weights]
+            result['boosting_target_weights'] = weights
+        else:
+            weight = config['boosting_target_weight']
+            candidates = [('control', 0.), ('smoothed', weight)]
+            result['boosting_target_weight'] = weight
+        if not candidates or any(not 0 <= w <= 1 for _, w in candidates):
+            raise ValueError('Boosting target weights must fall in [0, 1]')
+        probabilities = torch.tensor([r['p_boost'] for r in rows['train']], dtype=target.dtype)
+        for name, width in [('stats', 16), ('combined', 6)]:
+            for label, fraction in candidates:
+                soft_target = (1 - fraction) * target + fraction * probabilities
+                result['arms'][name + '_' + label], = _size_curves(
+                    inputs['train'][name], inputs['dev'][name], target, outcomes['dev'], width,
+                    widths=(width,), fit_target=soft_target)
+        return result
     for name, first in [('stats', 8), ('reports', 8), ('combined', 4)]:
         runs = []
         x, z = inputs['train'][name], inputs['dev'][name]
+        if config.get('size_curves'):
+            result['arms'][name] = _size_curves(x, z, target, outcomes['dev'], first)
+            continue
         if 'initialization_away_weight' in config:
             result['arms'][name] = _initialization_comparison(
                 x, z, target, outcomes['dev'], first, config['initialization_away_weight'])

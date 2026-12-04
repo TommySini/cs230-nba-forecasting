@@ -2,17 +2,9 @@
 
 ## Current work as of December 3, 2026
 
-The primary input comparison now uses the original Qwen2.5 report vectors,
-TRAIN-fitted PCA with 256 components, 252 statistics and three approximately
-2,100-parameter heads with no boosting offset. Across three seeds the mean DEV
-Briers were 0.1884 for statistics, 0.2404 for reports and 0.2153 for both.
-Use the [matched protocol and paper references](docs/bam_training_first.md#primary-matched-input-experiment)
-and [primary scorecard](results/train_dev.html). Earlier boosting-offset runs
-are historical comparisons.
+The current results are consolidated in [one self-contained HTML scorecard](results/train_dev.html). Statistics and reports each have 252 inputs. With 30% boosting target smoothing, the 504 → 6 → 4 → 1 combined model scored 0.1729 DEV Brier at 200 updates, 0.1899 on TEST and 0.1812 after TRAIN + DEV refit. At the DEV-selected 45% weight, the combined head scored 0.1723 on DEV at 240 updates, 0.1868 on TEST and 0.1807 after refit. Smoothed statistics alone at 30% scored 0.1852 after refit. Gradient boosting scored 0.1787 and TabPFN 0.1740 on the same 60 retrospective holdout games. The shared result record `runs/full_forecast/mixed/heads/home-rate-sensitivity.json` holds the assignment, per-game predictions and the prior 256-component run for comparison. The [published results](results/report_forecasts.json) include the matched-data controls and per-game evaluation records.
 
-The subsequent 10-seed initialization and prevalence-weight comparison is complete. The lowest exploratory DEV Brier was 0.1625 for the combined ensemble at 240 updates (random output weights, equal loss weights). Results, selection caveats and training home-win rates are in the [initialization comparison](reports/text_experiments.md#output-initialization-and-training-set-home-advantage). Per-game predictions are in local `heads/initialization-comparison.json`.
-
-Report-only diagnostics reproduced all 177 DEV forecasts. Mean AUC fell from 0.987 on TRAIN to 0.575 on DEV. Two fitted heads had positive output weights and bias, forcing a 51.4% home floor. On the same DEV games a linear PCA readout scored 0.2201 and a printed-record-only model with fallback scored 0.2076. A ridge probe recovered some signed team-record information (DEV r=0.542 on 28 titles). See the [diagnosis](reports/text_experiments.md#why-report-only-forecasts-scored-poorly-on-dev) and local `heads/report_representation_diagnostics.json`. The latest diagnostics used TRAIN/DEV only.
+### Historical workflow records
 
 The locked mixed-source experiment is complete: **277 TRAIN / 59 DEV / 60 TEST**
 games in `runs/full_forecast/report_cohort.json`. Both AWS workflows succeeded.

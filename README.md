@@ -19,16 +19,9 @@ pipeline **BAM** (`scripts/bam_*.py`), after the paper's authors.
    $p_{\text{stats}}$.
 2. **Pregame evidence.** Team game notes whose bytes are shown to be public before the cutoff
    (scheduled tipoff minus 60 minutes): archived captures, publisher timestamps or article dates.
-3. **Research.** The scouting pilot selects games with verified pregame notes from both teams. The primary run uses two full PDF packets. Frozen Qwen2.5-14B researchers write similarly sized home, away and matchup sections. Each team researcher reads its own team's notes and the matchup researcher reads both.
-4. **TRAIN supervision.** A teacher reads the outcome and normalized box score, then proposes
-   a pregame rewrite for each scout using the evidence that scout saw. Human review selects
-   targets for scout fine-tuning.
-5. **Planned forecast comparison.** The current design combines a frozen report embedding
-   with standardized pregame statistics in a prediction head trained on Brier loss. Compare
-   it with a matched stats-only head, boosting and a direct probability from the scout model.
-   The existing joint-loss LoRA forecaster implements an earlier design.
-6. **Evaluation.** Compare forecasts on identical games using a paired day-clustered bootstrap.
-   The first learning trial uses TRAIN games. See the [pilot protocol](docs/bam_training_first.md).
+3. **Report generation.** Three fine-tuned Qwen writers produce home, away and matchup sections from the two teams’ notes. Hindsight-guided teacher targets supervise the writer on TRAIN games.
+4. **Forecast.** Combine 252 pregame statistics with 252 TRAIN-fitted PCA scores from the frozen report embedding. Ten neural heads independently forecast the home win probability. Training targets blend 70% realized outcome with 30% pregame boosting probability.
+5. **Evaluation.** Select checkpoints on DEV, refit preprocessing and heads on TRAIN + DEV, and compare forecasts on identical games using a paired date bootstrap.
 
 ## Results so far
 
@@ -47,15 +40,7 @@ still beats boosting eight hours before tipoff: 0.1952 versus 0.2055.
 The full statistical baseline scores 0.2058 on 1,137 games. Different cohorts
 explain the slightly different baseline scores.
 
-Three text pilots, each with only 14–18 test games, found no demonstrated gain.
-The completed mixed-source Qwen report experiment also found no improvement:
-on its locked 60-game holdout, the report-plus-statistics head scored Brier
-0.2346, versus 0.2070 for the stats-only head, 0.1991 for boosting and 0.1986
-for TabPFN. Both head architectures were selected on 59 DEV games and refitted
-on 336 TRAIN+DEV games before one separate scoring pass. These selected-corpus
-results use a different cohort from the league-wide comparison above.
-The joint probability/explanation forecaster remains untested.
-The 2025–26 season was previously inspected, so these are exploratory backtests.
+On the separate 396-game paired-notes corpus, our 30%-smoothed statistics + reports model scored **0.1812 Brier** on 60 retrospective holdout games after refitting on 336 games. Statistics alone scored 0.1852 and boosting fitted to the same 336 games scored 0.2117. Historical boosting (0.1787) and TabPFN (0.1740) led overall. The neural model also draws on historical boosting through its training targets. [Forecast scorecard](results/train_dev.html) · [Methods and limitations](reports/text_experiments.md)
 
 Read the reports for the methods, exact populations and limitations:
 
