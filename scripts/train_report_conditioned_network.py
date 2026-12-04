@@ -102,7 +102,10 @@ def train(
     if not 0 <= smoothing <= 1 or not 1 <= report_components <= 252 or not anchor_penalty >= 0:
         raise ValueError("Invalid adapter training settings")
     ss = StandardScaler().fit(inputs["train_x"])
-    pca = PCA(n_components=252, svd_solver="full").fit(inputs["train_v"].astype(float))
+    pca_width = min(252, len(inputs["train_v"]) - 1)
+    if report_components > pca_width:
+        raise ValueError("Too few training reports for the requested PCA components")
+    pca = PCA(n_components=pca_width, svd_solver="full").fit(inputs["train_v"].astype(float))
     rs = StandardScaler().fit(pca.transform(inputs["train_v"].astype(float)))
     x, v, mask = {}, {}, {}
     splits = ("train", "dev") if dev_only else ("train", "dev", "test")
@@ -117,6 +120,8 @@ def train(
             dtype=torch.float32,
         )
         v[k][:, report_components:] = 0
+        if pca_width < 252:
+            v[k] = nn.functional.pad(v[k], (0, 252 - pca_width))
         mask[k] = inputs[k + "_mask"]
     y = torch.from_numpy(inputs["train_y"])
     paired = x["train"][mask["train"]]
@@ -384,6 +389,7 @@ if __name__ == "__main__":
     weighted = commands.add_parser("fit-market-weighted")
     for field in ("inputs", "dev_labels", "priors", "cohort", "output", "checkpoint"):
         weighted.add_argument(field, type=Path)
+    weighted.add_argument("--report-selection", type=Path, help="Boolean selection within each split’s ordered report pairs")
     weighted.add_argument("--mixed-weight", type=float, required=True)
     refit = commands.add_parser("refit-market")
     for field in ("inputs", "dev_labels", "priors", "dev_market", "output", "checkpoint"):
@@ -418,6 +424,21 @@ if __name__ == "__main__":
                     raise ValueError("Historical prices belong to a different input bundle")
                 if args.command == "fit-market-weighted":
                     np.testing.assert_array_equal(priors["game_ids"], data["train_ids"])
+                    if args.report_selection:
+                        selection = json.loads(args.report_selection.read_bytes())
+                        if selection["inputs_sha256"] != str(priors["inputs_sha256"]):
+                            raise ValueError("Report selection belongs to different games")
+                        data = dict(data)
+                        for split in ("train", "dev", "test"):
+                            mask = data[split + "_mask"].copy()
+                            keep = np.asarray(selection[split])
+                            if keep.dtype != bool or keep.shape != (int(mask.sum()),):
+                                raise ValueError("Expected one selection flag per report pair")
+                            data[split + "_v"] = data[split + "_v"][keep]
+                            mask[mask] = keep
+                            data[split + "_mask"] = mask
+                            if split == "train":
+                                data["train_prior"] = data["train_prior"][keep]
                     formats = {r["game_id"]: r["home_format"] != r["away_format"]
                                for r in json.loads(args.cohort.read_bytes())}
                     mixed = [formats[g] for g in data["train_ids"][data["train_mask"]]]

@@ -2,6 +2,8 @@
 
 ## Current work as of December 4, 2026
 
+The PDF-only adapter experiment is in report_conditioned_network.pdf_only and the TRAIN/DEV scorecard. It uses 209 paired TRAIN games, 32 paired DEV games and 51 paired TEST games. Comparators use the same PDF-only inference rule.
+
 The chronological training cohort now includes all 334 historical report pairs and 14,404 statistics games. The current scorecard compares uniform and 1.25× mixed-format weighting. For holdout predictions and the matched boosting baseline see report_conditioned_network.chronological_mixed_weighting in the results record.
 
 Mixed-format weighting is recorded in report_conditioned_network.mixed_format_weighting. At 1.25×, paired DEV Brier improved from 0.19104 to 0.19004 overall and worsened from 0.19674 to 0.19804 on the 25 mixed-format games. Keep uniform weighting as the default.
