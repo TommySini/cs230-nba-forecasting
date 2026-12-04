@@ -41,9 +41,9 @@ def predict(model, stats, reports=None):
         return model(stats, reports).numpy()
 
 
-def statistics_epochs(model, stats, outcomes):
+def statistics_epochs(model, stats, outcomes, epochs=16):
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.01)
-    for epoch in range(1, 17):
+    for epoch in range(1, epochs + 1):
         model.train()
         for batch in torch.randperm(len(outcomes)).split(256):
             optimizer.zero_grad()
@@ -87,7 +87,7 @@ def fine_tune_reports(model, stats, reports, target, learning_rate):
 
 
 def train(
-    inputs, dev_labels, checkpoint_path, pretrained_checkpoint=None, dev_only=False
+    inputs, dev_labels, checkpoint_path, pretrained_checkpoint=None, dev_only=False, epochs=16
 ):
     ss = StandardScaler().fit(inputs["train_x"])
     pca = PCA(n_components=252, svd_solver="full").fit(inputs["train_v"].astype(float))
@@ -119,7 +119,7 @@ def train(
         torch.manual_seed(seed)
         model = Forecaster()
         if saved is None:
-            for _ in statistics_epochs(model, x["train"], y):
+            for _ in statistics_epochs(model, x["train"], y, epochs):
                 pass
         else:
             model.load_state_dict(saved["pretrained"][index])
@@ -300,6 +300,7 @@ if __name__ == "__main__":
         type=Path,
         help="Reuse the original statistics ensemble",
     )
+    fit.add_argument("--epochs", type=int, choices=range(1, 17), default=16)
     fit.add_argument("--dev-only", action="store_true")
     args = parser.parse_args()
     if args.command == "prepare":
@@ -311,6 +312,6 @@ if __name__ == "__main__":
             result = statistics_curve(data, dev_labels)
         else:
             result = train(
-                data, dev_labels, args.checkpoint, args.pretrained_checkpoint, args.dev_only
+                data, dev_labels, args.checkpoint, args.pretrained_checkpoint, args.dev_only, args.epochs
             )
     args.output.write_text(json.dumps(result, allow_nan=False))
