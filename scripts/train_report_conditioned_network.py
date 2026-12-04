@@ -96,7 +96,7 @@ def fine_tune_reports(model, stats, reports, target, learning_rate, anchor_penal
 
 def train(
     inputs, dev_labels, checkpoint_path, pretrained_checkpoint=None, dev_only=False, epochs=16,
-    *, smoothing=0.3, report_components=252, anchor_penalty=0.0, widths=(128, 32), supervision=None
+    *, smoothing=0.3, report_components=252, anchor_penalty=0.0, widths=(128, 32), supervision=None, fixed_adapter=None
 ):
     if not 0 <= smoothing <= 1 or not 1 <= report_components <= 252 or not anchor_penalty >= 0:
         raise ValueError("Invalid adapter training settings")
@@ -105,6 +105,8 @@ def train(
     rs = StandardScaler().fit(pca.transform(inputs["train_v"].astype(float)))
     x, v, mask = {}, {}, {}
     splits = ("train", "dev") if dev_only else ("train", "dev", "test")
+    if fixed_adapter is not None:
+        splits = ("train", "test")
     for k in splits:
         x[k] = torch.tensor(
             np.nan_to_num(ss.transform(inputs[k + "_x"])), dtype=torch.float32
@@ -117,7 +119,6 @@ def train(
         mask[k] = inputs[k + "_mask"]
     y = torch.from_numpy(inputs["train_y"])
     paired = x["train"][mask["train"]]
-    target = (1 - smoothing) * y[mask["train"]] + smoothing * torch.from_numpy(inputs["train_prior"])
     statistics_target = y
     if supervision is not None:
         if pretrained_checkpoint is not None:
@@ -126,6 +127,8 @@ def train(
         if statistics_target.shape != y.shape or not torch.all((statistics_target >= 0) & (statistics_target <= 1)):
             raise ValueError("Expected one bounded training target per game")
         target = statistics_target[mask["train"]]
+    else:
+        target = (1 - smoothing) * y[mask["train"]] + smoothing * torch.from_numpy(inputs["train_prior"])
     originals = []
     saved = None
     if pretrained_checkpoint is not None:
@@ -151,29 +154,37 @@ def train(
         )
 
     curves = {}
-    best = float("inf")
-    for rate in (0.0001, 0.001):
-        models = copy.deepcopy(originals)
-        updates = [
-            fine_tune_reports(m, paired, v["train"], target, rate, anchor_penalty) for m in models
-        ]
-        curve = []
-        while True:
-            train_probs = ensemble(models, paired, v["train"])
-            dev_probs = ensemble(models, x["dev"][mask["dev"]], v["dev"])
-            tr = float(np.mean((train_probs - y[mask["train"]].numpy()) ** 2))
-            dv = float(np.mean((dev_probs - dev_labels[mask["dev"]]) ** 2))
-            if not np.isfinite([tr, dv]).all():
-                raise ValueError("Nonfinite learning curve")
-            curve.append([len(curve), tr, dv])
-            if dv < best:
-                best, selected, selected_rate = dv, len(curve) - 1, rate
-                winner = copy.deepcopy(models)
-            if len(curve) > 1 and dv > curve[-2][2]:
-                break
-            for update in updates:
-                next(update)
-        curves[rate] = curve
+    if fixed_adapter is not None:
+        selected, selected_rate = fixed_adapter
+        winner = copy.deepcopy(originals)
+        for model in winner:
+            updates = fine_tune_reports(model, paired, v["train"], target, selected_rate, anchor_penalty)
+            for _ in range(selected):
+                next(updates)
+    else:
+        best = float("inf")
+        for rate in (0.0001, 0.001):
+            models = copy.deepcopy(originals)
+            updates = [
+                fine_tune_reports(m, paired, v["train"], target, rate, anchor_penalty) for m in models
+            ]
+            curve = []
+            while True:
+                train_probs = ensemble(models, paired, v["train"])
+                dev_probs = ensemble(models, x["dev"][mask["dev"]], v["dev"])
+                tr = float(np.mean((train_probs - y[mask["train"]].numpy()) ** 2))
+                dv = float(np.mean((dev_probs - dev_labels[mask["dev"]]) ** 2))
+                if not np.isfinite([tr, dv]).all():
+                    raise ValueError("Nonfinite learning curve")
+                curve.append([len(curve), tr, dv])
+                if dv < best:
+                    best, selected, selected_rate = dv, len(curve) - 1, rate
+                    winner = copy.deepcopy(models)
+                if len(curve) > 1 and dv > curve[-2][2]:
+                    break
+                for update in updates:
+                    next(update)
+            curves[rate] = curve
     results = {}
     for k in splits:
         off = ensemble(winner, x[k])
@@ -213,6 +224,24 @@ def train(
         "paired_dev_curve": curves,
         "predictions": results,
     }
+
+
+def refit_market(inputs, dev_labels, priors, dev_market, checkpoint, updates, rate):
+    merged = {k: inputs[k] for k in ("test_x", "test_mask", "test_v")}
+    for key in ("x", "mask", "v"):
+        merged["train_" + key] = np.concatenate([inputs["train_" + key], inputs["dev_" + key]])
+    outcomes = np.concatenate([inputs["train_y"], dev_labels.astype(np.float32)])
+    merged["train_y"] = outcomes
+    market = np.concatenate([priors["market"], dev_market])
+    matched = np.isfinite(market) & np.r_[np.isfinite(priors["boosting"]), np.ones(len(dev_market), bool)]
+    target = outcomes.copy()
+    target[matched] = 0.7 * outcomes[matched] + 0.3 * market[matched]
+    result = train(merged, None, checkpoint, epochs=2, widths=(64, 16), report_components=128,
+                   supervision=target, fixed_adapter=(updates, rate))
+    state = torch.load(checkpoint, weights_only=True)
+    state["supervision"] = "market"
+    torch.save(state, checkpoint)
+    return result["predictions"]
 
 
 def compare_market_targets(inputs, dev_labels, priors, checkpoint):
@@ -350,6 +379,11 @@ if __name__ == "__main__":
     comparison = commands.add_parser("compare-market-targets")
     for field in ("inputs", "dev_labels", "priors", "output", "checkpoint"):
         comparison.add_argument(field, type=Path)
+    refit = commands.add_parser("refit-market")
+    for field in ("inputs", "dev_labels", "priors", "dev_market", "output", "checkpoint"):
+        refit.add_argument(field, type=Path)
+    refit.add_argument("--updates", type=int, required=True)
+    refit.add_argument("--rate", type=float, required=True)
     fit = commands.add_parser("fit")
     fit.add_argument("inputs", type=Path)
     fit.add_argument("dev_labels", type=Path)
@@ -372,11 +406,15 @@ if __name__ == "__main__":
         raise SystemExit(0)
     with np.load(args.inputs, allow_pickle=False) as data:
         dev_labels = np.array(json.loads(args.dev_labels.read_bytes()))
-        if args.command == "compare-market-targets":
+        if args.command in ("compare-market-targets", "refit-market"):
             with np.load(args.priors, allow_pickle=False) as priors:
                 if str(priors["inputs_sha256"]) != hashlib.sha256(args.inputs.read_bytes()).hexdigest():
                     raise ValueError("Historical prices belong to a different input bundle")
-                result = compare_market_targets(data, dev_labels, priors, args.checkpoint)
+                if args.command == "refit-market":
+                    result = refit_market(data, dev_labels, priors, np.load(args.dev_market), args.checkpoint,
+                                          args.updates, args.rate)
+                else:
+                    result = compare_market_targets(data, dev_labels, priors, args.checkpoint)
         elif args.command == "statistics-curve":
             result = statistics_curve(data, dev_labels)
         else:

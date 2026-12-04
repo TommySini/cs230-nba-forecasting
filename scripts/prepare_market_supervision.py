@@ -29,23 +29,7 @@ def implied(american):
     return 100 / (100 + odds) if odds > 0 else -odds / (100 - odds)
 
 
-def prepare(raw, inputs_path, directory):
-    directory.mkdir(parents=True, exist_ok=True)
-    excluded = set(
-        json.loads(
-            (ROOT / "runs/full_forecast/mixed/boosting/inputs.json").read_bytes()
-        )["excluded_season_train_ids"]
-    )
-    games = sorted(
-        (
-            g
-            for g in Dataset(ROOT, ROOT / "data/processed").history(
-                seasons=range(2012, 2024)
-            )
-            if g["game_id"] not in excluded
-        ),
-        key=lambda g: (g["scheduled_start_utc"], g["game_id"]),
-    )
+def cutoff_quotes(raw, games):
     urls = {
         f"https://www.teamrankings.com/nba/matchup/{slug(g['away_team'])}-{slug(g['home_team'])}-{g['game_date_et']}/money-line-movement": g
         for g in games
@@ -91,6 +75,27 @@ def prepare(raw, inputs_path, directory):
                 conflict=False,
             )
     latest = {k: v for k, v in latest.items() if not v["conflict"]}
+    return latest
+
+
+def prepare(raw, inputs_path, directory):
+    directory.mkdir(parents=True, exist_ok=True)
+    excluded = set(
+        json.loads(
+            (ROOT / "runs/full_forecast/mixed/boosting/inputs.json").read_bytes()
+        )["excluded_season_train_ids"]
+    )
+    games = sorted(
+        (
+            g
+            for g in Dataset(ROOT, ROOT / "data/processed").history(
+                seasons=range(2012, 2024)
+            )
+            if g["game_id"] not in excluded
+        ),
+        key=lambda g: (g["scheduled_start_utc"], g["game_id"]),
+    )
+    latest = cutoff_quotes(raw, games)
     boost_path = ROOT / "data/processed/gradient_boosting/predictions.jsonl"
     with boost_path.open() as stream:
         prior = {
@@ -144,9 +149,24 @@ def prepare(raw, inputs_path, directory):
     return meta
 
 
+def prepare_refit_prices(raw, scoring, output):
+    games = sorted(
+        Dataset(ROOT, ROOT / "data/processed").history(seasons=[2024, 2025]),
+        key=lambda g: (g["scheduled_start_utc"], g["game_id"]),
+    )
+    ids = [g["game_id"] for g in games]
+    if ids != [g["id"] for g in json.loads(scoring.read_bytes())["dev"]]:
+        raise ValueError("DEV schedule ordering differs from the forecasting inputs")
+    quotes = cutoff_quotes(raw, games)
+    np.save(output, np.array([quotes[i]["probability"] if i in quotes else np.nan for i in ids], dtype=np.float32))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("raw", "inputs", "directory"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--refit-scoring", type=Path, help="Also align DEV markets for the final refit")
     args = parser.parse_args()
     print(prepare(args.raw, args.inputs, args.directory))
+    if args.refit_scoring:
+        prepare_refit_prices(args.raw, args.refit_scoring, args.directory / "dev_market.npy")
