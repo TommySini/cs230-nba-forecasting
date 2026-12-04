@@ -41,7 +41,22 @@ def predict(model, stats, reports=None):
         return model(stats, reports).numpy()
 
 
-def train(inputs, dev_labels, checkpoint_path):
+def fine_tune_reports(model, stats, reports, target, checkpoints):
+    model.statistics.requires_grad_(False)
+    model.output.requires_grad_(False)
+    model.eval()  # Keep dropout in the frozen statistics network disabled.
+    optimizer = torch.optim.AdamW(
+        model.condition.parameters(), lr=0.001, weight_decay=0.01
+    )
+    for step in range(1, max(checkpoints) + 1):
+        optimizer.zero_grad()
+        (model(stats, reports) - target).square().mean().backward()
+        optimizer.step()
+        if step in checkpoints:
+            yield step, copy.deepcopy(model)
+
+
+def train(inputs, dev_labels, checkpoint_path, pretrained_checkpoint=None):
     ss = StandardScaler().fit(inputs["train_x"])
     pca = PCA(n_components=252, svd_solver="full").fit(inputs["train_v"].astype(float))
     rs = StandardScaler().fit(pca.transform(inputs["train_v"].astype(float)))
@@ -61,36 +76,31 @@ def train(inputs, dev_labels, checkpoint_path):
     checkpoints = (40, 80, 120)
     by_step = {n: [] for n in checkpoints}
     originals = []
-    for seed in range(230, 235):
+    saved = None
+    if pretrained_checkpoint is not None:
+        saved = torch.load(pretrained_checkpoint, weights_only=True, map_location="cpu")
+        if saved["seeds"] != list(range(230, 235)):
+            raise ValueError("Unexpected pretrained ensemble seeds")
+        np.testing.assert_array_equal(saved["statistics_mean"].numpy(), ss.mean_)
+        np.testing.assert_array_equal(saved["statistics_scale"].numpy(), ss.scale_)
+
+    for index, seed in enumerate(range(230, 235)):
         torch.manual_seed(seed)
         model = Forecaster()
-        opt = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.01)
-        for _ in range(16):
-            for batch in torch.randperm(len(y)).split(256):
-                opt.zero_grad()
-                (model(x["train"][batch]) - y[batch]).square().mean().backward()
-                opt.step()
+        if saved is None:
+            opt = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.01)
+            for _ in range(16):
+                for batch in torch.randperm(len(y)).split(256):
+                    opt.zero_grad()
+                    (model(x["train"][batch]) - y[batch]).square().mean().backward()
+                    opt.step()
+        else:
+            model.load_state_dict(saved["pretrained"][index])
         originals.append(copy.deepcopy(model))
-        opt = torch.optim.AdamW(
-            [
-                {"params": model.statistics.parameters()},
-                {"params": model.output.parameters()},
-                {"params": model.condition.parameters(), "lr": 0.001},
-            ],
-            lr=0.0001,
-            weight_decay=0.01,
-        )
-        for n in range(1, max(checkpoints) + 1):
-            model.train()
-            opt.zero_grad()
-            loss = (
-                (model(paired, v["train"]) - target).square().mean()
-                + (model(paired) - target).square().mean()
-            ) / 2
-            loss.backward()
-            opt.step()
-            if n in by_step:
-                by_step[n].append(copy.deepcopy(model))
+        for step, tuned in fine_tune_reports(
+            model, paired, v["train"], target, checkpoints
+        ):
+            by_step[step].append(tuned)
 
     def ensemble(models, stats, reports=None):
         return np.mean(
@@ -115,8 +125,10 @@ def train(inputs, dev_labels, checkpoint_path):
         off = ensemble(by_step[selected], x[k])
         on = off.copy()
         on[mask[k]] = ensemble(by_step[selected], x[k][mask[k]], v[k])
+        pretrained = ensemble(originals, x[k])
+        np.testing.assert_array_equal(off, pretrained)
         results[k] = {
-            "pretrained": ensemble(originals, x[k]).tolist(),
+            "pretrained": pretrained.tolist(),
             "reports_off": off.tolist(),
             "available_reports": on.tolist(),
         }
@@ -243,12 +255,20 @@ if __name__ == "__main__":
     fit.add_argument("dev_labels", type=Path)
     fit.add_argument("output", type=Path)
     fit.add_argument("checkpoint", type=Path)
+    fit.add_argument(
+        "--pretrained-checkpoint",
+        type=Path,
+        help="Reuse the original statistics ensemble",
+    )
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.directory)
         raise SystemExit(0)
     with np.load(args.inputs, allow_pickle=False) as data:
         result = train(
-            data, np.array(json.loads(args.dev_labels.read_bytes())), args.checkpoint
+            data,
+            np.array(json.loads(args.dev_labels.read_bytes())),
+            args.checkpoint,
+            args.pretrained_checkpoint,
         )
     args.output.write_text(json.dumps(result, allow_nan=False))
