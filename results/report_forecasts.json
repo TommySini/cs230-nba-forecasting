@@ -63612,7 +63612,392 @@
    "interval_vs_reference": [
     -0.00861020370639068,
     0.005168412880525355
-   ]
+   ],
+   "paired_holdout": {
+    "n": 59,
+    "metrics": {
+     "statistics_reports": {
+      "brier": 0.22563042915819578,
+      "correct": 38
+     },
+     "statistics": {
+      "brier": 0.22482539117306402,
+      "correct": 35
+     },
+     "boosting": {
+      "brier": 0.22803927742507782,
+      "correct": 36
+     }
+    },
+    "reports_minus_comparator": {
+     "statistics": [
+      0.0008050379851317156,
+      -0.0124848877262874,
+      0.01969590604047726
+     ],
+     "boosting": [
+      -0.002408848266882047,
+      -0.022073249712090365,
+      0.025133602314617007
+     ]
+    },
+    "predictions": [
+     {
+      "id": "espn:401909842",
+      "statistics_reports": 0.6771902799606323,
+      "statistics": 0.6397390604019165,
+      "boosting": 0.6249775251293506
+     },
+     {
+      "id": "espn:401909851",
+      "statistics_reports": 0.6876736164093018,
+      "statistics": 0.592036759853363,
+      "boosting": 0.45797208135926926
+     },
+     {
+      "id": "espn:401909854",
+      "statistics_reports": 0.5220223009586334,
+      "statistics": 0.5806602835655212,
+      "boosting": 0.5930619491401313
+     },
+     {
+      "id": "espn:401909892",
+      "statistics_reports": 0.49907554388046266,
+      "statistics": 0.45455784201622007,
+      "boosting": 0.45429078052837524
+     },
+     {
+      "id": "espn:401909279",
+      "statistics_reports": 0.3177187740802765,
+      "statistics": 0.39344337582588196,
+      "boosting": 0.38936338585569824
+     },
+     {
+      "id": "espn:401909284",
+      "statistics_reports": 0.7973304033279419,
+      "statistics": 0.7691173315048218,
+      "boosting": 0.7679237290301689
+     },
+     {
+      "id": "espn:401909905",
+      "statistics_reports": 0.6960960745811462,
+      "statistics": 0.7343419075012207,
+      "boosting": 0.71489056360299
+     },
+     {
+      "id": "espn:401909911",
+      "statistics_reports": 0.460059255361557,
+      "statistics": 0.33918062448501585,
+      "boosting": 0.28228869140838364
+     },
+     {
+      "id": "espn:401909920",
+      "statistics_reports": 0.43212918043136594,
+      "statistics": 0.3333490967750549,
+      "boosting": 0.31655323292066734
+     },
+     {
+      "id": "espn:401909922",
+      "statistics_reports": 0.7191298007965088,
+      "statistics": 0.6358129024505615,
+      "boosting": 0.6231580811988058
+     },
+     {
+      "id": "espn:401909935",
+      "statistics_reports": 0.3830417513847351,
+      "statistics": 0.3819297969341278,
+      "boosting": 0.32381883287964136
+     },
+     {
+      "id": "espn:401909936",
+      "statistics_reports": 0.4584327459335327,
+      "statistics": 0.4245685636997223,
+      "boosting": 0.39085048517597093
+     },
+     {
+      "id": "espn:401909289",
+      "statistics_reports": 0.5019827008247375,
+      "statistics": 0.4895959675312042,
+      "boosting": 0.4568392553772847
+     },
+     {
+      "id": "espn:401909942",
+      "statistics_reports": 0.6829434633255005,
+      "statistics": 0.7563727974891663,
+      "boosting": 0.8008019016609046
+     },
+     {
+      "id": "espn:401909950",
+      "statistics_reports": 0.5021926820278168,
+      "statistics": 0.3934746980667114,
+      "boosting": 0.3565257877921593
+     },
+     {
+      "id": "espn:401909304",
+      "statistics_reports": 0.3605009138584137,
+      "statistics": 0.34773128032684325,
+      "boosting": 0.3566633575656475
+     },
+     {
+      "id": "espn:401909987",
+      "statistics_reports": 0.6211364269256592,
+      "statistics": 0.5955721497535705,
+      "boosting": 0.567042242326286
+     },
+     {
+      "id": "espn:401910006",
+      "statistics_reports": 0.6776292443275451,
+      "statistics": 0.6656468152999878,
+      "boosting": 0.6923472760072861
+     },
+     {
+      "id": "espn:401910010",
+      "statistics_reports": 0.6220427393913269,
+      "statistics": 0.5141117870807648,
+      "boosting": 0.4359592658976247
+     },
+     {
+      "id": "espn:401910022",
+      "statistics_reports": 0.8971707105636597,
+      "statistics": 0.8685213208198548,
+      "boosting": 0.826673102821214
+     },
+     {
+      "id": "espn:401910025",
+      "statistics_reports": 0.6611267924308777,
+      "statistics": 0.6409773349761962,
+      "boosting": 0.7119923700270826
+     },
+     {
+      "id": "espn:401910035",
+      "statistics_reports": 0.3533345699310303,
+      "statistics": 0.37229655385017396,
+      "boosting": 0.3696434918386909
+     },
+     {
+      "id": "espn:401910036",
+      "statistics_reports": 0.32225002646446227,
+      "statistics": 0.25099866688251493,
+      "boosting": 0.36918063194402645
+     },
+     {
+      "id": "espn:401910037",
+      "statistics_reports": 0.6113593339920044,
+      "statistics": 0.563180661201477,
+      "boosting": 0.5817789778013359
+     },
+     {
+      "id": "espn:401910038",
+      "statistics_reports": 0.4190430521965027,
+      "statistics": 0.3506709635257721,
+      "boosting": 0.3468918729823351
+     },
+     {
+      "id": "espn:401910039",
+      "statistics_reports": 0.7750590920448304,
+      "statistics": 0.7456273794174194,
+      "boosting": 0.7899336771024084
+     },
+     {
+      "id": "espn:401910040",
+      "statistics_reports": 0.7896744608879089,
+      "statistics": 0.8041791319847107,
+      "boosting": 0.8131431782009808
+     },
+     {
+      "id": "espn:401910041",
+      "statistics_reports": 0.2873109817504883,
+      "statistics": 0.27366134226322175,
+      "boosting": 0.2872334008984274
+     },
+     {
+      "id": "espn:401910042",
+      "statistics_reports": 0.350374174118042,
+      "statistics": 0.33748637437820433,
+      "boosting": 0.3386250271355037
+     },
+     {
+      "id": "espn:401910043",
+      "statistics_reports": 0.8254666566848755,
+      "statistics": 0.804691743850708,
+      "boosting": 0.7941764618565321
+     },
+     {
+      "id": "espn:401910044",
+      "statistics_reports": 0.8383528351783752,
+      "statistics": 0.832204270362854,
+      "boosting": 0.8135709513105868
+     },
+     {
+      "id": "espn:401910045",
+      "statistics_reports": 0.2398708015680313,
+      "statistics": 0.21937945187091829,
+      "boosting": 0.29052270552990445
+     },
+     {
+      "id": "espn:401909328",
+      "statistics_reports": 0.4306309580802917,
+      "statistics": 0.36570875644683837,
+      "boosting": 0.41947595950047084
+     },
+     {
+      "id": "espn:401909335",
+      "statistics_reports": 0.6224938750267028,
+      "statistics": 0.5209636569023133,
+      "boosting": 0.4254074418497847
+     },
+     {
+      "id": "espn:401910059",
+      "statistics_reports": 0.5255206823348999,
+      "statistics": 0.6184852600097657,
+      "boosting": 0.6807918926432414
+     },
+     {
+      "id": "espn:401910061",
+      "statistics_reports": 0.6069382548332214,
+      "statistics": 0.4890118956565857,
+      "boosting": 0.48042825321349714
+     },
+     {
+      "id": "espn:401910065",
+      "statistics_reports": 0.5887425780296326,
+      "statistics": 0.5412552952766418,
+      "boosting": 0.5173719715793951
+     },
+     {
+      "id": "espn:401910066",
+      "statistics_reports": 0.234919011592865,
+      "statistics": 0.21422378718852997,
+      "boosting": 0.26214374441995947
+     },
+     {
+      "id": "espn:401910068",
+      "statistics_reports": 0.6104470014572143,
+      "statistics": 0.6390852928161621,
+      "boosting": 0.6477590535127828
+     },
+     {
+      "id": "espn:401910069",
+      "statistics_reports": 0.5405272126197815,
+      "statistics": 0.4573797583580017,
+      "boosting": 0.5076362993185612
+     },
+     {
+      "id": "espn:401910070",
+      "statistics_reports": 0.6993273377418519,
+      "statistics": 0.5734401702880859,
+      "boosting": 0.5426570762878782
+     },
+     {
+      "id": "espn:401910071",
+      "statistics_reports": 0.42931479811668394,
+      "statistics": 0.3907265603542328,
+      "boosting": 0.3840069116527981
+     },
+     {
+      "id": "espn:401910072",
+      "statistics_reports": 0.7503225922584533,
+      "statistics": 0.69921954870224,
+      "boosting": 0.7598432224352037
+     },
+     {
+      "id": "espn:401910073",
+      "statistics_reports": 0.6554700493812561,
+      "statistics": 0.65629723072052,
+      "boosting": 0.772298633551154
+     },
+     {
+      "id": "espn:401910075",
+      "statistics_reports": 0.554802930355072,
+      "statistics": 0.6040337085723877,
+      "boosting": 0.6658880296398946
+     },
+     {
+      "id": "espn:401910074",
+      "statistics_reports": 0.6810480952262878,
+      "statistics": 0.5599617838859559,
+      "boosting": 0.518721365758427
+     },
+     {
+      "id": "espn:401910076",
+      "statistics_reports": 0.519925856590271,
+      "statistics": 0.5462873339653015,
+      "boosting": 0.572625911589851
+     },
+     {
+      "id": "espn:401910077",
+      "statistics_reports": 0.6210995793342591,
+      "statistics": 0.5438102722167969,
+      "boosting": 0.5987650870152735
+     },
+     {
+      "id": "espn:401910078",
+      "statistics_reports": 0.8028092622756958,
+      "statistics": 0.8085411548614502,
+      "boosting": 0.7945369269772681
+     },
+     {
+      "id": "espn:401910079",
+      "statistics_reports": 0.5544440865516662,
+      "statistics": 0.4967663884162903,
+      "boosting": 0.5786743752161636
+     },
+     {
+      "id": "espn:401910080",
+      "statistics_reports": 0.4545124888420105,
+      "statistics": 0.33874014019966125,
+      "boosting": 0.33132741052731
+     },
+     {
+      "id": "espn:401910081",
+      "statistics_reports": 0.32576603889465333,
+      "statistics": 0.3288659930229187,
+      "boosting": 0.31579536283084436
+     },
+     {
+      "id": "espn:401910082",
+      "statistics_reports": 0.740464961528778,
+      "statistics": 0.7346802234649659,
+      "boosting": 0.742962373982817
+     },
+     {
+      "id": "espn:401910088",
+      "statistics_reports": 0.8357863783836365,
+      "statistics": 0.776613187789917,
+      "boosting": 0.7993995995031125
+     },
+     {
+      "id": "espn:401910083",
+      "statistics_reports": 0.7556228995323181,
+      "statistics": 0.7477621793746948,
+      "boosting": 0.7443394063162498
+     },
+     {
+      "id": "espn:401910084",
+      "statistics_reports": 0.276377472281456,
+      "statistics": 0.29318577647209165,
+      "boosting": 0.29649390566581213
+     },
+     {
+      "id": "espn:401910086",
+      "statistics_reports": 0.7496133327484131,
+      "statistics": 0.6915738940238952,
+      "boosting": 0.7931487940439288
+     },
+     {
+      "id": "espn:401910087",
+      "statistics_reports": 0.44817755818367006,
+      "statistics": 0.4442992746829987,
+      "boosting": 0.41775626589327947
+     },
+     {
+      "id": "espn:401910089",
+      "statistics_reports": 0.7706434726715088,
+      "statistics": 0.7332959771156311,
+      "boosting": 0.7671193867499773
+     }
+    ]
+   }
   }
  }
 }
