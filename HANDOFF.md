@@ -2,6 +2,8 @@
 
 ## Current work as of December 4, 2026
 
+The fixed two-epoch width comparison selected (64, 16) on paired DEV Brier (0.19161). See the TRAIN/DEV scorecard and report_conditioned_network.width_comparison.
+
 The one-setting-at-a-time report adapter comparison selected 128 components (paired DEV Brier 0.19269, 46/62 winners). Details and forecasts are in report_conditioned_network.adapter_variations.
 
 On the 62 DEV games with paired reports the epoch-2 statistics ensemble scored 0.19569, a fresh adapter scored 0.19445 at update 145, and boosting scored 0.19836. The scorecard includes this matched comparison.

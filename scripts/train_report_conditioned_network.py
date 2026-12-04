@@ -13,17 +13,18 @@ from torch import nn
 
 
 class Forecaster(nn.Module):
-    def __init__(self):
+    def __init__(self, widths=(128, 32)):
         super().__init__()
+        first, second = widths
         self.statistics = nn.Sequential(
-            nn.Linear(252, 128),
+            nn.Linear(252, first),
             nn.ReLU(),
             nn.Dropout(0.1),
-            nn.Linear(128, 32),
+            nn.Linear(first, second),
             nn.ReLU(),
         )
-        self.output = nn.Linear(32, 1)
-        self.condition = nn.Sequential(nn.Linear(252, 8), nn.Tanh(), nn.Linear(8, 64))
+        self.output = nn.Linear(second, 1)
+        self.condition = nn.Sequential(nn.Linear(252, 8), nn.Tanh(), nn.Linear(8, 2 * second))
         nn.init.zeros_(self.condition[-1].weight)
         nn.init.zeros_(self.condition[-1].bias)
 
@@ -93,7 +94,7 @@ def fine_tune_reports(model, stats, reports, target, learning_rate, anchor_penal
 
 def train(
     inputs, dev_labels, checkpoint_path, pretrained_checkpoint=None, dev_only=False, epochs=16,
-    *, smoothing=0.3, report_components=252, anchor_penalty=0.0
+    *, smoothing=0.3, report_components=252, anchor_penalty=0.0, widths=(128, 32)
 ):
     if not 0 <= smoothing <= 1 or not 1 <= report_components <= 252 or not anchor_penalty >= 0:
         raise ValueError("Invalid adapter training settings")
@@ -126,7 +127,7 @@ def train(
 
     for index, seed in enumerate(range(230, 235)):
         torch.manual_seed(seed)
-        model = Forecaster()
+        model = Forecaster(widths)
         if saved is None:
             for _ in statistics_epochs(model, x["train"], y, epochs):
                 pass
@@ -187,6 +188,7 @@ def train(
             "pretrained": [m.state_dict() for m in originals],
             "fine_tuned": [m.state_dict() for m in winner],
             "seeds": list(range(230, 235)),
+            "widths": list(widths),
             "report_components": report_components,
             "smoothing": smoothing,
             "anchor_penalty": anchor_penalty,
@@ -312,6 +314,7 @@ if __name__ == "__main__":
         type=Path,
         help="Reuse the original statistics ensemble",
     )
+    fit.add_argument("--widths", type=int, nargs=2, default=(128, 32), metavar=("FIRST", "SECOND"))
     fit.add_argument("--smoothing", type=float, default=0.3)
     fit.add_argument("--report-components", type=int, choices=range(1, 253), default=252)
     fit.add_argument("--anchor-penalty", type=float, default=0.0)
@@ -329,6 +332,6 @@ if __name__ == "__main__":
             result = train(
                 data, dev_labels, args.checkpoint, args.pretrained_checkpoint, args.dev_only, args.epochs,
                 smoothing=args.smoothing, report_components=args.report_components,
-                anchor_penalty=args.anchor_penalty,
+                anchor_penalty=args.anchor_penalty, widths=args.widths,
             )
     args.output.write_text(json.dumps(result, allow_nan=False))
