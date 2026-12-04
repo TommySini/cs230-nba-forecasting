@@ -1025,7 +1025,7 @@ def _initialization_comparison(x, z, target, dev_outcomes, first, away_weight):
     return rows
 
 
-def _size_curves(x, z, target, dev_outcomes, first, *, widths=None, fit_target=None):
+def _size_curves(x, z, target, dev_outcomes, first, *, widths=None, fit_target=None, dropout=0.):
     """Stop each ensemble after eight checks without a material DEV improvement."""
     import numpy as np
 
@@ -1034,7 +1034,7 @@ def _size_curves(x, z, target, dev_outcomes, first, *, widths=None, fit_target=N
         widths = (4, 6, 8, 16) if first == 4 else (4, 8, 12, 16, 32)
     for width in widths:
         steps = range(10, 1201, 10)
-        members = [_head_checkpoints(None, x, 0., target if fit_target is None else fit_target, architecture=(width, 4, 0.),
+        members = [_head_checkpoints(None, x, 0., target if fit_target is None else fit_target, architecture=(width, 4, dropout),
                                      seed=seed, steps=steps, random_output=True)
                    for seed in range(230, 240)]
         curve = []
@@ -1162,7 +1162,7 @@ def matched_report_heads(root, config):
                 soft_target = (1 - fraction) * target + fraction * probabilities
                 result['arms'][name + '_' + label], = _size_curves(
                     inputs['train'][name], inputs['dev'][name], target, outcomes['dev'], width,
-                    widths=(width,), fit_target=soft_target)
+                    widths=(width,), fit_target=soft_target, dropout=config.get('head_dropout', 0.))
         return result
     for name, first in [('stats', 8), ('reports', 8), ('combined', 4)]:
         runs = []
