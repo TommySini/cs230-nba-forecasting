@@ -77700,7 +77700,81 @@
     }
    ],
    "protocol": "Two independent TRAIN/DEV evaluations. Paired: 277 TRAIN and 86 DEV with 10 seeds and boosting-smoothed targets. Adapter: frozen chronological market-supervised backbone, 334 paired TRAIN, 62 paired DEV, five seeds, 1.25x mixed weight. All PCA and scaling fitted on TRAIN. Full vectors standardized coordinate-wise. First-layer width and effective parameter count vary with representation. TEST forecasts use the original TRAIN fits replayed at the recorded DEV-selected settings. The paired family scores the same 86 games twice; the chronological family scores all 325 and the 59 with reports.",
-   "test_build": "cs230-mixed-heads-fit:5cb66a2a-0962-4619-9b44-f555ff5e0047"
+   "test_build": "cs230-mixed-heads-fit:5cb66a2a-0962-4619-9b44-f555ff5e0047",
+   "boosting_diagnostic": {
+    "train_all": {
+     "n": 14404,
+     "brier": {
+      "statistics": 0.21097936887718496,
+      "half_report": 0.21036981572617333,
+      "full_report": 0.20987230332792806,
+      "boosting": 0.2071179750455873
+     }
+    },
+    "train_paired": {
+     "n": 334,
+     "brier": {
+      "statistics": 0.2123405448248771,
+      "half_report": 0.18605310893514307,
+      "full_report": 0.16459751437129513,
+      "boosting": 0.20787109336974485
+     }
+    },
+    "dev_all": {
+     "n": 2417,
+     "brier": {
+      "statistics": 0.20848265770010366,
+      "half_report": 0.20832890132287119,
+      "full_report": 0.20826303140936797,
+      "boosting": 0.2104856734030022
+     }
+    },
+    "dev_paired": {
+     "n": 62,
+     "brier": {
+      "statistics": 0.19631878832537847,
+      "half_report": 0.19032476955488017,
+      "full_report": 0.18775690534621384,
+      "boosting": 0.1992120423047359
+     }
+    },
+    "dev_2024_paired": {
+     "n": 40,
+     "brier": {
+      "statistics": 0.17608016529799325,
+      "half_report": 0.16636049560760088,
+      "full_report": 0.16044218969233728,
+      "boosting": 0.18355081395493125
+     }
+    },
+    "dev_2025_paired": {
+     "n": 22,
+     "brier": {
+      "statistics": 0.23311628473880616,
+      "half_report": 0.2338961767317518,
+      "full_report": 0.23742002471689852,
+      "boosting": 0.22768700294074448
+     }
+    },
+    "test_all": {
+     "n": 325,
+     "brier": {
+      "statistics": 0.22303225740048072,
+      "half_report": 0.22432252711156042,
+      "full_report": 0.22626241722441245,
+      "boosting": 0.22076851403330106
+     }
+    },
+    "test_paired": {
+     "n": 59,
+     "brier": {
+      "statistics": 0.22533132386449578,
+      "half_report": 0.2324387417645111,
+      "full_report": 0.24312457713191626,
+      "boosting": 0.22709367633374208
+     }
+    }
+   }
   }
  }
 }
