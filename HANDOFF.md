@@ -2,7 +2,9 @@
 
 ## Current work as of December 4, 2026
 
-The frozen-adapter run selected 14 updates at learning rate 0.001 across five seeds. On 277 paired TRAIN games Brier improved from 0.16554 to 0.14358, and on 62 paired DEV games from 0.20766 to 0.20601. DEV first rose at update 15. At 0.0001 the best checkpoint was update 107, with the first rise at 108. The original statistics and output weights matched exactly. The consolidated scorecard shows both curves. This run evaluated TRAIN and DEV only.
+The current TRAIN/DEV scorecard covers statistics pretraining and temperature scaling. Epoch 2 of 16 had the lowest all-DEV Brier (0.20929), versus historical boosting at 0.21036. Separately, fitting T=1.520 on 2024–25 softened the original epoch-16 forecasts and improved 2025–26 Brier from 0.22018 to 0.21871. The existing report adapter still uses the epoch-16 backbone. See the statistics_diagnostics field of results/report_forecasts.json.
+
+The frozen-adapter run selected 14 updates at learning rate 0.001 across five seeds. On 277 paired TRAIN games Brier improved from 0.16554 to 0.14358, and on 62 paired DEV games from 0.20766 to 0.20601. DEV first rose at update 15. At 0.0001 the best checkpoint was update 107, with the first rise at 108. The original statistics and output weights matched exactly. The result record preserves both adapter curves. This run evaluated TRAIN and DEV only.
 
 The two-stage experiment is complete. On the 59 paired TEST games, reports on minus off Brier was -0.0001. The archived JSON record preserves the joint fine-tuning results. The 14,347-game pretraining pool includes 947 additional early-season games. Use `scripts/train_report_conditioned_network.py prepare <directory>` to rebuild inputs. The `fit` subcommand takes the input archive, DEV labels, predictions destination and checkpoint destination.
 

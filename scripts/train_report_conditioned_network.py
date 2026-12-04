@@ -41,6 +41,37 @@ def predict(model, stats, reports=None):
         return model(stats, reports).numpy()
 
 
+def statistics_epochs(model, stats, outcomes):
+    optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.01)
+    for epoch in range(1, 17):
+        model.train()
+        for batch in torch.randperm(len(outcomes)).split(256):
+            optimizer.zero_grad()
+            (model(stats[batch]) - outcomes[batch]).square().mean().backward()
+            optimizer.step()
+        yield epoch
+
+
+def statistics_curve(inputs, dev_labels):
+    scaler = StandardScaler().fit(inputs["train_x"])
+    features = [
+        torch.tensor(np.nan_to_num(scaler.transform(inputs[k + "_x"])), dtype=torch.float32)
+        for k in ("train", "dev")
+    ]
+    labels = [inputs["train_y"], dev_labels]
+    sums = [np.zeros((16, len(y)), dtype=np.float64) for y in labels]
+    for seed in range(230, 235):
+        torch.manual_seed(seed)
+        model = Forecaster()
+        for epoch in statistics_epochs(model, features[0], torch.from_numpy(labels[0])):
+            for total, stats in zip(sums, features):
+                total[epoch - 1] += predict(model, stats)
+    return {
+        k: np.mean((total / 5 - y) ** 2, axis=1).tolist()
+        for k, total, y in zip(("train", "dev"), sums, labels)
+    }
+
+
 def fine_tune_reports(model, stats, reports, target, learning_rate):
     model.statistics.requires_grad_(False)
     model.output.requires_grad_(False)
@@ -88,12 +119,8 @@ def train(
         torch.manual_seed(seed)
         model = Forecaster()
         if saved is None:
-            opt = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.01)
-            for _ in range(16):
-                for batch in torch.randperm(len(y)).split(256):
-                    opt.zero_grad()
-                    (model(x["train"][batch]) - y[batch]).square().mean().backward()
-                    opt.step()
+            for _ in statistics_epochs(model, x["train"], y):
+                pass
         else:
             model.load_state_dict(saved["pretrained"][index])
         originals.append(copy.deepcopy(model))
@@ -259,6 +286,10 @@ if __name__ == "__main__":
     commands = parser.add_subparsers(dest="command", required=True)
     build = commands.add_parser("prepare")
     build.add_argument("directory", type=Path)
+    curve = commands.add_parser("statistics-curve")
+    curve.add_argument("inputs", type=Path)
+    curve.add_argument("dev_labels", type=Path)
+    curve.add_argument("output", type=Path)
     fit = commands.add_parser("fit")
     fit.add_argument("inputs", type=Path)
     fit.add_argument("dev_labels", type=Path)
@@ -275,11 +306,11 @@ if __name__ == "__main__":
         prepare(args.directory)
         raise SystemExit(0)
     with np.load(args.inputs, allow_pickle=False) as data:
-        result = train(
-            data,
-            np.array(json.loads(args.dev_labels.read_bytes())),
-            args.checkpoint,
-            args.pretrained_checkpoint,
-            args.dev_only,
-        )
+        dev_labels = np.array(json.loads(args.dev_labels.read_bytes()))
+        if args.command == "statistics-curve":
+            result = statistics_curve(data, dev_labels)
+        else:
+            result = train(
+                data, dev_labels, args.checkpoint, args.pretrained_checkpoint, args.dev_only
+            )
     args.output.write_text(json.dumps(result, allow_nan=False))
