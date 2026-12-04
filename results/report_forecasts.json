@@ -64309,7 +64309,61 @@
     }
    },
    "paired_dev_winner": "(64, 16)",
-   "cohort_scoring_build": "cs230-mixed-heads-fit:d9e3547e-6dc9-480b-b300-327e588a5f96"
+   "cohort_scoring_build": "cs230-mixed-heads-fit:d9e3547e-6dc9-480b-b300-327e588a5f96",
+   "market_blend_64_16": {
+    "weight": 0.3,
+    "missing_price": "use original forecast",
+    "metrics": {
+     "train_all": {
+      "n": 14347,
+      "prices": 0,
+      "network": 0.21086248691421125,
+      "blend": 0.21086248691421125,
+      "boost": 0.20712902910280157,
+      "boost_blend": 0.20712902910280157,
+      "priced_only": null
+     },
+     "train_paired": {
+      "n": 277,
+      "prices": 0,
+      "network": 0.19292866580317863,
+      "blend": 0.19292866580317863,
+      "boost": 0.21643660708956122,
+      "boost_blend": 0.21643660708956122,
+      "priced_only": null
+     },
+     "dev_all": {
+      "n": 2417,
+      "prices": 2410,
+      "network": 0.20862021011222917,
+      "blend": 0.20278880660296272,
+      "boost": 0.21036352494574126,
+      "boost_blend": 0.2039364295094956,
+      "priced_only": {
+       "network": 0.20840475024805702,
+       "blend": 0.2025564090522491,
+       "boost": 0.21020797650327774,
+       "boost_blend": 0.20376221315497656,
+       "market": 0.19782702520746887
+      }
+     },
+     "dev_paired": {
+      "n": 62,
+      "prices": 62,
+      "network": 0.19160934575223984,
+      "blend": 0.19625835121677754,
+      "boost": 0.19835536694912606,
+      "boost_blend": 0.20080059098943442,
+      "priced_only": {
+       "network": 0.19160934575223984,
+       "blend": 0.19625835121677754,
+       "boost": 0.19835536694912606,
+       "boost_blend": 0.20080059098943442,
+       "market": 0.2137274193548387
+      }
+     }
+    }
+   }
   }
  }
 }
