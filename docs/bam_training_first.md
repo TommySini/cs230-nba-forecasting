@@ -69,17 +69,64 @@ establish a systematic provider effect. Keep the prompts and the 507 retained
 targets. Review the first mixed-source outputs manually.
 
 Use the clean 277-game adapter for the full-vector head experiment.
-Compare a 20→8 head, a smaller 12→4 head, and the 20→8 head with 30% dropout;
-use the same 5,120 input coordinates, boosting offset, fixed seed, TRAIN-only
-feature scaling, optimizer, and update budget. Select by DEV Brier, with
-results split out by source format. Keep the held-out outcomes sealed until
-the selection and final refit are recorded.
+Train four architectures for each of two input sets: 252 pregame stats, and
+those same stats plus the 5,120 report coordinates. Each uses the split-safe
+boosting offset. Compare 20→8, 12→4, 32→12 and 20→8 with 30% dropout.
+Choose the lowest DEV Brier in each family, record the overall DEV winner,
+then refit both family winners on TRAIN+DEV. Freeze predictions before the
+separate holdout scorer reads labels. Score boosting, TabPFN and both family
+winners on all 60 games. TabPFN v2.5 uses the same 252 cutoff features and
+chronological fitting pools as boosting. Produce its 119 DEV/TEST predictions
+with `run_tabpfn.py --stage report-cohort` on the authorized local MPS device.
+Package these frozen probabilities with the scoring job. Report the paired
+hybrid-minus-baseline Brier difference and date-bootstrap interval for each baseline. Compare Polymarket on the same 22 games with cutoff prices.
+
 Before evaluating a hybrid head, exclude reassigned DEV/TEST games from
 all supervised upstream fits, including the booster used for prior probabilities.
 Audit hyperparameter selection and prior inspection when interpreting the holdout.
+The report-prior bundle excludes all 57 report DEV/TEST games that still have
+season-TRAIN labels, leaving 13,400 eligible fitting rows. It reuses the published
+baseline's selected settings (200 depth-2 trees, learning rate 0.05, minimum leaf
+20, seed 230), without selecting another candidate. Each historical target uses
+strictly earlier TRAIN seasons; targets after 2023–24 use the complete permissible
+TRAIN pool. The previous season-DEV choice and earlier TEST inspection remain
+limitations. The frozen shared dataset and baseline model are unchanged.
+
+Prepare the isolated inputs with `run_gradient_boosting.py --prepare-report-run
+runs/full_forecast`, fit the prepared `mixed/boosting` directory on AWS with
+`--fit-report-priors`, and validate the downloaded result with
+`validate_gradient_boosting.py --report-priors runs/full_forecast/mixed/boosting`.
+The validator reproduces the probabilities, fit membership and imputation
+without opening report DEV/TEST labels.
+
 Select architecture and training settings on DEV, lock them, then refit the
 head and its preprocessing on the combined 336 TRAIN+DEV games and score
 the 60 TEST games once. Keep the selected writer frozen for this final refit.
+The report worker has no outcome labels and writes one `report_vectors.npz` for
+all 396 ordinary reports. The head stages reuse its full coordinates and verify
+the exact cohort and writer digest. DEV selection freezes the prediction,
+input, vector, head and training-code hashes. The final head and preprocessing
+must reproduce the saved holdout probabilities after reload before its separate
+scoring stage can open TEST labels. Completed selection, refit and scoring
+artifacts are reused rather than overwritten.
+
+The AWS execution `cs230-mixed-report-vectors/mixed-writer-to-report-vectors`
+waits for the clean writer receipt, including 831 rows and 416 optimizer updates
+on the exact 277 TRAIN IDs. Its role can read only the prepared pregame bundle,
+clean adapter and report outputs. It verifies the adapter digest before inference.
+It initially allowed two six-hour worker attempts. Both failed before inference
+because of missing packaged configs; the December 3 recovery permits one third
+attempt within the same $34.50 reservation, after the failed worker terminates.
+It retains the six-hour per-worker limit and saves its receipt under
+`runs/full_forecast/mixed/reports/`. Head fitting and outcome scoring remain
+separate stages.
+
+The locked run completed on December 3. Attempt 3 generated all 396 reports
+and normalized vectors; both family winners were 12→4 and the stats-only head
+won overall on DEV. Both 336-game refits passed saved-head reload verification,
+and the sole holdout scoring build included TabPFN. Results, shutdown and usage
+estimates are verified in the [text report](../reports/text_experiments.md#mixed-source-full-vector-comparison-2026-12-03).
+The monitor is disabled; completed selection and holdout scoring stay frozen.
 
 ## Model and review
 
@@ -237,3 +284,21 @@ is supplied to the direct forecaster. Fit the head only on training games, using
 scout reports for a generalization estimate. Score on identical games using paired Brier
 differences. Include an untuned direct-Qwen forecast on identical inputs to isolate the
 effect of the adapter, and a stats-only control to isolate the contribution of the text.
+
+## Primary matched-input experiment
+
+The consolidated comparison uses 252 numeric pregame statistics and 252 PCA scores from the frozen Qwen reader's 5,120-coordinate report vector. Statistics and reports use first-layer widths 4, 8, 12, 16 and 32. The combined model uses widths 4, 6, 8 and 16. The grid requires a first hidden layer at least as wide as the four-unit second layer. The unsmoothed six-unit combined model was selected at 150 updates on DEV for retrospective holdout scoring. Every network has a four-unit second hidden layer, ReLU activations and one sigmoid output.
+
+Fit PCA and scalers on the 277 TRAIN games for DEV selection. For each architecture, average ten probabilities from seeds 230–239, using normal output weights (standard deviation 0.05), zero output bias and default PyTorch hidden-layer initialization. Train on equally weighted Brier with full-batch AdamW, learning rate 0.001, weight decay 0.01 and no dropout. Evaluate every ten updates with 80 updates of patience, a 0.0005 Brier improvement threshold and a 1,200-update ceiling. Select the lowest recorded DEV Brier within each family. Score TEST with both the TRAIN-only fit and a fresh fit of all preprocessing and heads on 336 TRAIN + DEV games at the selected update. All results use the retrospective home-rate-balanced assignment, with 59 DEV and 60 TEST games. The [consolidated scorecard](../results/train_dev.html) reports selected and width-matched comparisons.
+
+**Design decisions and citations for the paper**
+
+- **Writer supervision.** We adapted the use of specialized research and hindsight-guided training targets to pregame scouting. Jajal and colleagues evaluated their method on merger deals. The forecasting architecture and sports experiment are our adaptation. [Jajal et al., ICML 2026](https://proceedings.mlr.press/v306/jajal26a.html)
+- **Frozen report representations.** BehnamGhader and colleagues showed that decoder language models adapted for embedding can produce effective text representations on language benchmarks. This motivates testing report embeddings. The frozen, unadapted Qwen2.5 final-token readout and its value for game forecasts are our empirical choices. [LLM2Vec, COLM 2024](https://arxiv.org/abs/2404.05961)
+- **Dedicated encoder comparison.** Qwen's embedding models are trained specifically for representation learning. Their published native widths are 1,024 (0.6B), 2,560 (4B) and 4,096 (8B). The earlier 0.6B experiment used a dense hybrid of a different input width and parameter count, so its result alone cannot rank the encoders under a common 252-input protocol. [Qwen3 Embedding technical report](https://arxiv.org/abs/2506.05176)
+- **PCA.** Principal components maximize retained sample variance subject to orthogonality. The 252-component budget exactly matches the number of statistical features. Evaluate forecasting utility separately from reconstruction. [Jolliffe and Cadima, 2016](https://doi.org/10.1098/rsta.2015.0202)
+- **Metric and ablation.** Our binary Brier is mean squared error of the home-win probability. Comparable head budgets, fixed games, identical optimization and paired seeds are our experimental controls. The narrower combined head changes its bottleneck, so this comparison measures performance at a similar budget. [Brier, 1950](https://journals.ametsoc.org/view/journals/mwre/78/1/1520-0493_1950_078_0001_vofeit_2_0_co_2.xml)
+
+The previous encoder and architecture experiments are recorded in the [research report](../reports/text_experiments.md). Future encoder comparisons should replace only the reader, fit a new TRAIN-only PCA basis for each reader, and reuse the same 252-input and 504-input recipes.
+
+The primary NBA target is 0.70 × outcome + 0.30 × chronological pregame boosting probability. Model selection and scoring use realized outcomes. The 30% statistics and combined heads use 120 and 200 updates respectively. The smoothing experiment adapts the market-target method of Jajal et al. to a single pregame forecast. [Gold outcome supervision, §4.2.2](https://arxiv.org/html/2607.09921v1#S4.SS2.SSS2)

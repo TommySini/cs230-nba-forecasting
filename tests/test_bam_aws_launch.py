@@ -120,5 +120,45 @@ class AdmissionTests(unittest.TestCase):
                                          reservation_id="ledger-7", reserved_cents=600, region="us-west-2")
 
 
+class ScoutMonitorTests(unittest.TestCase):
+    def test_reports_wait_for_writer_and_reject_incomplete_training(self):
+        import types
+        from unittest.mock import Mock
+        env = dict(DATA_REGION='us-west-2', BUCKET='test', TEACHER='teacher', FIT='reports',
+                   UPSTREAM_FIT='fit', EXPECTED_GAMES='2', EXPECTED_OPTIMIZER_STEPS='3',
+                   EXPECTED_BASE_MODEL='{"model_id":"pinned"}')
+        fake = types.SimpleNamespace(client=Mock(return_value=Mock()))
+        namespace = {}
+        with patch.dict('os.environ', env, clear=True), patch.dict(sys.modules, {'boto3': fake}):
+            exec(compile((ROOT / 'infra/aws/scout-fit-monitor.py').read_text(), 'monitor', 'exec'), namespace)
+            records = {'reports/expected.json': b'["a","b"]'}
+            namespace['read'] = lambda key: records.get(key)
+            event = {'deadline': 9999999999}
+            self.assertEqual(namespace['handler'](event, None)['status'], 'waiting_for_fitted_writer')
+            training = dict(adapter_files_sha256='a'*64, training_game_ids=['a', 'b'], rows=6,
+                            optimizer_steps=2, trainable_parameters=20,
+                            history=[{'mean_completion_ce': 1.0}], base_model={'model_id': 'pinned'})
+            records.update({'fit/complete.txt': b'complete', 'fit/training.json': json.dumps(training).encode()})
+            with self.assertRaisesRegex(ValueError, 'locked training recipe'):
+                namespace['handler'](event, None)
+            fake.client.return_value.run_instances.assert_not_called()
+            training['optimizer_steps'] = 3
+            records['fit/training.json'] = json.dumps(training).encode()
+            # A completed second attempt proves recipe validation without spawning a third worker.
+            records['reports/launch.json'] = json.dumps({'attempt': 2, 'digest': 'a'*64}).encode()
+            self.assertEqual(namespace['handler'](event, None)['status'], 'needs_repair')
+            fake.client.return_value.run_instances.assert_not_called()
+            # A repair must use the explicitly deployed version, retaining the existing attempt limit.
+            records['reports/launch.json'] = json.dumps({'attempt': 1, 'digest': 'a'*64}).encode()
+            namespace['put'] = Mock()
+            fake.client.return_value.run_instances.return_value = {'Instances': [{'InstanceId': 'replacement'}]}
+            with patch.dict('os.environ', {'POOLS': '[["subnet", "g6e.2xlarge"]]',
+                                          'INPUTS': 'inputs', 'TEMPLATE': 'template', 'TEMPLATE_VERSION': '2'}):
+                result = namespace['handler'](event, None)
+            self.assertEqual(result, {'status': 'launched', 'instance': 'replacement', 'attempt': 2})
+            self.assertEqual(fake.client.return_value.run_instances.call_args.kwargs['LaunchTemplate'],
+                             {'LaunchTemplateId': 'template', 'Version': '2'})
+
+
 if __name__ == "__main__":
     unittest.main()

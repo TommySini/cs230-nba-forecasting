@@ -159,3 +159,19 @@ rebuilds the inputs from the cached sources and replays the saved model.
 Running `run_gradient_boosting.py` fits models and overwrites outputs; the market
 evaluators also write outputs and the one-hour evaluator fits a stack. They are
 not report-refresh commands. Leave frozen experiments intact.
+
+
+### Market coverage for the 60-game scouting holdout
+
+All 60 games took place between January 7, 2024 and April 5, 2026.
+All 22 games from 2025–26 have a Polymarket home-win price by the one-hour
+cutoff. For the 38 games from January 7 through April 10, 2024, a fresh
+search of the public Gamma archive found no matching game-winner listing.
+The search checked matchup slugs, date-specific NBA daily events and 1,272
+closed markets across all categories with end dates January 1–April 29, 2024.
+It found later postseason matchups involving some of the same teams. Those
+listings have different game dates. The historical release's description
+overstates the absence of per-game markets across the entire 2023–24 season.
+Polymarket's [April 21 daily event](https://polymarket.com/event/nba-dailies-2024-04-21)
+contains individual playoff markets. Compare all methods on the same 22
+price-covered holdout games and report the full 60 separately.

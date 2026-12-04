@@ -1,50 +1,85 @@
 # CS230 NBA forecasting handoff
 
-## Current work as of December 2, 2026
+## Current work as of December 3, 2026
 
-The active experiment uses the locked **277 TRAIN / 59 DEV / 60 TEST** cohort in
-`runs/full_forecast/report_cohort.json`. The Stanford subscription teacher resumed
-under `runs/full_forecast/mixed/` at 23:18 UTC after the five-hour limit reset.
-The 23:39 UTC check verified 62 of 108 website TRAIN games with three completed
-sections each, 252 saved `claude-sonnet-4-6` responses, and the unchanged 507
-sections from 169 PDF TRAIN games. Writer PID 94971 holds `.writer.lock`; do not
-start another writer. Completion requires 831 rows with three distinct roles
-for every exact TRAIN ID; the gold file is still absent. The original
-`/tmp/mixed-queue.sh` is waiting for complete gold before invoking the idempotent
-`launch_fit.py`. Both local `cs230` and connected AWS MCP authentication now work.
-See `runs/full_forecast/mixed/monitor-status.json` for timestamped local checks
-and the initial two-game spot review. Citation, player-attribution and availability
-errors remain in the preserved targets; the spot review is not human approval.
+The current results are consolidated in [one self-contained HTML scorecard](results/train_dev.html). Statistics and reports each have 252 inputs. With 30% boosting target smoothing, the 504 → 6 → 4 → 1 combined model scored 0.1729 DEV Brier at 200 updates, 0.1899 on TEST and 0.1812 after TRAIN + DEV refit. At the DEV-selected 45% weight, the combined head scored 0.1723 on DEV at 240 updates, 0.1868 on TEST and 0.1807 after refit. Smoothed statistics alone at 30% scored 0.1852 after refit. Gradient boosting scored 0.1787 and TabPFN 0.1740 on the same 60 retrospective holdout games. The shared result record `runs/full_forecast/mixed/heads/home-rate-sensitivity.json` holds the assignment, per-game predictions and the prior 256-component run for comparison. The [published results](results/report_forecasts.json) include the matched-data controls and per-game evaluation records.
 
-Follow the [locked protocol](docs/bam_training_first.md#forecast-cohort-and-writer-supervision-decision-december-2):
-verify the clean writer, exclude reassigned DEV/TEST games from supervised
-boosting, generate ordinary reports and full vectors, select the head on DEV,
-then refit on 336 and evaluate the 60-game holdout once. The old
-`cs230-dev-report-vectors` pilot is verified and reconciled: 25 reports, 75
-naturally completed sections and finite normalized 25×5120 vectors. Its sole
-worker terminated at 20:11:32 UTC, the fleet is deleted and no EBS volumes remain
-in `us-east-1`. The $2.20 estimate includes a $1 ancillary allowance; the ledger
-has $123.17 available under the $200 cap, not an invoice balance. Pilot artifacts
-and checks are under `runs/full_forecast/dev/`; do not reuse its old-writer vectors
-for the mixed cohort. Keep this experiment's automation active until
-final verification. Do not start another local writer or duplicate paid jobs.
+### Historical workflow records
 
-The earlier 209-game scout and report-network diagnostic is complete, with
-saved-head reload reproducing TRAIN Brier **0.123993**, log loss **0.411148** and
-accuracy **84.69%**. These are in-sample results. Both workflows succeeded, workers
-terminated, root volumes were deleted and usage estimates were reconciled.
-Artifacts and verification remain under `runs/full_forecast/{fit,reports}/`.
-The [text report](reports/text_experiments.md#scout-and-report-network-fit-2026-12-02)
-records its methods and preserved prose defects. The prior
-[blind pilot](runs/scout_learning_pilot/blind/review.html) records Tommaso's
-preference for the tuned reports. Pregame-note collection and the GitHub checkpoint
-remain enabled.
+The locked mixed-source experiment is complete: **277 TRAIN / 59 DEV / 60 TEST**
+games in `runs/full_forecast/report_cohort.json`. Both AWS workflows succeeded.
+Report worker termination was confirmed at 13:00 UTC, and neither execution region has
+remaining project workers or EBS volumes. Both CloudFormation stacks are
+`UPDATE_COMPLETE`. The experiment monitor
+`ebddfa3f-dc16-4399-85a4-bb523af1bb07` was disabled after final verification at
+18:21 UTC. Other automations retain their settings. Do not restart selection,
+holdout scoring or Polymarket collection.
 
-The full-PDF corpus has 257 historical pairs (224 TRAIN, 25 DEV, 8 TEST).
-As of the December 1 morning collection, 16 further completed 2026–27 games
-have both packets and a final, giving 273 unique completed games. Eight more
-December 1–2 games have both packets and await final scores. Recent counts
-track source coverage. Verify the cutoff-safe numeric features before scoring.
+| Model | DEV Brier (59 games) | Holdout Brier (60 games) | Holdout accuracy |
+| --- | ---: | ---: | ---: |
+| TabPFN v2.5 | 0.1714 | 0.1986 | 71.7% |
+| Gradient boosting | 0.1746 | 0.1991 | 73.3% |
+| Stats-only head | 0.1685 | 0.2070 | 71.7% |
+| Stats + Qwen reports | 0.1924 | 0.2346 | 65.0% |
+
+The 12→4 architecture won both four-variant families; stats-only won overall
+on DEV. Both family winners were refitted on the exact 336 TRAIN+DEV games.
+Saved-head reloads reproduced the frozen 60-game predictions within `1e-6`.
+AWS records exactly one fit build and one separate scoring build, with no
+redrives. No TEST labels were opened locally. The report head did not improve
+on boosting or TabPFN: paired Brier differences were +0.0355 (95% date-bootstrap
+interval −0.0163 to +0.0892) and +0.0360 (−0.0163 to +0.0887), respectively.
+The selected corpus, prior season-DEV selection and earlier TEST inspection
+make this an exploratory backtest, not league-wide or prospective evidence.
+Cutoff Polymarket coverage remains 40 DEV and 22 TEST games; on those 22 TEST
+games, market Brier is 0.2363 versus boosting's 0.2321 and the report head's 0.3185.
+
+The clean writer trained for 416 updates on 831 exact TRAIN targets, with
+mean completion cross-entropy 1.285831. Its adapter SHA-256 is
+`363285a70d20259c98f6708ed31569d436ffcd012848e037666293a4fcaf6c92`.
+The gold SHA-256 is `bd6c60331a9367df18896de2f464aa192d552846b36bc06926ed9f5b40810e2f`:
+507 unchanged PDF targets plus 324 website targets with 432 Stanford Sonnet 4.6
+request/response receipts. Initial source-grounding concerns remain documented
+in `mixed/monitor-status.json`; provenance verification does not certify prose quality.
+
+Report attempts 1 and 2 failed before inference because packaged configs were
+missing. Both workers and disks were deleted. The repaired archive
+`9fab2957356f77aa05b9d019cbda775bbc4146f644b69c39b6ceb94fc3904dd8`
+obtained capacity in us-east-1c at 07:23 UTC on attempt 3. It produced 396 exact
+report sets, all 1,188 sections ending naturally, and finite normalized 396×5,120
+vectors. Every report and trace matches S3. The vector SHA-256 is
+`fee9ea255e22bbb0ee5f5dd8538c20a084bae170cbdab8cb649fbe908fdfa35c`.
+
+The split-safe booster excludes all 57 reassigned historical DEV/TEST games,
+leaving 13,400 eligible fitting rows. All 396 probabilities reproduced from
+12 chronological models without opening held-out outcomes. TabPFN v2.5 used
+the same 252 features and fitting pools, producing exactly 119 probabilities.
+Its prediction SHA-256 is `ee9bcb9a2ab5f029e112ea3d9cc8019dece4e6ceee3c636f56e74f5c3341310f`;
+the completed scorer used bundle
+`3c8a6df0dbc789a60ab5e49671c3d290291f84ff6d7a75e5ecb6ed79cf47c580`.
+Live and completed buildspecs, bundle bytes, frozen inputs and memberships passed checks.
+
+The shared ledger reconciles the writer to **$3.49**, all report attempts to
+**$16.58**, and both CPU jobs to **$0.27**, including ancillary allowances.
+Totals are **$90.63 completed estimates**, **$1.83 other reservations**, a **$5
+buffer**, and **$102.54 available** under the $200 cap. These are local estimates,
+not provider invoices. The prior booster ($0.29) and superseded DEV pilot ($2.20)
+were already reconciled.
+
+Artifacts remain under `runs/full_forecast/mixed/`. The three requested AWS
+scorecards are `heads/{dev_comparison,head_selection,holdout_metrics}.json`;
+`heads/final_fit.json` and `heads/frozen.tgz` preserve refit and reload evidence.
+The existing report/head workflow receipts and `monitor-status.json` record
+final verification and costs. Relevant checks: 31 training tests and seven launch
+tests passed, with one expected skip, plus the complete artifact audit.
+See the [text report](reports/text_experiments.md#mixed-source-full-vector-comparison-2026-12-03)
+and [locked protocol](docs/bam_training_first.md#forecast-cohort-and-writer-supervision-decision-december-2).
+
+The earlier 209-game scout diagnostic remains an in-sample result (TRAIN Brier
+0.123993); its saved head, shutdown and costs were verified. Artifacts remain in
+`runs/full_forecast/{fit,reports}/`. The full-PDF corpus includes 257 historical
+pairs and separately collected prospective notes; verify cutoff-safe numeric
+features before any future scoring. Existing datasets remain frozen.
 
 ## Completed comparisons
 

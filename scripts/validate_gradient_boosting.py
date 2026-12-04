@@ -12,11 +12,80 @@ from run_gradient_boosting import (CONFIG_PATH, FEATURE_NAMES, REPORT_DIR, ROOT,
                                    score_predictions, season_splits, sha256)
 
 
+def validate_report_priors(directory):
+    """Check the separate report fit without opening any held-out outcomes."""
+    import pyarrow.parquet as pq
+    directory = Path(directory)
+    metadata = json.loads((directory / "inputs.json").read_text())
+    result = json.loads((directory / "predictions.json").read_text())
+    config = json.loads(CONFIG_PATH.read_text())
+    assert metadata["config"] == config, "Boosting config changed"
+    assert result["inputs_sha256"] == metadata["inputs_sha256"] == sha256(directory / "inputs.npz")
+    assert result["models_sha256"] == sha256(directory / "models.joblib")
+    assert metadata["baseline_metrics_sha256"] == sha256(REPORT_DIR / "metrics.json")
+    baseline = json.loads((REPORT_DIR / "metrics.json").read_text())
+    assert metadata["candidate"] == config["candidates"][baseline["selected_candidate_index"]]
+    cohort = metadata["cohort"]
+    import hashlib
+    digest = hashlib.sha256("".join(f"{r['game_id']} {r['split']}\n" for r in cohort).encode()).hexdigest()
+    assert digest == metadata["cohort_sha256"] == result["cohort_sha256"] == \
+        "90c38fdc4a09fc6280ec102519fbd792c1ae82cb69edfbeef24d9c4d90ba15fc"
+    data = ROOT / config["dataset_dir"]
+    manifest = json.loads((data / "manifest.json").read_text())
+    for name, digest in metadata["source_table_sha256"].items():
+        assert digest == sha256(data / manifest["tables"][name]["file"])
+    games = pq.read_table(data / manifest["tables"]["games"]["file"],
+                          columns=["game_id", "split", "season", "feature_eligible"]).to_pylist()
+    catalog = {r["game_id"]: r for r in games}
+    heldout = {r["game_id"] for r in cohort if r["split"] != "train"}
+    expected_train = {r["game_id"] for r in games
+                      if r["split"] == "train" and r["feature_eligible"] and r["game_id"] not in heldout}
+    with np.load(directory / "inputs.npz", allow_pickle=False) as saved:
+        ids, seasons = saved["train_ids"], saved["train_seasons"]
+        assert set(ids) == expected_train and len(ids) == len(expected_train)
+        assert seasons.tolist() == [catalog[g]["season"] for g in ids]
+        labels = pq.read_table(data / manifest["tables"]["labels_train"]["file"],
+                              columns=["game_id", "home_win"], filters=[("game_id", "in", ids.tolist())]).to_pylist()
+        labels = {r["game_id"]: r["home_win"] for r in labels}
+        np.testing.assert_array_equal(saved["train_y"], [labels[g] for g in ids])
+        features = {r["game_id"]: r for r in pq.read_table(
+            data / manifest["tables"]["features"]["file"]).to_pylist()}
+        for group in ("train", "target"):
+            expected = np.array([[features[g][name] for name in FEATURE_NAMES] for g in saved[group + "_ids"]], dtype=float)
+            np.testing.assert_array_equal(saved[group + "_x"], expected)
+        target_ids = saved["target_ids"].tolist()
+        assert target_ids == [r["game_id"] for r in cohort] == [r["game_id"] for r in result["predictions"]]
+        assert [r['split'] for r in result['predictions']] == [r['split'] for r in cohort]
+        assert saved["target_seasons"].tolist() == [catalog[g]["season"] for g in target_ids]
+        cutoffs = np.minimum(saved["target_seasons"], seasons.max() + 1)
+        assert [r['fit_before_season'] for r in result['predictions']] == cutoffs.tolist()
+        models = joblib.load(directory / "models.joblib")
+        assert set(models) == set(cutoffs.tolist())
+        settings = {**config["model_parameters"], **metadata["candidate"], "random_state": config["seed"]}
+        for cutoff, entry in models.items():
+            train, target = seasons < cutoff, cutoffs == cutoff
+            assert entry["fit_game_ids"] == ids[train].tolist()
+            model = entry["model"]
+            assert all(model.named_steps["model"].get_params()[k] == v for k, v in settings.items())
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                medians = np.nan_to_num(np.nanmedian(saved["train_x"][train], axis=0), nan=0)
+            np.testing.assert_array_equal(model.named_steps["imputer"].statistics_, medians)
+            np.testing.assert_allclose(model.predict_proba(saved["target_x"][target])[:, 1],
+                [r["p_boost"] for r, keep in zip(result["predictions"], target) if keep], rtol=0, atol=1e-14)
+    print(f"PASS: {len(ids)} permissible TRAIN rows; {len(models)} chronological fits; "
+          f"{len(target_ids)} report priors reproduce; no held-out outcomes opened.")
+
+
 def main():
-    from nba_dataset import Dataset
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=ROOT / "data/processed")
+    parser.add_argument("--report-priors", type=Path, help="validate the isolated report-cohort booster")
     args = parser.parse_args()
+    if args.report_priors:
+        validate_report_priors(args.report_priors)
+        return
+    from nba_dataset import Dataset
     dataset = Dataset(ROOT, args.dataset)
     dataset.verify()
     config = json.loads(CONFIG_PATH.read_text())

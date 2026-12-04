@@ -1,75 +1,28 @@
 # Text experiments and lessons
 
-The current TabPFN notes comparison and three historical small pilots found
-**no demonstrated improvement from adding pregame text**. These results concern
-the tested representations, not whether text can ever add predictive value.
-The TabPFN comparison uses the fixed season splits and 182 DEV games. The older
-pilots used different splits and only 14–18 TEST games each. The full BAM
-forecaster with joint probability and explanation training has not yet run.
+## Current forecasting comparison
 
-## Scout and report-network fit (2026-12-02)
+The selected corpus contains 396 games with paired pregame notes. The Qwen writer learned from 831 teacher sections for 277 TRAIN games. We selected neural checkpoints on 59 DEV games and scored 60 retrospective holdout games. The final refit adds DEV to the forecasting head and its preprocessing, bringing that fit to 336 games.
 
-The separate report-network pipeline completed a TRAIN-only fitting diagnostic on
-209 forecast-eligible games with both teams' packets. Qwen2.5-14B was fine-tuned
-for one epoch on 627 teacher targets: three roles per game, including the 48
-approved targets from the 16-game pilot. The completion-only fit took 314
-optimizer steps and recorded mean token cross entropy 1.115443.
+| Forecast and training data | DEV Brier | Holdout Brier, TRAIN fit | Holdout Brier, TRAIN + DEV refit |
+|---|---:|---:|---:|
+| Boosting on report-cohort games only | 0.2318 | 0.2390 | 0.2117 |
+| Statistics head, 30% smoothing | 0.1862 | 0.1855 | 0.1852 |
+| Statistics + reports head, 30% smoothing | 0.1729 | 0.1899 | 0.1812 |
+| Historical gradient boosting | 0.1953 | 0.1787 | Same frozen forecast |
+| Historical TabPFN v2.5 | 0.1964 | 0.1740 | Same frozen forecast |
 
-The full adapter then generated home, away and matchup sections from the direct
-pregame prompts for these same 209 games. A frozen base reader produced 209
-finite, normalized 5,120-dimensional report vectors. TRAIN-fitted PCA retained
-16 components; these joined the 252 pregame numeric features after imputation
-and standardization. A 16-unit neural head learned a correction to the boosting
-logit for 60 epochs with Brier loss.
+**Efficiency with paired game notes.** At 336 games the combined model improved on same-cohort boosting by 0.0305 Brier. Its gap to historical boosting was 0.0025 and to TabPFN was 0.0072. Those historical baselines had 11,191–13,400 earlier games available per holdout forecast. The comparison measures how far a limited paired-notes corpus goes given pretrained models and historical supervision. Boosting supplies 30% of each neural training target. The remaining 70% comes from the realized outcome. The small boosting control reuses the historical hyperparameter choice. We have no matched 336-game TabPFN result.
 
-The saved head scored **TRAIN Brier 0.123993**, log loss **0.411148** and accuracy
-**84.69%**. Reloading the saved vectors, preprocessing and head on the local CPU
-without refitting reproduced every recorded metric within `1e-6`. Exact game
-IDs, all 627 role prompts and report formatting, adapter identity, vector shape
-and artifact hashes passed validation. Run inputs and results are under local
-`runs/full_forecast/{fit,reports}/`; the validation record is
-`runs/full_forecast/fit/monitor-status.json`, and each workflow receipt identifies
-its S3 source.
+**Evidence for reports.** At the 277-game fit, the smoothed statistics head led the combined head on holdout. After refitting, reports improved Brier by 0.0040 relative to statistics alone. The paired 95% interval for combined minus statistics was −0.0253 to +0.0167. The cohort was selected for note availability, four pairs of games were exchanged between DEV and TEST after outcome inspection, and the holdout was examined repeatedly. These limits matter when extrapolating to future NBA games.
 
-These are in-sample diagnostics: the scout and head both learned from these
-TRAIN games. No DEV, TEST or prospective games were evaluated, and no matched
-stats-only head comparison was made. This run does not establish forecasting
-improvement. Provenance checks also do not certify prose quality: 626 sections
-stopped naturally, while the matchup section for `espn:401469090` repeated text
-until its 4,096-token limit. A spot review also flagged a team-record attribution
-error for `espn:400489136`. Both original outputs are preserved for review.
+**Dropout sensitivity at 30% smoothing.** For the combined head, 20% dropout selected 480 updates and scored 0.1718 on DEV versus 0.1729 at 200 updates without dropout. On pooled predictions from 15 date-grouped TRAIN folds the corresponding scores were 0.2520 and 0.2396, with 20% dropout improving four folds. Historical boosting scored 0.2287 on those games. Each fold refitted PCA, scaling and heads at the DEV-selected update. The writer was fixed after training on all 277 games. Retain the original combined model as the primary comparison.
 
-## Mixed-source full-vector comparison (in progress)
+**Baseline overlap.** The historical fitting pool excludes all 119 report DEV and TEST games. Three holdout games fell in the historical season used to select boosting hyperparameters. Across the other 57, the 30% combined refit scored 0.1865 and historical boosting scored 0.1818.
 
-The [locked protocol](../docs/bam_training_first.md#forecast-cohort-and-writer-supervision-decision-december-2)
-uses 277 TRAIN, 59 DEV and 60 TEST games. The clean writer will learn from 507
-retained PDF targets and 324 Stanford Sonnet 4.6 website targets. Its full
-5,120-dimensional report vectors feed the three predeclared heads; selection
-uses DEV Brier before the 336-game refit and single holdout evaluation.
-The earlier 209-game writer saw some reassigned held-out games and cannot be
-used for this comparison. No held-out result from the new experiment is available.
+**Method attribution.** Jajal et al. use hindsight-guided teacher reasoning and blend market probabilities into outcome targets, starting with a 30% market weight at deal announcement and reducing it toward resolution. We adapted those ideas to home, away and matchup writers and used a fixed pregame boosting weight. Our PCA dimension, head widths, ensemble, stopping rule and 70/30 basketball target are project choices. The 21-weight DEV sweep is a sensitivity analysis. The primary comparison retains the initial 30% setting. [BAM paper, §§4.2.1–4.2.2](https://arxiv.org/html/2607.09921v1#S4.SS2.SSS2)
 
-The superseded 25-game DEV pilot completed report generation and encoding with
-that earlier writer. All 75 sections stopped naturally; the 25×5120 vectors are
-finite and normalized. Exact source-request hashes, report rendering and writer
-identity passed verification. The legacy vector archive contains no writer hash;
-its provenance is established by the saved traces and checksum-pinned worker
-inputs. Its worker terminated, the fleet expired, and usage was reconciled to a
-$2.20 estimate including ancillary costs. These are pilot artifacts only, saved
-under `runs/full_forecast/dev/`; no outcomes were scored.
-
-An initial assistant spot review of all three targets for `espn:400489436` and
-`espn:400579267` found source-grounding errors. The Indiana target converts two
-consecutive series wins into two home wins, which its supplied excerpt does not
-establish. The Sacramento target attributes an 8-of-12 three-point game to Isaiah
-Thomas earlier that season; the saved packet's page 9 places it under Marcus
-Thornton's 2012–13 record. The excerpt pairs a page-opening Thomas heading with
-Thornton's passage, obscuring that boundary. The Detroit target infers current
-unavailability from Joel Anthony's prior DNP/inactive entries, without a game-day
-designation. Portland's target also invokes matchup film absent from its inputs.
-These findings are not a systematic quality estimate or human approval. Original
-requests, responses and targets remain preserved under `runs/full_forecast/mixed/`;
-its `monitor-status.json` pins the reviewed receipts. No automatic critic was added.
+The [HTML scorecard](../results/train_dev.html) contains the learning curves and ablations. The [machine-readable results](../results/report_forecasts.json) include split assignments, holdout outcomes, forecasts and experiment records. The [training protocol](../docs/bam_training_first.md#primary-matched-input-experiment) describes preprocessing and selection.
 
 ## TabPFN plus game notes (2026-11-10)
 

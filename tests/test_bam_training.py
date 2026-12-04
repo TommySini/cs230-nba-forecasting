@@ -36,6 +36,98 @@ def forecast(gid, day, split, p=.6):
                                    'training_max_date':None,'adapter_sha256':None}}
 
 
+class FullReportVectorTests(unittest.TestCase):
+    def test_selection_refit_and_scoring_keep_test_labels_separate(self):
+        import torch
+        from unittest.mock import Mock
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cohort, groups = [], {}
+            for split, count in [('train', 277), ('dev', 59), ('test', 60)]:
+                groups[split] = [{'game_id': f'{split}-{i}', 'split': split, 'p_boost': .5, 'statistics': [0.]*252}
+                                 for i in range(count)]
+                cohort.extend(dict(r, date='2023-01-01', home_format='pdf', away_format='pdf')
+                              for r in groups[split])
+                filename = 'head_inputs' if split == 'train' else 'head_' + split
+                bam.write_rows(root / (filename + '.jsonl'), groups[split])
+                if split != 'test':
+                    bam.write_rows(root / ('labels_' + split + '.jsonl'),
+                                   [dict(game_id=r['game_id'], home_win=i % 2) for i, r in enumerate(groups[split])])
+            bam.write_json(root / 'report_cohort.json', cohort)
+            vectors = np.zeros((396, 5120), dtype=np.float32)
+            vectors[:, 0] = 1.
+            np.savez(root / 'report_vectors.npz', game_ids=[r['game_id'] for r in cohort],
+                     embeddings=vectors, writer_sha256='clean')
+            def head(name, x, prior, y):
+                result = torch.nn.Linear(x.shape[1], 1)
+                torch.nn.init.zeros_(result.weight)
+                torch.nn.init.zeros_(result.bias)
+                return result.eval()
+            fit = Mock(side_effect=head)
+            config = {'writer_adapter_sha256': 'clean'}
+            with patch.object(bam, '_fit_report_head', fit):
+                bam.forecast_dev_heads(root, config)
+                bam.score_dev_heads(root, config)
+                selected = json.loads((root / 'head_selection.json').read_text())
+                self.assertEqual(selected['head'], 'original')
+                with self.assertRaisesRegex(ValueError, 'already frozen'):
+                    bam.score_dev_heads(root, config)
+                result = bam.refit_report_head(root, config)
+                self.assertEqual((result['fit_games'], result['test_predictions']), (336, 60))
+                self.assertTrue(result['reload_verified'])
+                self.assertEqual([len(c.args[-1]) for c in fit.call_args_list], [277]*8 + [336]*2)
+                with self.assertRaises(FileNotFoundError):
+                    bam.score_report_holdout(root, config)
+                bam.write_rows(root / 'labels_test.jsonl',
+                               [dict(game_id=r['game_id'], home_win=i % 2) for i, r in enumerate(groups['test'])])
+                scores = bam.score_report_holdout(root, config)
+                self.assertEqual(scores['head']['brier'], .25)
+                (root / 'labels_test.jsonl').unlink()
+                self.assertEqual(bam.score_report_holdout(root, config), scores)
+                with self.assertRaisesRegex(ValueError, 'already frozen'):
+                    bam.refit_report_head(root, config)
+
+    def test_archive_reorders_exact_ids_and_rejects_old_writer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            vectors = np.eye(2, 5120, dtype=np.float32)
+            np.savez(root / 'report_vectors.npz', game_ids=['b', 'a'], embeddings=vectors,
+                     writer_sha256='clean-writer')
+            (root / 'report_cohort.json').write_text(json.dumps([{'game_id': 'a'}, {'game_id': 'b'}]))
+            config = {'writer_adapter_sha256': 'clean-writer'}
+            actual = bam.cached_report_vectors(root, config, [{'game_id': 'a'}, {'game_id': 'b'}])
+            np.testing.assert_array_equal(actual, vectors[::-1])
+            with self.assertRaisesRegex(ValueError, 'writer identity'):
+                bam.cached_report_vectors(root, {'writer_adapter_sha256': 'old-writer'}, [{'game_id': 'a'}])
+            with self.assertRaisesRegex(ValueError, 'Duplicate'):
+                bam.cached_report_vectors(root, config, [{'game_id': 'a'}, {'game_id': 'a'}])
+
+    def test_dedicated_encoder_requires_matching_checkpoint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rows = [{'game_id': 'g'}]
+            (root / 'report_cohort.json').write_text(json.dumps(rows))
+            config = {'report_encoder': bam.REPORT_ENCODER, 'writer_adapter_sha256': 'writer'}
+            vectors = np.eye(1, 1024, dtype=np.float32)
+            for revision in ('wrong', bam.REPORT_ENCODER_REVISION):
+                np.savez(root / 'report_vectors.npz', game_ids=['g'], embeddings=vectors,
+                         writer_sha256='writer', encoder=bam.REPORT_ENCODER, encoder_revision=revision)
+                if revision == 'wrong':
+                    with self.assertRaisesRegex(ValueError, 'encoder checkpoint'):
+                        bam.cached_report_vectors(root, config, rows)
+                else:
+                    np.testing.assert_array_equal(bam.cached_report_vectors(root, config, rows), vectors)
+
+    def test_reduced_or_nonfinite_vectors_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'report_cohort.json').write_text(json.dumps([{'game_id': 'a'}]))
+            for vectors in (np.ones((1, 20)), np.full((1, 5120), np.nan), np.ones((1, 5120))):
+                np.savez(root / 'report_vectors.npz', game_ids=['a'], embeddings=vectors, writer_sha256='writer')
+                with self.assertRaisesRegex(ValueError, 'Invalid full report vectors'):
+                    bam.cached_report_vectors(root, {'writer_adapter_sha256': 'writer'}, [{'game_id': 'a'}])
+
+
 class ToyTokenizer:
     chat_template = 'fixture-chat'
     special_tokens_map = {'eos_token': 'fixture-eos'}

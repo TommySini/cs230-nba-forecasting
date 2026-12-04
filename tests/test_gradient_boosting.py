@@ -1,8 +1,10 @@
 """Guard the boosting baseline: prior-only features, coverage handling, split isolation and scoring."""
 import copy
+import json
 import math
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -128,6 +130,59 @@ class FakeModel:
         odd = x[:, 0] % 2
         p = 0.4 + 0.2 * odd if self.candidate["max_depth"] == 1 else 0.8 - 0.6 * odd
         return np.column_stack([1 - p, p])
+
+
+class ReportPriorTests(unittest.TestCase):
+    def bundle(self, directory, *, leaking=False):
+        cohort = [{"game_id": "g2", "split": "train"}, {"game_id": "held", "split": "test"},
+                  {"game_id": "dev", "split": "dev"}, {"game_id": "future", "split": "test"}]
+        x = np.zeros((6, len(FEATURE_NAMES)))
+        x[:, 0] = np.arange(6)
+        ids = ["g0", "g1", "g2", "g3", "g4", "held" if leaking else "g5"]
+        np.savez(directory / "inputs.npz", train_x=x, train_y=[0, 1, 0, 1, 0, 1],
+                 train_ids=ids, train_seasons=[2021, 2021, 2022, 2022, 2023, 2023],
+                 target_x=x[:4], target_ids=[r["game_id"] for r in cohort],
+                 target_seasons=[2022, 2023, 2024, 2025])
+        (directory / "inputs.json").write_text(json.dumps({"cohort": cohort, "config": CONFIG,
+            "candidate": {"max_depth": 1}, "cohort_sha256": "fixture",
+            "inputs_sha256": gb.sha256(directory / "inputs.npz")}))
+
+    def test_report_priors_exclude_heldout_and_future_seasons_and_reload(self):
+        calls = []
+        def fake_fit(config, candidate, x, y):
+            calls.append(x[:, 0].tolist())
+            return FakeModel(candidate)
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            self.bundle(directory)
+            with patch.object(gb, "fit", side_effect=fake_fit):
+                result = gb.fit_report_priors(directory)
+            self.assertEqual(calls, [[0, 1], [0, 1, 2, 3], [0, 1, 2, 3, 4, 5]])
+            self.assertTrue(result["reload_verified"])
+            predictions = json.loads((directory / "predictions.json").read_text())["predictions"]
+            self.assertEqual([r["fit_before_season"] for r in predictions], [2022, 2023, 2024, 2024])
+            with self.assertRaisesRegex(ValueError, "Completed"):
+                gb.fit_report_priors(directory)
+
+    def test_reassigned_test_label_in_bundle_is_rejected_before_fit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            self.bundle(directory, leaking=True)
+            with patch.object(gb, "fit") as fit:
+                with self.assertRaisesRegex(ValueError, "leaking"):
+                    gb.fit_report_priors(directory)
+                fit.assert_not_called()
+
+    def test_changed_report_prior_bytes_are_rejected_before_fit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            self.bundle(directory)
+            with (directory / "inputs.npz").open("ab") as stream:
+                stream.write(b"changed")
+            with patch.object(gb, "fit") as fit:
+                with self.assertRaisesRegex(ValueError, "digest"):
+                    gb.fit_report_priors(directory)
+                fit.assert_not_called()
 
 
 class SelectionTests(unittest.TestCase):

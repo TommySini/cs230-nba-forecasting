@@ -1,6 +1,7 @@
 """One Step Functions polling step. All durable launch receipts are in the run's S3 prefix."""
 import hashlib
 import json
+import math
 import os
 import time
 
@@ -53,6 +54,13 @@ def handler(event, context):
         if (len(expected) != int(os.environ.get("EXPECTED_GAMES", "209")) or set(training["training_game_ids"]) != expected
                 or training["rows"] != 3 * len(expected) or len(digest) != 64):
             raise ValueError("Writer fit receipt differs from requested TRAIN games")
+        if "EXPECTED_OPTIMIZER_STEPS" in os.environ:
+            history = training.get("history", [])
+            if (training.get("optimizer_steps") != int(os.environ["EXPECTED_OPTIMIZER_STEPS"])
+                    or training.get("trainable_parameters", 0) <= 0 or not history
+                    or any(not math.isfinite(row["mean_completion_ce"]) for row in history)
+                    or training.get("base_model") != json.loads(os.environ["EXPECTED_BASE_MODEL"])):
+                raise ValueError("Writer fit receipt differs from the locked training recipe")
     else:
         if not read(teacher + "/complete.txt"):
             return {"status":"waiting_for_teacher"}
@@ -70,7 +78,7 @@ def handler(event, context):
         raise ValueError("Training data changed between attempts")
     pending = old and "pool" in old
     attempt = old["attempt"] if pending else (old["attempt"] + 1 if old else 1)
-    if attempt > 2:
+    if attempt > int(os.environ.get("MAX_ATTEMPTS", "2")):
         return {"status":"needs_repair"}
     put(os.environ["INPUTS"] + "/input.json", {"sha256":digest})
     pools = json.loads(os.environ["POOLS"])
@@ -81,7 +89,8 @@ def handler(event, context):
         put(receipt_key, {"pool":[subnet, size], "attempt":attempt, "digest":digest})
         token = hashlib.sha256(f"{fit}/{digest}/{attempt}/{subnet}/{size}".encode()).hexdigest()
         try:
-            launched = ec2.run_instances(LaunchTemplate={"LaunchTemplateId":os.environ["TEMPLATE"],"Version":"1"},
+            launched = ec2.run_instances(LaunchTemplate={"LaunchTemplateId":os.environ["TEMPLATE"],
+                                                       "Version":os.environ.get("TEMPLATE_VERSION", "1")},
                                          MinCount=1, MaxCount=1, InstanceType=size, SubnetId=subnet, ClientToken=token)
         except ClientError as exc:
             if exc.response["Error"]["Code"] in ("InsufficientInstanceCapacity","InsufficientHostCapacity","InstanceLimitExceeded","VcpuLimitExceeded"):

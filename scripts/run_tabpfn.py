@@ -977,12 +977,39 @@ def run_notes():
     print(json.dumps({k: result[k] for k in ("metrics", "primary_comparison", "text_vs_coverage")}, indent=2), flush=True)
 
 
+def forecast_report_cohort(config, root):
+    """Use the booster's eligible historical context, with no report DEV or TEST labels."""
+    bundle = root / "boosting"
+    manifest = json.loads((bundle / "inputs.json").read_bytes())
+    if sha256(bundle / "inputs.npz") != manifest["inputs_sha256"]:
+        raise ValueError("Report-prior inputs changed")
+    wanted = {r["game_id"] for r in manifest["cohort"] if r["split"] in ("dev", "test")}
+    predictions = {}
+    with np.load(bundle / "inputs.npz", allow_pickle=False) as arrays:
+        if wanted.intersection(arrays["train_ids"].tolist()):
+            raise ValueError("Evaluation labels in TabPFN context")
+        ids, seasons = arrays["target_ids"], arrays["target_seasons"]
+        for cutoff in sorted(set(np.minimum(seasons[np.isin(ids, list(wanted))], 2024))):
+            query = np.isin(ids, list(wanted)) & (np.minimum(seasons, 2024) == cutoff)
+            fit = arrays["train_seasons"] < cutoff
+            model = model_for(config)
+            model.fit(arrays["train_x"][fit], arrays["train_y"][fit])
+            if model.n_train_samples_ != fit.sum() or model.ensemble_preprocessor_.subsample_row_indices is not None:
+                raise ValueError("TabPFN context differs from eligible historical rows")
+            probabilities = positive_probabilities(model, arrays["target_x"][query])
+            predictions.update(zip(ids[query].tolist(), probabilities.tolist(), strict=True))
+            print(f"Context before {cutoff}: {int(fit.sum())} fit games, {len(probabilities)} forecasts", flush=True)
+    if set(predictions) != wanted or len(wanted) != 119:
+        raise ValueError("Unexpected locked evaluation cohort")
+    atomic_json(root / "heads/tabpfn.json", predictions)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=CONFIG_PATH)
     parser.add_argument("--stage", choices=("download-model", "prepare", *STAGES,
                                            "adapt-prepare", "adapt-generate", "adapt-fit", "adapt-dev", "adapt-report",
-                                           "notes-prepare", "notes-dev"), default="prepare")
+                                           "notes-prepare", "notes-dev", "report-cohort"), default="prepare")
     parser.add_argument("--variant", choices=("synthetic", "finetune", "combined"))
     parser.add_argument("--cohort", choices=STAGES, default="train-smoke", help="Cohort for --stage prepare")
     args = parser.parse_args()
@@ -1007,7 +1034,9 @@ def main():
             run_adaptation(args.stage, args.variant)
         return
     config = load_config(args.config)
-    if args.stage == "download-model":
+    if args.stage == "report-cohort":
+        forecast_report_cohort(config, ROOT / "runs/full_forecast/mixed")
+    elif args.stage == "download-model":
         download_model(config)
     elif args.stage == "prepare":
         prepare_dataset(config, args.config, stage=args.cohort)
