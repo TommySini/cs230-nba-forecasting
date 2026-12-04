@@ -222,8 +222,6 @@ def _aggregate_players(games):
     total_minutes, total_volume = sum(minutes.values()), sum(volume.values())
     overlap = [sum(min(before.get(p, 0), after.get(p, 0)) for p in before.keys() | after.keys())
                for before, after in zip(shares, shares[1:])]
-    if not overlap:
-        raise RichFeatureError("Player continuity needs at least two prior games")
     return {
         "max_player_minutes_per_game": max(minutes.values()) / len(games),
         "top5_minutes_share": sum(sorted(minutes.values(), reverse=True)[:5]) / total_minutes,
@@ -231,13 +229,17 @@ def _aggregate_players(games):
         "top3_offensive_involvement_share": _ratio(sum(sorted(volume.values(), reverse=True)[:3]), total_volume,
                                             "top3_offensive_involvement_share"),
         "rotation_players_10plus_minutes_per_game": sum(rotation) / len(games),
-        "consecutive_game_minutes_overlap": sum(overlap) / len(overlap),
+        "consecutive_game_minutes_overlap": sum(overlap) / len(overlap) if overlap else float("nan"),
         **coverage,
     }
 
 
 def _aggregate_window(games):
     """Team statistics over the window's valid games, coverage, and all-or-nothing player statistics."""
+    if not games:
+        return {**dict.fromkeys(TEAM_METRICS + PLAYER_STAT_METRICS, float("nan")),
+                "team_boxscore_coverage": 0., "player_boxscore_coverage": 0.,
+                "team_boxscore_missing": 1., "player_boxscore_missing": 1.}
     valid = [game for game in games if game is not None]
     team = _aggregate_team(valid) if valid else {name: float("nan") for name in TEAM_METRICS}
     return {**team, **_aggregate_players(games),
@@ -255,8 +257,9 @@ class BoxScoreIndex:
     """
 
     def __init__(self, history, box_records, *, min_previous_games=5, min_box_score_games=5, cutoff_minutes=60):
-        if min_previous_games < 2 or min_box_score_games < 1 or cutoff_minutes <= 0:
-            raise ValueError("At least two prior games, one prior box score and a positive cutoff are required")
+        allow_openers = (min_previous_games, min_box_score_games) == (0, 0)
+        if cutoff_minutes <= 0 or (not allow_openers and (min_previous_games < 2 or min_box_score_games < 1)):
+            raise ValueError("Use a positive cutoff and historical minima of at least (2, 1), or (0, 0) for season openers")
         self.min_previous_games, self.min_box_score_games = min_previous_games, min_box_score_games
         self.cutoff_minutes = cutoff_minutes
         self.history, self.records = {}, {}

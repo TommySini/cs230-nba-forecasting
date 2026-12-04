@@ -125,7 +125,8 @@ def prepare_examples(history, box_records, config):
             excluded.append({**{key: record[key] for key in ("game_id", "season", "split", "game_date_et")},
                              "reason": box["reason"], "details": box["reasons"], "coverage": box["coverage"]})
             continue
-        values = {f"{side}_{name}": float(basic[side][name]) for side in SIDES for name in BASE_FEATURES}
+        values = {f"{side}_{name}": float(basic[side][name]) if basic[side][name] is not None else math.nan
+                  for side in SIDES for name in BASE_FEATURES}
         values.update({f"difference_{name}": values[f"home_{name}"] - values[f"away_{name}"] for name in BASE_FEATURES})
         values.update(box["features"])
         record.update(cutoff_utc=iso(stamp(game["scheduled_start_utc"]) - timedelta(minutes=config["cutoff_minutes"])),

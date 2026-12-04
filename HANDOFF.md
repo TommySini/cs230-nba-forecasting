@@ -1,8 +1,40 @@
 # CS230 NBA forecasting handoff
 
-## Current work as of December 3, 2026
+## Current work as of December 4, 2026
 
-The current results are consolidated in [one self-contained HTML scorecard](results/train_dev.html). Statistics and reports each have 252 inputs. With 30% boosting target smoothing, the 504 → 6 → 4 → 1 combined model scored 0.1729 DEV Brier at 200 updates, 0.1899 on TEST and 0.1812 after TRAIN + DEV refit. At the DEV-selected 45% weight, the combined head scored 0.1723 on DEV at 240 updates, 0.1868 on TEST and 0.1807 after refit. Smoothed statistics alone at 30% scored 0.1852 after refit. Gradient boosting scored 0.1787 and TabPFN 0.1740 on the same 60 retrospective holdout games. The shared result record `runs/full_forecast/mixed/heads/home-rate-sensitivity.json` holds the assignment, per-game predictions and the prior 256-component run for comparison. The [published results](results/report_forecasts.json) include the matched-data controls and per-game evaluation records.
+TRAIN-only phase calibration and pregame market blending are in report_conditioned_network.representation_study.train_season_calibration. The latest scorecard covers all TRAIN, DEV and TEST games and paired-report subsets. Source snapshots and verified time-stamped moneylines for the 325 early-season TEST games are in data/supplements/historical_moneylines/season_2026_odds.zip.
+
+The representation study compares 11 paired-head and eight frozen-backbone configurations on TRAIN and DEV. The scorecard and report_conditioned_network.representation_study also give all-game and report-subset TEST scores at the frozen DEV-selected checkpoints.
+
+The PDF-only adapter experiment is in report_conditioned_network.pdf_only and the TRAIN/DEV scorecard. It uses 209 paired TRAIN games, 32 paired DEV games and 51 paired TEST games. Comparators use the same PDF-only inference rule.
+
+The chronological training cohort now includes all 334 historical report pairs and 14,404 statistics games. The current scorecard compares uniform and 1.25× mixed-format weighting. For holdout predictions and the matched boosting baseline see report_conditioned_network.chronological_mixed_weighting in the results record.
+
+Mixed-format weighting is recorded in report_conditioned_network.mixed_format_weighting. At 1.25×, paired DEV Brier improved from 0.19104 to 0.19004 overall and worsened from 0.19674 to 0.19804 on the 25 mixed-format games. Keep uniform weighting as the default.
+
+Historical market supervision is complete. The raw market-supervised ensemble scored 0.20816 on all DEV games and 0.19104 with reports. See report_conditioned_network.historical_market_supervision and the TRAIN/DEV scorecard.
+
+The fixed two-epoch width comparison selected (64, 16) on paired DEV Brier (0.19161). See the TRAIN/DEV scorecard and report_conditioned_network.width_comparison.
+
+The one-setting-at-a-time report adapter comparison selected 128 components (paired DEV Brier 0.19269, 46/62 winners). Details and forecasts are in report_conditioned_network.adapter_variations.
+
+On the 62 DEV games with paired reports the epoch-2 statistics ensemble scored 0.19569, a fresh adapter scored 0.19445 at update 145, and boosting scored 0.19836. The scorecard includes this matched comparison.
+
+The current TRAIN/DEV scorecard covers statistics pretraining and temperature scaling. Epoch 2 of 16 had the lowest all-DEV Brier (0.20929), versus historical boosting at 0.21036. Separately, fitting T=1.520 on 2024–25 softened the original epoch-16 forecasts and improved 2025–26 Brier from 0.22018 to 0.21871. The existing report adapter still uses the epoch-16 backbone. See the statistics_diagnostics field of results/report_forecasts.json.
+
+The frozen-adapter run selected 14 updates at learning rate 0.001 across five seeds. On 277 paired TRAIN games Brier improved from 0.16554 to 0.14358, and on 62 paired DEV games from 0.20766 to 0.20601. DEV first rose at update 15. At 0.0001 the best checkpoint was update 107, with the first rise at 108. The original statistics and output weights matched exactly. The result record preserves both adapter curves. This run evaluated TRAIN and DEV only.
+
+The two-stage experiment is complete. On the 59 paired TEST games, reports on minus off Brier was -0.0001. The archived JSON record preserves the joint fine-tuning results. The 14,347-game pretraining pool includes 947 additional early-season games. Use `scripts/train_report_conditioned_network.py prepare <directory>` to rebuild inputs. The `fit` subcommand takes the input archive, DEV labels, predictions destination and checkpoint destination.
+
+The two-stage forecaster uses 325 pregame statistics rows through December 3 in `data/supplements/recent_notes/pregame_features.json.gz` (SHA-256 `fa576418268fb04ab248068230c2ebe9aca5fc258a346300b01aa8812815464e`). All 59 report IDs join. The archive preserves the 245 previously eligible rows and uses zero minimum history to include 80 early-season games. Of these, 16 have at least one team with no prior game. The 252 numeric fields retain nulls for undefined rates and explicit coverage and missingness indicators. Earlier ET dates supply the historical statistics. One prior box (ESPN 401909850) failed validation and is reflected in coverage. Outcomes live separately. This is an input extension for the proposed experiment; the earlier published scores still use the original eligibility rules.
+
+The selected 320-update head refitted on 363 TRAIN + DEV games scored 0.2080 on the 86 eligible TEST games, versus 0.1793 for historical boosting. Per-game probabilities and the date-bootstrap comparisons are in the result record.
+
+The archived result record includes the 24-model expanded DEV comparison. On 86 scorable games the combined 6 → 4 head with zero dropout and AdamW weight decay 0.01 ranked first (0.2094, 320 updates). The best statistics-only head used 8 → 4 and 10% dropout (0.2191). Historical boosting scored 0.2268. All configurations used the same 277 TRAIN games and 30% target smoothing.
+
+The 2026–27 evaluation adds 30 DEV and 29 TEST games to the existing assignments. The published 30% smoothing model and historical booster scored 27 and 26 respectively after the five-prior-game requirement. Fresh TEST Brier was 0.2038 versus 0.1807 for boosting, a paired difference of +0.0231 (95% game-date bootstrap interval −0.0438 to +0.1257). The archived record includes expanded DEV and TEST, Cleveland subgroups and the individual new-game forecasts. Membership was locked in commit 004dfc1 before scoring.
+
+Historical metrics remain in the JSON result record. Statistics and reports each have 252 inputs. With 30% boosting target smoothing, the 504 → 6 → 4 → 1 combined model scored 0.1729 DEV Brier at 200 updates, 0.1899 on TEST and 0.1812 after TRAIN + DEV refit. At the DEV-selected 45% weight, the combined head scored 0.1723 on DEV at 240 updates, 0.1868 on TEST and 0.1807 after refit. Smoothed statistics alone at 30% scored 0.1852 after refit. Gradient boosting scored 0.1787 and TabPFN 0.1740 on the same 60 retrospective holdout games. The shared result record `runs/full_forecast/mixed/heads/home-rate-sensitivity.json` holds the assignment, per-game predictions and the prior 256-component run for comparison. The [published results](results/report_forecasts.json) include the matched-data controls and per-game evaluation records.
 
 ### Historical workflow records
 
