@@ -2,6 +2,8 @@
 
 ## Current work as of December 4, 2026
 
+TRAIN-only phase calibration and pregame market blending are in report_conditioned_network.representation_study.train_season_calibration. The latest scorecard covers all TRAIN, DEV and TEST games and paired-report subsets. Source snapshots and verified time-stamped moneylines for the 325 early-season TEST games are in data/supplements/historical_moneylines/season_2026_odds.zip.
+
 The representation study compares 11 paired-head and eight frozen-backbone configurations on TRAIN and DEV. The scorecard and report_conditioned_network.representation_study also give all-game and report-subset TEST scores at the frozen DEV-selected checkpoints.
 
 The PDF-only adapter experiment is in report_conditioned_network.pdf_only and the TRAIN/DEV scorecard. It uses 209 paired TRAIN games, 32 paired DEV games and 51 paired TEST games. Comparators use the same PDF-only inference rule.

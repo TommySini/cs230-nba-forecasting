@@ -78019,6 +78019,3642 @@
      -0.0036860130780181927,
      -0.0007269819569132979
     ]
+   },
+   "train_season_calibration": {
+    "fit": {
+     "settings": [
+      {
+       "n": 3271,
+       "priced": 3268,
+       "temperature": 1.335691326501227,
+       "market_weight": 1.0
+      },
+      {
+       "n": 3242,
+       "priced": 3234,
+       "temperature": 1.078329194436962,
+       "market_weight": 0.9588119770682332
+      },
+      {
+       "n": 2972,
+       "priced": 2963,
+       "temperature": 1.0581481676573297,
+       "market_weight": 0.9898916686030846
+      }
+     ],
+     "global_fit": {
+      "n": 9485,
+      "priced": 9465,
+      "temperature": 1.1415832487659516,
+      "market_weight": 1.0
+     },
+     "oof_seasons": [
+      2016,
+      2023
+     ]
+    },
+    "metrics": {
+     "oof_all": {
+      "n": 9485,
+      "priced": 9465,
+      "market": 0.20866337418556213,
+      "brier": {
+       "raw": 0.22239564769518835,
+       "global_temp": 0.22205807929880875,
+       "phase_temp": 0.22187198469805675,
+       "fixed30": 0.21522403499044157,
+       "global_blend": 0.20870189199952738,
+       "phase_blend": 0.20869141339281602
+      }
+     },
+     "oof_paired": {
+      "n": 301,
+      "priced": 298,
+      "market": 0.20915785431861877,
+      "brier": {
+       "raw": 0.21782257867068563,
+       "global_temp": 0.2182539209884352,
+       "phase_temp": 0.218943593875355,
+       "fixed30": 0.21359184860081162,
+       "global_blend": 0.2098237653513029,
+       "phase_blend": 0.20974386946954848
+      }
+     },
+     "train_all": {
+      "n": 14404,
+      "priced": 14384,
+      "market": 0.20484359562397003,
+      "brier": {
+       "raw": 0.21097936887718496,
+       "global_temp": 0.21180795974991495,
+       "phase_temp": 0.2117710248984181,
+       "fixed30": 0.2074257055117462,
+       "global_blend": 0.20486444112532076,
+       "phase_blend": 0.20478757516046206,
+       "raw_reports": 0.20987230332792806,
+       "phase_temp_reports": 0.2107603349942559,
+       "phase_blend_reports": 0.20475198253288798,
+       "boost": 0.2071179750455873
+      }
+     },
+     "train_paired": {
+      "n": 334,
+      "priced": 331,
+      "market": 0.20786403119564056,
+      "brier": {
+       "raw": 0.2123405448248771,
+       "global_temp": 0.21340436384323114,
+       "phase_temp": 0.21397267199301823,
+       "fixed30": 0.21002754231272858,
+       "global_blend": 0.20831908014209574,
+       "phase_blend": 0.20822235031860212,
+       "raw_reports": 0.16459751437129513,
+       "phase_temp_reports": 0.17038591337160322,
+       "phase_blend_reports": 0.20668739161328104,
+       "boost": 0.20787109336974485
+      }
+     },
+     "dev_all": {
+      "n": 2417,
+      "priced": 2390,
+      "market": 0.19775539738699907,
+      "brier": {
+       "raw": 0.20848265770010366,
+       "global_temp": 0.20914064392973097,
+       "phase_temp": 0.2087131179195092,
+       "fixed30": 0.20288050781007588,
+       "global_blend": 0.19774925183692463,
+       "phase_blend": 0.1977411548690914,
+       "raw_reports": 0.20826303140936797,
+       "phase_temp_reports": 0.20848889273265941,
+       "phase_blend_reports": 0.19773097498367953,
+       "boost": 0.2104856734030022
+      }
+     },
+     "dev_paired": {
+      "n": 62,
+      "priced": 62,
+      "market": 0.20803903682952143,
+      "brier": {
+       "raw": 0.19631878832537847,
+       "global_temp": 0.1982450778184358,
+       "phase_temp": 0.19876479071234737,
+       "fixed30": 0.19976158014142914,
+       "global_blend": 0.20803903682952143,
+       "phase_blend": 0.20767563083686788,
+       "raw_reports": 0.18775690534621384,
+       "phase_temp_reports": 0.19002362496047784,
+       "phase_blend_reports": 0.2072787794975046,
+       "boost": 0.1992120423047359
+      }
+     },
+     "test_all": {
+      "n": 325,
+      "priced": 325,
+      "market": 0.20593984567184412,
+      "brier": {
+       "raw": 0.22303225740048072,
+       "global_temp": 0.22228646644454084,
+       "phase_temp": 0.22229305228416907,
+       "fixed30": 0.2138780811031746,
+       "global_blend": 0.20593984567184412,
+       "phase_blend": 0.20593984567184412,
+       "raw_reports": 0.22626241722441245,
+       "phase_temp_reports": 0.22475718048641677,
+       "phase_blend_reports": 0.20593984567184412,
+       "boost": 0.22076851403330106
+      }
+     },
+     "test_paired": {
+      "n": 59,
+      "priced": 59,
+      "market": 0.23782516738460735,
+      "brier": {
+       "raw": 0.22533132386449578,
+       "global_temp": 0.2244591879534189,
+       "phase_temp": 0.2244588691871976,
+       "fixed30": 0.2266162277049011,
+       "global_blend": 0.23782516738460735,
+       "phase_blend": 0.23782516738460735,
+       "raw_reports": 0.24312457713191626,
+       "phase_temp_reports": 0.23803245674195214,
+       "phase_blend_reports": 0.23782516738460735,
+       "boost": 0.22709367633374208
+      }
+     }
+    },
+    "stage": {
+     "oof_0": {
+      "n": 3271,
+      "priced": 3268,
+      "market": 0.2115267515182495,
+      "brier": {
+       "raw": 0.23107899709113153,
+       "global_temp": 0.23010746333897011,
+       "phase_temp": 0.2297370235045464,
+       "fixed30": 0.2209081995881715,
+       "global_blend": 0.211613148926966,
+       "phase_blend": 0.2116050825700396
+      }
+     },
+     "oof_1": {
+      "n": 3242,
+      "priced": 3234,
+      "market": 0.21141599118709564,
+      "brier": {
+       "raw": 0.22023410259032797,
+       "global_temp": 0.22018151053765708,
+       "phase_temp": 0.22012048884452062,
+       "fixed30": 0.2155174725805927,
+       "global_blend": 0.211417971125219,
+       "phase_blend": 0.2114006074921902
+      }
+     },
+     "oof_2": {
+      "n": 2972,
+      "priced": 2963,
+      "market": 0.2025008499622345,
+      "brier": {
+       "raw": 0.21519662123348812,
+       "global_temp": 0.21524593284130059,
+       "phase_temp": 0.21512629412643391,
+       "fixed30": 0.2086479155199017,
+       "global_blend": 0.20253491692040756,
+       "phase_blend": 0.20252929389454236
+      }
+     },
+     "train_0": {
+      "n": 4906,
+      "priced": 4903,
+      "market": 0.20763346552848816,
+      "brier": {
+       "raw": 0.21864566173048486,
+       "global_temp": 0.2190332456936213,
+       "phase_temp": 0.22015507091423855,
+       "fixed30": 0.21329296309842058,
+       "global_blend": 0.20768224084367368,
+       "phase_blend": 0.20767832620199483,
+       "raw_reports": 0.21757281940895834,
+       "phase_temp_reports": 0.21927150534073936,
+       "phase_blend_reports": 0.20765739563900648,
+       "boost": 0.21189323928552872
+      }
+     },
+     "train_1": {
+      "n": 4864,
+      "priced": 4856,
+      "market": 0.20949408411979675,
+      "brier": {
+       "raw": 0.21222994772079176,
+       "global_temp": 0.21293602783596413,
+       "phase_temp": 0.21255131098793467,
+       "fixed30": 0.21002553507240151,
+       "global_blend": 0.20947303546581242,
+       "phase_blend": 0.2092968786624106,
+       "raw_reports": 0.21101350834785448,
+       "phase_temp_reports": 0.21139159654980583,
+       "phase_blend_reports": 0.20923133048077733,
+       "boost": 0.20948463824594427
+      }
+     },
+     "train_2": {
+      "n": 4634,
+      "priced": 4625,
+      "market": 0.19700321555137634,
+      "brier": {
+       "raw": 0.2015504417659219,
+       "global_temp": 0.20297451650210172,
+       "phase_temp": 0.20207584982439492,
+       "fixed30": 0.198485192628006,
+       "global_blend": 0.19704391279334177,
+       "phase_blend": 0.19699403246662583,
+       "raw_reports": 0.20052194659282735,
+       "phase_temp_reports": 0.2010869949152652,
+       "phase_blend_reports": 0.19697435950372283,
+       "boost": 0.19957829093516669
+      }
+     },
+     "dev_0": {
+      "n": 818,
+      "priced": 814,
+      "market": 0.20787253270616945,
+      "brier": {
+       "raw": 0.2181756878579857,
+       "global_temp": 0.2177149303572218,
+       "phase_temp": 0.21806742963778072,
+       "fixed30": 0.21170695276943483,
+       "global_blend": 0.20782151096199178,
+       "phase_blend": 0.20784433965677612,
+       "raw_reports": 0.21819930316748282,
+       "phase_temp_reports": 0.2180776164478689,
+       "phase_blend_reports": 0.20784433965677612,
+       "boost": 0.21794151772568676
+      }
+     },
+     "dev_1": {
+      "n": 805,
+      "priced": 803,
+      "market": 0.21486974013197013,
+      "brier": {
+       "raw": 0.2239572231090302,
+       "global_temp": 0.22341276455489076,
+       "phase_temp": 0.2235554842797871,
+       "fixed30": 0.2188317803612286,
+       "global_blend": 0.2149622947133195,
+       "phase_blend": 0.21491484863415544,
+       "raw_reports": 0.22359726518217032,
+       "phase_temp_reports": 0.22318577721581584,
+       "phase_blend_reports": 0.21488994110770399,
+       "boost": 0.22525188919996283
+      }
+     },
+     "dev_2": {
+      "n": 794,
+      "priced": 773,
+      "market": 0.16932310065476563,
+      "brier": {
+       "raw": 0.18280769066819771,
+       "global_temp": 0.18583733989831888,
+       "phase_temp": 0.1840280651417135,
+       "fixed30": 0.17761500859038618,
+       "global_blend": 0.16992103082961627,
+       "phase_blend": 0.1699209676685843,
+       "raw_reports": 0.1824797461634689,
+       "phase_temp_reports": 0.18370983982588077,
+       "phase_blend_reports": 0.16991523186978444,
+       "boost": 0.18783367797163034
+      }
+     },
+     "test_0": {
+      "n": 325,
+      "priced": 325,
+      "market": 0.20593984567184412,
+      "brier": {
+       "raw": 0.22303225740048072,
+       "global_temp": 0.22228646644454084,
+       "phase_temp": 0.22229305228416907,
+       "fixed30": 0.2138780811031746,
+       "global_blend": 0.20593984567184412,
+       "phase_blend": 0.20593984567184412,
+       "raw_reports": 0.22626241722441245,
+       "phase_temp_reports": 0.22475718048641677,
+       "phase_blend_reports": 0.20593984567184412,
+       "boost": 0.22076851403330106
+      }
+     }
+    },
+    "intervals": {
+     "dev_all": {
+      "phase_temp minus raw": [
+       -0.0008514556296616904,
+       0.001258856989835163
+      ],
+      "phase_blend minus boost": [
+       -0.01685954050698927,
+       -0.008602640081610075
+      ],
+      "phase_blend minus global_blend": [
+       -0.00010874068713689573,
+       9.679775080573631e-05
+      ]
+     },
+     "dev_paired": {
+      "phase_temp minus raw": [
+       -0.002154495964718042,
+       0.006997869108486774
+      ],
+      "phase_blend minus boost": [
+       -0.01809158403788878,
+       0.02920774972430705
+      ],
+      "phase_blend minus global_blend": [
+       -0.0010698674344882316,
+       0.0004240098618520092
+      ]
+     },
+     "test_all": {
+      "phase_temp minus raw": [
+       -0.0039567337517964814,
+       0.002683881849051565
+      ],
+      "phase_blend minus boost": [
+       -0.029268701593464733,
+       -0.0006583545919933949
+      ],
+      "phase_blend minus global_blend": [
+       0.0,
+       0.0
+      ]
+     },
+     "test_paired": {
+      "phase_temp minus raw": [
+       -0.009014701073289572,
+       0.008603180859684744
+      ],
+      "phase_blend minus boost": [
+       -0.013514298051949538,
+       0.035021637269026726
+      ],
+      "phase_blend minus global_blend": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "build": "cs230-mixed-heads-fit:197bb7ac-17e2-432d-855b-7c8a2833fd93",
+    "test_quotes": [
+     {
+      "id": "espn:401909088",
+      "url": "https://www.teamrankings.com/nba/matchup/celtics-pistons-2026-10-20/money-line-movement",
+      "tipoff": "2026-10-20T19:00:00+00:00",
+      "cutoff": "2026-10-20T18:00:00+00:00",
+      "time": "2026-10-20T13:59:00-04:00",
+      "away": "-121",
+      "home": "+101",
+      "sha256": "583139bccdac8f73c954e273c46f4ce9b8dc27eac2e8fb0bf148530cf39af414"
+     },
+     {
+      "id": "espn:401909089",
+      "url": "https://www.teamrankings.com/nba/matchup/76ers-knicks-2026-10-20/money-line-movement",
+      "tipoff": "2026-10-20T23:00:00+00:00",
+      "cutoff": "2026-10-20T22:00:00+00:00",
+      "time": "2026-10-20T17:51:00-04:00",
+      "away": "+147",
+      "home": "-176",
+      "sha256": "c57947f8c50c51962a6c51706d2ee1f3132fc4f24e08fa9e740f9380d3235476"
+     },
+     {
+      "id": "espn:401909090",
+      "url": "https://www.teamrankings.com/nba/matchup/thunder-spurs-2026-10-20/money-line-movement",
+      "tipoff": "2026-10-21T01:50:00+00:00",
+      "cutoff": "2026-10-21T00:50:00+00:00",
+      "time": "2026-10-20T20:23:00-04:00",
+      "away": "-114",
+      "home": "-105",
+      "sha256": "16b5f66ebf859677347f83539583fe2e52c0838843426d3c8a16ec9d8b5a939a"
+     },
+     {
+      "id": "espn:401909834",
+      "url": "https://www.teamrankings.com/nba/matchup/hawks-magic-2026-10-21/money-line-movement",
+      "tipoff": "2026-10-21T23:00:00+00:00",
+      "cutoff": "2026-10-21T22:00:00+00:00",
+      "time": "2026-10-21T17:48:00-04:00",
+      "away": "+113",
+      "home": "-134",
+      "sha256": "e5e2d9405a9e6056aea2b5800b59f1eddf13571ed7e8a5578adbc2eff6ac93a7"
+     },
+     {
+      "id": "espn:401909835",
+      "url": "https://www.teamrankings.com/nba/matchup/bucks-wizards-2026-10-21/money-line-movement",
+      "tipoff": "2026-10-21T23:00:00+00:00",
+      "cutoff": "2026-10-21T22:00:00+00:00",
+      "time": "2026-10-21T17:48:00-04:00",
+      "away": "+144",
+      "home": "-172",
+      "sha256": "682810c590fcfe2de6a7bf85ce45ec7b09b0058b63abe5c78ed58c77d6ba0f48"
+     },
+     {
+      "id": "espn:401909091",
+      "url": "https://www.teamrankings.com/nba/matchup/timberwolves-heat-2026-10-21/money-line-movement",
+      "tipoff": "2026-10-21T23:30:00+00:00",
+      "cutoff": "2026-10-21T22:30:00+00:00",
+      "time": "2026-10-21T18:18:00-04:00",
+      "away": "-101",
+      "home": "-119",
+      "sha256": "fc2e4b0cbef760bdde18dec211ca53af85f902438134b5ba4537dbe55f975f40"
+     },
+     {
+      "id": "espn:401909836",
+      "url": "https://www.teamrankings.com/nba/matchup/hornets-nets-2026-10-21/money-line-movement",
+      "tipoff": "2026-10-21T23:30:00+00:00",
+      "cutoff": "2026-10-21T22:30:00+00:00",
+      "time": "2026-10-21T18:18:00-04:00",
+      "away": "-117",
+      "home": "-102",
+      "sha256": "3d4ad06fbb884b45268ac064d3cbcb344aed083ef24714b06fcf4cc0e575f421"
+     },
+     {
+      "id": "espn:401909837",
+      "url": "https://www.teamrankings.com/nba/matchup/bulls-raptors-2026-10-21/money-line-movement",
+      "tipoff": "2026-10-21T23:30:00+00:00",
+      "cutoff": "2026-10-21T22:30:00+00:00",
+      "time": "2026-10-21T18:18:00-04:00",
+      "away": "+354",
+      "home": "-463",
+      "sha256": "72dd06885f556a0839d4d69f3fa83afc9b9a6464567db7df426f9470ba667bd6"
+     },
+     {
+      "id": "espn:401909838",
+      "url": "https://www.teamrankings.com/nba/matchup/jazz-grizzlies-2026-10-21/money-line-movement",
+      "tipoff": "2026-10-22T00:00:00+00:00",
+      "cutoff": "2026-10-21T23:00:00+00:00",
+      "time": "2026-10-21T18:51:00-04:00",
+      "away": "+106",
+      "home": "-125",
+      "sha256": "e02a25b7f36aa88f64d36d6dbd2a680dbcd0f8643a21b8622033d45a1cc7a6ec"
+     },
+     {
+      "id": "espn:401909839",
+      "url": "https://www.teamrankings.com/nba/matchup/pacers-pelicans-2026-10-21/money-line-movement",
+      "tipoff": "2026-10-22T00:00:00+00:00",
+      "cutoff": "2026-10-21T23:00:00+00:00",
+      "time": "2026-10-21T18:18:00-04:00",
+      "away": "-145",
+      "home": "+123",
+      "sha256": "d933b276e5fe0acb4a87cc6eb0d534745837751068f02dd85c5b26c2d4bc4835"
+     },
+     {
+      "id": "espn:401909840",
+      "url": "https://www.teamrankings.com/nba/matchup/mavericks-rockets-2026-10-21/money-line-movement",
+      "tipoff": "2026-10-22T00:30:00+00:00",
+      "cutoff": "2026-10-21T23:30:00+00:00",
+      "time": "2026-10-21T19:20:00-04:00",
+      "away": "+326",
+      "home": "-420",
+      "sha256": "0de39c22e5e97570112d66ae5d9d7707a84e93fbc9cea1617c6e2db594374ca3"
+     },
+     {
+      "id": "espn:401909092",
+      "url": "https://www.teamrankings.com/nba/matchup/warriors-lakers-2026-10-21/money-line-movement",
+      "tipoff": "2026-10-22T02:00:00+00:00",
+      "cutoff": "2026-10-22T01:00:00+00:00",
+      "time": "2026-10-21T20:51:00-04:00",
+      "away": "+190",
+      "home": "-231",
+      "sha256": "d69753e812e9b3247a8fc92f3889495766b66ca5b7c89aa916e03be2aebc9f37"
+     },
+     {
+      "id": "espn:401909841",
+      "url": "https://www.teamrankings.com/nba/matchup/suns-trail-blazers-2026-10-21/money-line-movement",
+      "tipoff": "2026-10-22T02:00:00+00:00",
+      "cutoff": "2026-10-22T01:00:00+00:00",
+      "time": "2026-10-21T20:51:00-04:00",
+      "away": "+120",
+      "home": "-142",
+      "sha256": "14f88c54cc49f8f9c6c99a265f54ea44a135917f4bd920f7e743b57a17288419"
+     },
+     {
+      "id": "espn:401909842",
+      "url": "https://www.teamrankings.com/nba/matchup/kings-clippers-2026-10-21/money-line-movement",
+      "tipoff": "2026-10-22T02:30:00+00:00",
+      "cutoff": "2026-10-22T01:30:00+00:00",
+      "time": "2026-10-21T21:21:00-04:00",
+      "away": "+157",
+      "home": "-188",
+      "sha256": "011dbd92f7168da2475c39e45f39bb00a409f30e5ed0c577a394093b1b287f39"
+     },
+     {
+      "id": "espn:401909093",
+      "url": "https://www.teamrankings.com/nba/matchup/cavaliers-76ers-2026-10-22/money-line-movement",
+      "tipoff": "2026-10-22T23:00:00+00:00",
+      "cutoff": "2026-10-22T22:00:00+00:00",
+      "time": "2026-10-22T17:41:00-04:00",
+      "away": "+118",
+      "home": "-140",
+      "sha256": "b3e1469b745c8b7012f9209fcf1c026560436916817b1a24205d70c27e9259d1"
+     },
+     {
+      "id": "espn:401909094",
+      "url": "https://www.teamrankings.com/nba/matchup/nuggets-thunder-2026-10-22/money-line-movement",
+      "tipoff": "2026-10-23T01:30:00+00:00",
+      "cutoff": "2026-10-23T00:30:00+00:00",
+      "time": "2026-10-22T20:11:00-04:00",
+      "away": "+265",
+      "home": "-336",
+      "sha256": "b48656fe8104241dd296d7d376485f47983c3b334a9d707a114c49850b97977e"
+     },
+     {
+      "id": "espn:401909848",
+      "url": "https://www.teamrankings.com/nba/matchup/bulls-bucks-2026-10-23/money-line-movement",
+      "tipoff": "2026-10-23T20:00:00+00:00",
+      "cutoff": "2026-10-23T19:00:00+00:00",
+      "time": "2026-10-23T14:44:00-04:00",
+      "away": "+101",
+      "home": "-121",
+      "sha256": "e2deb98f7d82bc8b923a3743b4656f992a3751a49493c6f2a83501b3370c1346"
+     },
+     {
+      "id": "espn:401909095",
+      "url": "https://www.teamrankings.com/nba/matchup/knicks-celtics-2026-10-23/money-line-movement",
+      "tipoff": "2026-10-23T23:00:00+00:00",
+      "cutoff": "2026-10-23T22:00:00+00:00",
+      "time": "2026-10-23T17:48:00-04:00",
+      "away": "+120",
+      "home": "-143",
+      "sha256": "5881f3cb89fb7f2a5b897d464f3563c4b0abac7759ef93aef1b6358b06876f30"
+     },
+     {
+      "id": "espn:401909843",
+      "url": "https://www.teamrankings.com/nba/matchup/hawks-hornets-2026-10-23/money-line-movement",
+      "tipoff": "2026-10-23T23:00:00+00:00",
+      "cutoff": "2026-10-23T22:00:00+00:00",
+      "time": "2026-10-23T17:17:00-04:00",
+      "away": "-142",
+      "home": "+119",
+      "sha256": "82385d4073bdf67d2c9677587278b669e485b191f0a2f1bb288424fc4da52c26"
+     },
+     {
+      "id": "espn:401909844",
+      "url": "https://www.teamrankings.com/nba/matchup/mavericks-pacers-2026-10-23/money-line-movement",
+      "tipoff": "2026-10-23T23:00:00+00:00",
+      "cutoff": "2026-10-23T22:00:00+00:00",
+      "time": "2026-10-23T17:48:00-04:00",
+      "away": "+208",
+      "home": "-256",
+      "sha256": "951236466c0f0c3a9b226003e22e73c85847461d14ad6b458dec10616c98fac1"
+     },
+     {
+      "id": "espn:401909845",
+      "url": "https://www.teamrankings.com/nba/matchup/timberwolves-magic-2026-10-23/money-line-movement",
+      "tipoff": "2026-10-23T23:00:00+00:00",
+      "cutoff": "2026-10-23T22:00:00+00:00",
+      "time": "2026-10-23T17:48:00-04:00",
+      "away": "-100",
+      "home": "-119",
+      "sha256": "25a305712403bb71a2be1f39dd428c19bcedcf03106f663068135ae873cdf9ee"
+     },
+     {
+      "id": "espn:401909846",
+      "url": "https://www.teamrankings.com/nba/matchup/raptors-wizards-2026-10-23/money-line-movement",
+      "tipoff": "2026-10-23T23:00:00+00:00",
+      "cutoff": "2026-10-23T22:00:00+00:00",
+      "time": "2026-10-23T17:48:00-04:00",
+      "away": "-334",
+      "home": "+265",
+      "sha256": "06a03c72b8a563547d6350be36bb680e5601dbdc48435cca7fc59a734e72068f"
+     },
+     {
+      "id": "espn:401909847",
+      "url": "https://www.teamrankings.com/nba/matchup/pistons-heat-2026-10-23/money-line-movement",
+      "tipoff": "2026-10-24T00:00:00+00:00",
+      "cutoff": "2026-10-23T23:00:00+00:00",
+      "time": "2026-10-23T18:48:00-04:00",
+      "away": "-123",
+      "home": "+103",
+      "sha256": "0fe85e07615c54cceafe28042545f53e51d0af5aac1ca4c5c201dd99c668c886"
+     },
+     {
+      "id": "espn:401909096",
+      "url": "https://www.teamrankings.com/nba/matchup/rockets-spurs-2026-10-23/money-line-movement",
+      "tipoff": "2026-10-24T01:30:00+00:00",
+      "cutoff": "2026-10-24T00:30:00+00:00",
+      "time": "2026-10-23T20:19:00-04:00",
+      "away": "+158",
+      "home": "-190",
+      "sha256": "127e91977483780ec581e42626118db4be96e0b021511d03294d4c70842cc43e"
+     },
+     {
+      "id": "espn:401909849",
+      "url": "https://www.teamrankings.com/nba/matchup/pelicans-jazz-2026-10-23/money-line-movement",
+      "tipoff": "2026-10-24T01:30:00+00:00",
+      "cutoff": "2026-10-24T00:30:00+00:00",
+      "time": "2026-10-23T20:19:00-04:00",
+      "away": "-105",
+      "home": "-114",
+      "sha256": "630b67da67d73f846844f7ee97a838cf0ebb58e398e7d367b5c692410d0bf447"
+     },
+     {
+      "id": "espn:401909850",
+      "url": "https://www.teamrankings.com/nba/matchup/grizzlies-warriors-2026-10-23/money-line-movement",
+      "tipoff": "2026-10-24T02:00:00+00:00",
+      "cutoff": "2026-10-24T01:00:00+00:00",
+      "time": "2026-10-23T20:49:00-04:00",
+      "away": "+139",
+      "home": "-165",
+      "sha256": "cc47ac4031d0ea06779dc8ed5732f5aea0d877a50bc7a33c74fd217f7b1c4f0a"
+     },
+     {
+      "id": "espn:401909851",
+      "url": "https://www.teamrankings.com/nba/matchup/clippers-lakers-2026-10-23/money-line-movement",
+      "tipoff": "2026-10-24T02:00:00+00:00",
+      "cutoff": "2026-10-24T01:00:00+00:00",
+      "time": "2026-10-23T20:49:00-04:00",
+      "away": "+277",
+      "home": "-350",
+      "sha256": "0805a3bec59d6b2053101fa22d23fe07f59efdaa950a739ee063727929f4748a"
+     },
+     {
+      "id": "espn:401909852",
+      "url": "https://www.teamrankings.com/nba/matchup/trail-blazers-kings-2026-10-23/money-line-movement",
+      "tipoff": "2026-10-24T02:00:00+00:00",
+      "cutoff": "2026-10-24T01:00:00+00:00",
+      "time": "2026-10-23T20:49:00-04:00",
+      "away": "-463",
+      "home": "+351",
+      "sha256": "76cfed84ceb6c1cc3ad7a1252d648580466ffff2734918742eb9c4acf59a99a3"
+     },
+     {
+      "id": "espn:401909853",
+      "url": "https://www.teamrankings.com/nba/matchup/heat-hornets-2026-10-24/money-line-movement",
+      "tipoff": "2026-10-24T22:00:00+00:00",
+      "cutoff": "2026-10-24T21:00:00+00:00",
+      "time": "2026-10-24T16:40:00-04:00",
+      "away": "-161",
+      "home": "+135",
+      "sha256": "340c93fce04f590a9cde7c094b6575f904cea0e31a6790d7c29a104467be5b64"
+     },
+     {
+      "id": "espn:401909854",
+      "url": "https://www.teamrankings.com/nba/matchup/nets-cavaliers-2026-10-24/money-line-movement",
+      "tipoff": "2026-10-24T23:30:00+00:00",
+      "cutoff": "2026-10-24T22:30:00+00:00",
+      "time": "2026-10-24T18:11:00-04:00",
+      "away": "+369",
+      "home": "-485",
+      "sha256": "61803b2d17bc65ca134724f7b57054c355cb9a6636b2c954236cab12110dcf82"
+     },
+     {
+      "id": "espn:401909855",
+      "url": "https://www.teamrankings.com/nba/matchup/bucks-76ers-2026-10-24/money-line-movement",
+      "tipoff": "2026-10-24T23:30:00+00:00",
+      "cutoff": "2026-10-24T22:30:00+00:00",
+      "time": "2026-10-24T18:10:00-04:00",
+      "away": "+488",
+      "home": "-676",
+      "sha256": "d3c5106fdb7ffcefa86beabfa1dc779c6a06bac8f3b1ccfd16b90721cb4c7f1c"
+     },
+     {
+      "id": "espn:401909857",
+      "url": "https://www.teamrankings.com/nba/matchup/wizards-bulls-2026-10-24/money-line-movement",
+      "tipoff": "2026-10-25T00:00:00+00:00",
+      "cutoff": "2026-10-24T23:00:00+00:00",
+      "time": "2026-10-24T18:41:00-04:00",
+      "away": "+101",
+      "home": "-121",
+      "sha256": "7a55ab2c3d2f1f8db8b069b3f0c7d537d4f4c2aa40ea3fd23aec9f17462dfaa6"
+     },
+     {
+      "id": "espn:401909858",
+      "url": "https://www.teamrankings.com/nba/matchup/spurs-mavericks-2026-10-24/money-line-movement",
+      "tipoff": "2026-10-25T00:00:00+00:00",
+      "cutoff": "2026-10-24T23:00:00+00:00",
+      "time": "2026-10-24T18:41:00-04:00",
+      "away": "-901",
+      "home": "+603",
+      "sha256": "6e61dd2d197f1b9e1c5e826e942dc90751b92d1f2e87486a7836c8a0496b2e9e"
+     },
+     {
+      "id": "espn:401909856",
+      "url": "https://www.teamrankings.com/nba/matchup/rockets-hawks-2026-10-24/money-line-movement",
+      "tipoff": "2026-10-25T00:30:00+00:00",
+      "cutoff": "2026-10-24T23:30:00+00:00",
+      "time": "2026-10-24T19:11:00-04:00",
+      "away": "-110",
+      "home": "-109",
+      "sha256": "401985bae5043cc7751c9c7d20eeb6931c606f7a0a15c6eb118d987356fc74aa"
+     },
+     {
+      "id": "espn:401909859",
+      "url": "https://www.teamrankings.com/nba/matchup/pelicans-nuggets-2026-10-24/money-line-movement",
+      "tipoff": "2026-10-25T01:00:00+00:00",
+      "cutoff": "2026-10-25T00:00:00+00:00",
+      "time": "2026-10-24T19:41:00-04:00",
+      "away": "+386",
+      "home": "-513",
+      "sha256": "de8d67f1a010938ae6a3d6e65ef288ed11a713eec92386aad661d31096a449c7"
+     },
+     {
+      "id": "espn:401909860",
+      "url": "https://www.teamrankings.com/nba/matchup/warriors-suns-2026-10-24/money-line-movement",
+      "tipoff": "2026-10-25T02:00:00+00:00",
+      "cutoff": "2026-10-25T01:00:00+00:00",
+      "time": "2026-10-24T20:41:00-04:00",
+      "away": "+320",
+      "home": "-410",
+      "sha256": "39244958d6c35bdc1021de111257319f3ce4ad7bbe8207c92349b03e5990f707"
+     },
+     {
+      "id": "espn:401909861",
+      "url": "https://www.teamrankings.com/nba/matchup/lakers-jazz-2026-10-25/money-line-movement",
+      "tipoff": "2026-10-25T21:00:00+00:00",
+      "cutoff": "2026-10-25T20:00:00+00:00",
+      "time": "2026-10-25T15:41:00-04:00",
+      "away": "-242",
+      "home": "+199",
+      "sha256": "5165421bba392122e2d5ec52c53920e868150df61371f8021642653a1d1a705c"
+     },
+     {
+      "id": "espn:401909862",
+      "url": "https://www.teamrankings.com/nba/matchup/pacers-nets-2026-10-25/money-line-movement",
+      "tipoff": "2026-10-25T22:00:00+00:00",
+      "cutoff": "2026-10-25T21:00:00+00:00",
+      "time": "2026-10-25T16:42:00-04:00",
+      "away": "-235",
+      "home": "+193",
+      "sha256": "f3ce6b30a7cf73ea0906eb7015edcb19dae5186a5c441f6e270a7bb1fee06259"
+     },
+     {
+      "id": "espn:401909863",
+      "url": "https://www.teamrankings.com/nba/matchup/magic-knicks-2026-10-25/money-line-movement",
+      "tipoff": "2026-10-25T23:00:00+00:00",
+      "cutoff": "2026-10-25T22:00:00+00:00",
+      "time": "2026-10-25T17:42:00-04:00",
+      "away": "+216",
+      "home": "-267",
+      "sha256": "4219c9a47c47f42b7fe476b523e3bb0185b17c41463e5c388c60f28093a61413"
+     },
+     {
+      "id": "espn:401909864",
+      "url": "https://www.teamrankings.com/nba/matchup/raptors-timberwolves-2026-10-25/money-line-movement",
+      "tipoff": "2026-10-25T23:00:00+00:00",
+      "cutoff": "2026-10-25T22:00:00+00:00",
+      "time": "2026-10-25T17:42:00-04:00",
+      "away": "-106",
+      "home": "-112",
+      "sha256": "9e737a951528452c82aaa6ba4da778e3000673be6c6c82bd0c8f471439cc5d1d"
+     },
+     {
+      "id": "espn:401909865",
+      "url": "https://www.teamrankings.com/nba/matchup/clippers-thunder-2026-10-25/money-line-movement",
+      "tipoff": "2026-10-25T23:00:00+00:00",
+      "cutoff": "2026-10-25T22:00:00+00:00",
+      "time": "2026-10-25T17:42:00-04:00",
+      "away": "+806",
+      "home": "-1370",
+      "sha256": "b29730b4144fda70879103c1569b35d938ad08fe4ff8549e88adb995d22355b9"
+     },
+     {
+      "id": "espn:401909866",
+      "url": "https://www.teamrankings.com/nba/matchup/pistons-76ers-2026-10-25/money-line-movement",
+      "tipoff": "2026-10-25T23:30:00+00:00",
+      "cutoff": "2026-10-25T22:30:00+00:00",
+      "time": "2026-10-25T18:12:00-04:00",
+      "away": "-122",
+      "home": "+102",
+      "sha256": "854f1f686f3b249a587c03042e3fe182391952656cee380f71dc8c4449d7b352"
+     },
+     {
+      "id": "espn:401909867",
+      "url": "https://www.teamrankings.com/nba/matchup/grizzlies-kings-2026-10-25/money-line-movement",
+      "tipoff": "2026-10-26T01:00:00+00:00",
+      "cutoff": "2026-10-26T00:00:00+00:00",
+      "time": "2026-10-25T19:43:00-04:00",
+      "away": "-163",
+      "home": "+137",
+      "sha256": "279508e54939e05d402fdf45abe4b22ea7c6991fe1591556efbc6bac96fcbe32"
+     },
+     {
+      "id": "espn:401909868",
+      "url": "https://www.teamrankings.com/nba/matchup/wizards-hornets-2026-10-26/money-line-movement",
+      "tipoff": "2026-10-26T23:00:00+00:00",
+      "cutoff": "2026-10-26T22:00:00+00:00",
+      "time": "2026-10-26T17:45:00-04:00",
+      "away": "+124",
+      "home": "-148",
+      "sha256": "8e88b4682cffdb98089ffeaccb0d8c1b050982a853267680bb779f8a10db9e87"
+     },
+     {
+      "id": "espn:401909869",
+      "url": "https://www.teamrankings.com/nba/matchup/timberwolves-cavaliers-2026-10-26/money-line-movement",
+      "tipoff": "2026-10-26T23:00:00+00:00",
+      "cutoff": "2026-10-26T22:00:00+00:00",
+      "time": "2026-10-26T17:44:00-04:00",
+      "away": "+141",
+      "home": "-169",
+      "sha256": "2e1a9031193f76beb23d82df0bd00cb86536ee8ee851eb05ef7564f0674a2f40"
+     },
+     {
+      "id": "espn:401909870",
+      "url": "https://www.teamrankings.com/nba/matchup/bulls-celtics-2026-10-26/money-line-movement",
+      "tipoff": "2026-10-26T23:30:00+00:00",
+      "cutoff": "2026-10-26T22:30:00+00:00",
+      "time": "2026-10-26T18:15:00-04:00",
+      "away": "+523",
+      "home": "-746",
+      "sha256": "31149a385b9f3fde12642bd1b7bef4cc9f56b3fb823ff33b3c4f7a875cf689d7"
+     },
+     {
+      "id": "espn:401909871",
+      "url": "https://www.teamrankings.com/nba/matchup/mavericks-heat-2026-10-26/money-line-movement",
+      "tipoff": "2026-10-26T23:30:00+00:00",
+      "cutoff": "2026-10-26T22:30:00+00:00",
+      "time": "2026-10-26T18:15:00-04:00",
+      "away": "+226",
+      "home": "-279",
+      "sha256": "e31a2646fbba34568f587d01a73fed1997517d01be60612edf81e96d3f41d296"
+     },
+     {
+      "id": "espn:401909872",
+      "url": "https://www.teamrankings.com/nba/matchup/pacers-bucks-2026-10-26/money-line-movement",
+      "tipoff": "2026-10-27T00:00:00+00:00",
+      "cutoff": "2026-10-26T23:00:00+00:00",
+      "time": "2026-10-26T18:45:00-04:00",
+      "away": "-169",
+      "home": "+142",
+      "sha256": "81a924369c9863823c5f4505e388a7e3d7f20e82f0e0b36b704c4cebf1a4731c"
+     },
+     {
+      "id": "espn:401909873",
+      "url": "https://www.teamrankings.com/nba/matchup/suns-thunder-2026-10-26/money-line-movement",
+      "tipoff": "2026-10-27T00:00:00+00:00",
+      "cutoff": "2026-10-26T23:00:00+00:00",
+      "time": "2026-10-26T18:45:00-04:00",
+      "away": "+258",
+      "home": "-325",
+      "sha256": "f2ad493fadd5ae6558a6b8e2798205046e30794608810ae023eff047b37cfda1"
+     },
+     {
+      "id": "espn:401909874",
+      "url": "https://www.teamrankings.com/nba/matchup/hawks-rockets-2026-10-26/money-line-movement",
+      "tipoff": "2026-10-27T00:30:00+00:00",
+      "cutoff": "2026-10-26T23:30:00+00:00",
+      "time": "2026-10-26T19:15:00-04:00",
+      "away": "+158",
+      "home": "-190",
+      "sha256": "6a0c0ed13bc789ae8f9851ccc06e9d2f473457c4814fd242171d0265f488d245"
+     },
+     {
+      "id": "espn:401909875",
+      "url": "https://www.teamrankings.com/nba/matchup/grizzlies-jazz-2026-10-26/money-line-movement",
+      "tipoff": "2026-10-27T01:00:00+00:00",
+      "cutoff": "2026-10-27T00:00:00+00:00",
+      "time": "2026-10-26T19:45:00-04:00",
+      "away": "-109",
+      "home": "-109",
+      "sha256": "380b3748bd3ef431312cb3bc978afd8771f9548c2b5c192079d64d167b0e28fd"
+     },
+     {
+      "id": "espn:401909876",
+      "url": "https://www.teamrankings.com/nba/matchup/warriors-nuggets-2026-10-26/money-line-movement",
+      "tipoff": "2026-10-27T02:00:00+00:00",
+      "cutoff": "2026-10-27T01:00:00+00:00",
+      "time": "2026-10-26T20:45:00-04:00",
+      "away": "+219",
+      "home": "-271",
+      "sha256": "57c936b952e2fed12a6aff76e89b0806032697ffd0e98617c024f92109d3b690"
+     },
+     {
+      "id": "espn:401909877",
+      "url": "https://www.teamrankings.com/nba/matchup/nets-celtics-2026-10-27/money-line-movement",
+      "tipoff": "2026-10-27T23:30:00+00:00",
+      "cutoff": "2026-10-27T22:30:00+00:00",
+      "time": "2026-10-27T18:19:00-04:00",
+      "away": "+468",
+      "home": "-649",
+      "sha256": "068cb10d5d68bd47aa77cfdd56ebd9e77c1f64cfeba6fa337955f5298027c425"
+     },
+     {
+      "id": "espn:401909878",
+      "url": "https://www.teamrankings.com/nba/matchup/pistons-knicks-2026-10-27/money-line-movement",
+      "tipoff": "2026-10-28T00:00:00+00:00",
+      "cutoff": "2026-10-27T23:00:00+00:00",
+      "time": "2026-10-27T18:49:00-04:00",
+      "away": "+143",
+      "home": "-171",
+      "sha256": "25b609f39549aa3f1c12e6387f47afb78076af444607042b236be678044c4829"
+     },
+     {
+      "id": "espn:401909879",
+      "url": "https://www.teamrankings.com/nba/matchup/kings-spurs-2026-10-27/money-line-movement",
+      "tipoff": "2026-10-28T00:00:00+00:00",
+      "cutoff": "2026-10-27T23:00:00+00:00",
+      "time": "2026-10-27T18:49:00-04:00",
+      "away": "+1038",
+      "home": "-2000",
+      "sha256": "f6357df4988d426a65c880dc3342a9311e63ed86c68497606737a211d09ae333"
+     },
+     {
+      "id": "espn:401909880",
+      "url": "https://www.teamrankings.com/nba/matchup/trail-blazers-lakers-2026-10-27/money-line-movement",
+      "tipoff": "2026-10-28T03:00:00+00:00",
+      "cutoff": "2026-10-28T02:00:00+00:00",
+      "time": "2026-10-27T21:49:00-04:00",
+      "away": "+106",
+      "home": "-125",
+      "sha256": "48f7fd5bb4f330d91d9a24dfa3a6537f7c19a26d304a4fca3770d007281598e6"
+     },
+     {
+      "id": "espn:401909881",
+      "url": "https://www.teamrankings.com/nba/matchup/heat-hawks-2026-10-28/money-line-movement",
+      "tipoff": "2026-10-28T23:00:00+00:00",
+      "cutoff": "2026-10-28T22:00:00+00:00",
+      "time": "2026-10-28T17:53:00-04:00",
+      "away": "+115",
+      "home": "-136",
+      "sha256": "c229842bfd564aa4c67e995109cd47dc024283edc1174b1921f00cf3ab2891a0"
+     },
+     {
+      "id": "espn:401909882",
+      "url": "https://www.teamrankings.com/nba/matchup/wizards-cavaliers-2026-10-28/money-line-movement",
+      "tipoff": "2026-10-28T23:00:00+00:00",
+      "cutoff": "2026-10-28T22:00:00+00:00",
+      "time": "2026-10-28T17:53:00-04:00",
+      "away": "+310",
+      "home": "-397",
+      "sha256": "0332e6d2b5901fdd0628e3ff67caee9ae66a13e71602eb05dd1ba73ba9808fd1"
+     },
+     {
+      "id": "espn:401909883",
+      "url": "https://www.teamrankings.com/nba/matchup/hornets-pistons-2026-10-28/money-line-movement",
+      "tipoff": "2026-10-28T23:00:00+00:00",
+      "cutoff": "2026-10-28T22:00:00+00:00",
+      "time": "2026-10-28T17:54:00-04:00",
+      "away": "+232",
+      "home": "-287",
+      "sha256": "3c9be9c5ec0922fbdede1c32ba830f98340761433d24bffa9e1efb6f36e873d1"
+     },
+     {
+      "id": "espn:401909884",
+      "url": "https://www.teamrankings.com/nba/matchup/76ers-pacers-2026-10-28/money-line-movement",
+      "tipoff": "2026-10-28T23:00:00+00:00",
+      "cutoff": "2026-10-28T22:00:00+00:00",
+      "time": "2026-10-28T17:54:00-04:00",
+      "away": "-279",
+      "home": "+225",
+      "sha256": "a8ae3a618c76bbb2a81aaeb25aec48b4d797864119aa1acd9f3d06371740e279"
+     },
+     {
+      "id": "espn:401909885",
+      "url": "https://www.teamrankings.com/nba/matchup/magic-raptors-2026-10-28/money-line-movement",
+      "tipoff": "2026-10-28T23:30:00+00:00",
+      "cutoff": "2026-10-28T22:30:00+00:00",
+      "time": "2026-10-28T18:23:00-04:00",
+      "away": "+160",
+      "home": "-192",
+      "sha256": "1b51b60293358f99fc714a3205b6baeac86f497bc8cab776ba4674b8d711508a"
+     },
+     {
+      "id": "espn:401909886",
+      "url": "https://www.teamrankings.com/nba/matchup/knicks-bulls-2026-10-28/money-line-movement",
+      "tipoff": "2026-10-29T00:00:00+00:00",
+      "cutoff": "2026-10-28T23:00:00+00:00",
+      "time": "2026-10-28T18:53:00-04:00",
+      "away": "-278",
+      "home": "+224",
+      "sha256": "51a2b88ac5c867537cdcc464e2bd5a50ec8c991cbd5066f7adf6ebb429739c1f"
+     },
+     {
+      "id": "espn:401909887",
+      "url": "https://www.teamrankings.com/nba/matchup/rockets-bucks-2026-10-28/money-line-movement",
+      "tipoff": "2026-10-29T00:00:00+00:00",
+      "cutoff": "2026-10-28T23:00:00+00:00",
+      "time": "2026-10-28T18:54:00-04:00",
+      "away": "-346",
+      "home": "+274",
+      "sha256": "fe69e5b2daaaaf413b134cb8aebcf5eebba8bab27e89a3f9a7b21aff4f746470"
+     },
+     {
+      "id": "espn:401909888",
+      "url": "https://www.teamrankings.com/nba/matchup/warriors-timberwolves-2026-10-28/money-line-movement",
+      "tipoff": "2026-10-29T00:00:00+00:00",
+      "cutoff": "2026-10-28T23:00:00+00:00",
+      "time": "2026-10-28T18:53:00-04:00",
+      "away": "+140",
+      "home": "-168",
+      "sha256": "b4ae0a98449515cbad9940969d5f25a084bc25d5e020ebc4c496656e9d24da78"
+     },
+     {
+      "id": "espn:401909889",
+      "url": "https://www.teamrankings.com/nba/matchup/nuggets-pelicans-2026-10-28/money-line-movement",
+      "tipoff": "2026-10-29T00:00:00+00:00",
+      "cutoff": "2026-10-28T23:00:00+00:00",
+      "time": "2026-10-28T18:53:00-04:00",
+      "away": "-180",
+      "home": "+150",
+      "sha256": "66b62d11d0258124a3c5a7e197376bd9cd583bdaaff8ab0f322fcdc134da0caf"
+     },
+     {
+      "id": "espn:401909890",
+      "url": "https://www.teamrankings.com/nba/matchup/spurs-jazz-2026-10-28/money-line-movement",
+      "tipoff": "2026-10-29T01:00:00+00:00",
+      "cutoff": "2026-10-29T00:00:00+00:00",
+      "time": "2026-10-28T19:53:00-04:00",
+      "away": "-704",
+      "home": "+499",
+      "sha256": "1cd100da4cdc30dcd36df50e550f1c78082af0a3f181cfe7b901b368be8e8602"
+     },
+     {
+      "id": "espn:401909891",
+      "url": "https://www.teamrankings.com/nba/matchup/thunder-mavericks-2026-10-28/money-line-movement",
+      "tipoff": "2026-10-29T01:30:00+00:00",
+      "cutoff": "2026-10-29T00:30:00+00:00",
+      "time": "2026-10-28T20:24:00-04:00",
+      "away": "-192",
+      "home": "+160",
+      "sha256": "fb4d4daf9398f9ab02f78e06ba38132803a3c459c6bb5d63474b5c1683d0ec53"
+     },
+     {
+      "id": "espn:401909892",
+      "url": "https://www.teamrankings.com/nba/matchup/lakers-clippers-2026-10-28/money-line-movement",
+      "tipoff": "2026-10-29T02:30:00+00:00",
+      "cutoff": "2026-10-29T01:30:00+00:00",
+      "time": "2026-10-28T21:24:00-04:00",
+      "away": "-107",
+      "home": "-112",
+      "sha256": "99c5fe219272e713f7d241ea6429fffcb4ceb68c24f35aff4014711e31d6e3e0"
+     },
+     {
+      "id": "espn:401909893",
+      "url": "https://www.teamrankings.com/nba/matchup/cavaliers-hawks-2026-10-29/money-line-movement",
+      "tipoff": "2026-10-30T00:00:00+00:00",
+      "cutoff": "2026-10-29T23:00:00+00:00",
+      "time": "2026-10-29T17:58:00-04:00",
+      "away": "-102",
+      "home": "-118",
+      "sha256": "628de0d43f3f5fbf3f7438b642a9ed69e870fe6089ce1cf2530e18a796e96331"
+     },
+     {
+      "id": "espn:401909894",
+      "url": "https://www.teamrankings.com/nba/matchup/kings-pelicans-2026-10-29/money-line-movement",
+      "tipoff": "2026-10-30T00:00:00+00:00",
+      "cutoff": "2026-10-29T23:00:00+00:00",
+      "time": "2026-10-29T18:58:00-04:00",
+      "away": "+195",
+      "home": "-238",
+      "sha256": "65a617c0591ca139c207cb97eb39e1dbaa52f976d8644df03a993ecd98e951f9"
+     },
+     {
+      "id": "espn:401909895",
+      "url": "https://www.teamrankings.com/nba/matchup/grizzlies-trail-blazers-2026-10-29/money-line-movement",
+      "tipoff": "2026-10-30T02:00:00+00:00",
+      "cutoff": "2026-10-30T01:00:00+00:00",
+      "time": "2026-10-29T20:28:00-04:00",
+      "away": "+235",
+      "home": "-292",
+      "sha256": "1dbd7bf777aac298c79d3da31c70ceb56633378fa015dcb72c8fee22304de430"
+     },
+     {
+      "id": "espn:401909277",
+      "url": "https://www.teamrankings.com/nba/matchup/hornets-wizards-2026-10-30/money-line-movement",
+      "tipoff": "2026-10-30T23:00:00+00:00",
+      "cutoff": "2026-10-30T22:00:00+00:00",
+      "time": "2026-10-30T17:32:00-04:00",
+      "away": "-113",
+      "home": "-105",
+      "sha256": "4a51b60dd2bb85808fc48504ba55118a5b707d9fa7ac10a7d21607a3ba6d4e3b"
+     },
+     {
+      "id": "espn:401909278",
+      "url": "https://www.teamrankings.com/nba/matchup/bulls-celtics-2026-10-30/money-line-movement",
+      "tipoff": "2026-10-30T23:30:00+00:00",
+      "cutoff": "2026-10-30T22:30:00+00:00",
+      "time": "2026-10-30T18:02:00-04:00",
+      "away": "+604",
+      "home": "-917",
+      "sha256": "43c8f8f11c55ca785b7512df09f6497d0aff0d724d3404a1188cb900831361e3"
+     },
+     {
+      "id": "espn:401909279",
+      "url": "https://www.teamrankings.com/nba/matchup/pistons-nets-2026-10-30/money-line-movement",
+      "tipoff": "2026-10-30T23:30:00+00:00",
+      "cutoff": "2026-10-30T22:30:00+00:00",
+      "time": "2026-10-30T18:02:00-04:00",
+      "away": "-305",
+      "home": "+244",
+      "sha256": "eb497da623c37ba66919271c8ef977526f7de09e4d2bab22a1ad50e74d912865"
+     },
+     {
+      "id": "espn:401909280",
+      "url": "https://www.teamrankings.com/nba/matchup/knicks-76ers-2026-10-30/money-line-movement",
+      "tipoff": "2026-10-30T23:30:00+00:00",
+      "cutoff": "2026-10-30T22:30:00+00:00",
+      "time": "2026-10-30T18:02:00-04:00",
+      "away": "-155",
+      "home": "+130",
+      "sha256": "fd8f478cd0e02705be9c0ac4664328d9f4ccefe4f1dec5c881c6e434757d6211"
+     },
+     {
+      "id": "espn:401909281",
+      "url": "https://www.teamrankings.com/nba/matchup/magic-raptors-2026-10-30/money-line-movement",
+      "tipoff": "2026-10-30T23:30:00+00:00",
+      "cutoff": "2026-10-30T22:30:00+00:00",
+      "time": "2026-10-30T18:02:00-04:00",
+      "away": "+182",
+      "home": "-220",
+      "sha256": "997c1bf06629b5b350fba03866201ed2044026e999d1a7b8376895aed3dcea8f"
+     },
+     {
+      "id": "espn:401909282",
+      "url": "https://www.teamrankings.com/nba/matchup/pacers-heat-2026-10-30/money-line-movement",
+      "tipoff": "2026-10-31T00:00:00+00:00",
+      "cutoff": "2026-10-30T23:00:00+00:00",
+      "time": "2026-10-30T18:32:00-04:00",
+      "away": "+258",
+      "home": "-325",
+      "sha256": "a458ffb73207124f8a3f3ec36df21c923de3dd29797625144ab88387ba92cfda"
+     },
+     {
+      "id": "espn:401909283",
+      "url": "https://www.teamrankings.com/nba/matchup/rockets-mavericks-2026-10-30/money-line-movement",
+      "tipoff": "2026-10-31T00:00:00+00:00",
+      "cutoff": "2026-10-30T23:00:00+00:00",
+      "time": "2026-10-30T18:32:00-04:00",
+      "away": "-233",
+      "home": "+190",
+      "sha256": "5745cca17984a6cd4f36641fc17eecbfcce1adebc85d6f070dace0efaea856b9"
+     },
+     {
+      "id": "espn:401909284",
+      "url": "https://www.teamrankings.com/nba/matchup/clippers-timberwolves-2026-10-30/money-line-movement",
+      "tipoff": "2026-10-31T00:00:00+00:00",
+      "cutoff": "2026-10-30T23:00:00+00:00",
+      "time": "2026-10-30T18:32:00-04:00",
+      "away": "+217",
+      "home": "-269",
+      "sha256": "90b162b85864fa660efff12703d9457181ee843ff4f5180aba2a472f554d4431"
+     },
+     {
+      "id": "espn:401909285",
+      "url": "https://www.teamrankings.com/nba/matchup/lakers-warriors-2026-10-30/money-line-movement",
+      "tipoff": "2026-10-31T02:00:00+00:00",
+      "cutoff": "2026-10-31T01:00:00+00:00",
+      "time": "2026-10-30T20:33:00-04:00",
+      "away": "-152",
+      "home": "+127",
+      "sha256": "9008b9672ab17db12cd4edef75bda0feb61b84f56a099a6615a6f9ee4787b134"
+     },
+     {
+      "id": "espn:401909286",
+      "url": "https://www.teamrankings.com/nba/matchup/nuggets-suns-2026-10-30/money-line-movement",
+      "tipoff": "2026-10-31T02:00:00+00:00",
+      "cutoff": "2026-10-31T01:00:00+00:00",
+      "time": "2026-10-30T20:33:00-04:00",
+      "away": "-173",
+      "home": "+145",
+      "sha256": "4b33d60c63b456699b67a57cddbc97f7ed0f502fed98a41b67d7b1e815e20c18"
+     },
+     {
+      "id": "espn:401909896",
+      "url": "https://www.teamrankings.com/nba/matchup/trail-blazers-jazz-2026-10-31/money-line-movement",
+      "tipoff": "2026-10-31T19:00:00+00:00",
+      "cutoff": "2026-10-31T18:00:00+00:00",
+      "time": "2026-10-31T13:38:00-04:00",
+      "away": "-325",
+      "home": "+259",
+      "sha256": "b5dd35d10fbf10610cf3a755f47f8f36c9e6f2b06fbd6e7f7981c60e69dd9284"
+     },
+     {
+      "id": "espn:401909897",
+      "url": "https://www.teamrankings.com/nba/matchup/76ers-hornets-2026-10-31/money-line-movement",
+      "tipoff": "2026-10-31T22:00:00+00:00",
+      "cutoff": "2026-10-31T21:00:00+00:00",
+      "time": "2026-10-31T16:39:00-04:00",
+      "away": "-114",
+      "home": "-105",
+      "sha256": "c5d8fc03c1a87157cb0c58bef59d3dbd1ea54b1e012ad55773f94fc78324d00d"
+     },
+     {
+      "id": "espn:401909898",
+      "url": "https://www.teamrankings.com/nba/matchup/hawks-pelicans-2026-10-31/money-line-movement",
+      "tipoff": "2026-10-31T23:00:00+00:00",
+      "cutoff": "2026-10-31T22:00:00+00:00",
+      "time": "2026-10-31T17:39:00-04:00",
+      "away": "-186",
+      "home": "+155",
+      "sha256": "772eeded92b46662d55b693a4c975d77a0190697629c34732bc7880735b83013"
+     },
+     {
+      "id": "espn:401909899",
+      "url": "https://www.teamrankings.com/nba/matchup/kings-grizzlies-2026-10-31/money-line-movement",
+      "tipoff": "2026-11-01T00:00:00+00:00",
+      "cutoff": "2026-10-31T23:00:00+00:00",
+      "time": "2026-10-31T18:39:00-04:00",
+      "away": "+280",
+      "home": "-352",
+      "sha256": "dba5da9e15fff60e001f76410ec91bb7b9f19700f4c6d2ef329931936f7b0315"
+     },
+     {
+      "id": "espn:401909900",
+      "url": "https://www.teamrankings.com/nba/matchup/cavaliers-bucks-2026-10-31/money-line-movement",
+      "tipoff": "2026-11-01T00:00:00+00:00",
+      "cutoff": "2026-10-31T23:00:00+00:00",
+      "time": "2026-10-31T18:39:00-04:00",
+      "away": "-369",
+      "home": "+292",
+      "sha256": "06877d297f9b789b74a04ba391d250b8059a8f3a50cca23eeda21de596b2f971"
+     },
+     {
+      "id": "espn:401909901",
+      "url": "https://www.teamrankings.com/nba/matchup/timberwolves-spurs-2026-10-31/money-line-movement",
+      "tipoff": "2026-11-01T00:00:00+00:00",
+      "cutoff": "2026-10-31T23:00:00+00:00",
+      "time": "2026-10-31T18:39:00-04:00",
+      "away": "+418",
+      "home": "-568",
+      "sha256": "2cb7c34ba35111f03949654e1805f6ad2a998f1e8bf31e86969bda0c6ff73138"
+     },
+     {
+      "id": "espn:401909902",
+      "url": "https://www.teamrankings.com/nba/matchup/thunder-rockets-2026-10-31/money-line-movement",
+      "tipoff": "2026-11-01T00:30:00+00:00",
+      "cutoff": "2026-10-31T23:30:00+00:00",
+      "time": "2026-10-31T19:09:00-04:00",
+      "away": "+121",
+      "home": "-144",
+      "sha256": "5a9104b1f55d6063c84963e2232204f45676b74736b74ec990fac9a56edab52c"
+     },
+     {
+      "id": "espn:401909903",
+      "url": "https://www.teamrankings.com/nba/matchup/celtics-magic-2026-11-01/money-line-movement",
+      "tipoff": "2026-11-01T20:30:00+00:00",
+      "cutoff": "2026-11-01T19:30:00+00:00",
+      "time": "2026-11-01T14:12:00-05:00",
+      "away": "-297",
+      "home": "+239",
+      "sha256": "7aa6b804081f84ae63be2f968de2a7937407f539f51a94af705adc5600f6327c"
+     },
+     {
+      "id": "espn:401909904",
+      "url": "https://www.teamrankings.com/nba/matchup/nets-pacers-2026-11-01/money-line-movement",
+      "tipoff": "2026-11-01T22:00:00+00:00",
+      "cutoff": "2026-11-01T21:00:00+00:00",
+      "time": "2026-11-01T15:42:00-05:00",
+      "away": "+142",
+      "home": "-169",
+      "sha256": "c662a4b0b4cfb803f5bbc6e17e347546902eafc06e2b49068a5694edb83fc2d5"
+     },
+     {
+      "id": "espn:401909905",
+      "url": "https://www.teamrankings.com/nba/matchup/clippers-warriors-2026-11-01/money-line-movement",
+      "tipoff": "2026-11-02T01:30:00+00:00",
+      "cutoff": "2026-11-02T00:30:00+00:00",
+      "time": "2026-11-01T19:12:00-05:00",
+      "away": "+107",
+      "home": "-128",
+      "sha256": "71a465e68c6b0ee9506ecb524518ec892b2c2f4d6ee94950fe66e57196af305e"
+     },
+     {
+      "id": "espn:401909906",
+      "url": "https://www.teamrankings.com/nba/matchup/raptors-lakers-2026-11-01/money-line-movement",
+      "tipoff": "2026-11-02T02:00:00+00:00",
+      "cutoff": "2026-11-02T01:00:00+00:00",
+      "time": "2026-11-01T19:43:00-05:00",
+      "away": "+130",
+      "home": "-155",
+      "sha256": "cf123d098f179d3349f8dd5b36c17dc128edcd8bfdc476a7996ca3c345e33fa0"
+     },
+     {
+      "id": "espn:401909907",
+      "url": "https://www.teamrankings.com/nba/matchup/thunder-cavaliers-2026-11-02/money-line-movement",
+      "tipoff": "2026-11-03T00:00:00+00:00",
+      "cutoff": "2026-11-02T23:00:00+00:00",
+      "time": "2026-11-02T17:47:00-05:00",
+      "away": "+145",
+      "home": "-173",
+      "sha256": "c13053e7fa40a5a7fb1505eb972f4a7adf731886a90ee0d8785a3a5ae774a891"
+     },
+     {
+      "id": "espn:401909908",
+      "url": "https://www.teamrankings.com/nba/matchup/pistons-hornets-2026-11-02/money-line-movement",
+      "tipoff": "2026-11-03T00:30:00+00:00",
+      "cutoff": "2026-11-02T23:30:00+00:00",
+      "time": "2026-11-02T18:16:00-05:00",
+      "away": "-231",
+      "home": "+191",
+      "sha256": "5c7d00ecd93a6abdf5a006b762d680f986d63cac1d4e2e99b441a58496f6cc87"
+     },
+     {
+      "id": "espn:401909909",
+      "url": "https://www.teamrankings.com/nba/matchup/hawks-pacers-2026-11-02/money-line-movement",
+      "tipoff": "2026-11-03T00:30:00+00:00",
+      "cutoff": "2026-11-02T23:30:00+00:00",
+      "time": "2026-11-02T18:17:00-05:00",
+      "away": "-402",
+      "home": "+310",
+      "sha256": "b52e8ef51e753bd52e72ee69fe14aca074e2c3282573bc5928b76e200b553581"
+     },
+     {
+      "id": "espn:401909910",
+      "url": "https://www.teamrankings.com/nba/matchup/nets-knicks-2026-11-02/money-line-movement",
+      "tipoff": "2026-11-03T00:30:00+00:00",
+      "cutoff": "2026-11-02T23:30:00+00:00",
+      "time": "2026-11-02T18:17:00-05:00",
+      "away": "+638",
+      "home": "-962",
+      "sha256": "a13fe13dccac8b9097fc5c4b4192c44bee1b922fd2208a8aee0d7684a5e37cea"
+     },
+     {
+      "id": "espn:401909911",
+      "url": "https://www.teamrankings.com/nba/matchup/wizards-magic-2026-11-02/money-line-movement",
+      "tipoff": "2026-11-03T00:30:00+00:00",
+      "cutoff": "2026-11-02T23:30:00+00:00",
+      "time": "2026-11-02T18:16:00-05:00",
+      "away": "+127",
+      "home": "-151",
+      "sha256": "97f9dcc10c310d7af2c8c30ca1ff90830b4cf36af0e696296926c712921d3f9e"
+     },
+     {
+      "id": "espn:401909912",
+      "url": "https://www.teamrankings.com/nba/matchup/bulls-76ers-2026-11-02/money-line-movement",
+      "tipoff": "2026-11-03T00:30:00+00:00",
+      "cutoff": "2026-11-02T23:30:00+00:00",
+      "time": "2026-11-02T18:16:00-05:00",
+      "away": "+385",
+      "home": "-510",
+      "sha256": "36a08e2dd62b47ff2aaa7cbed949e29805256e3cee19b3a01635f67bb3c2fef6"
+     },
+     {
+      "id": "espn:401909913",
+      "url": "https://www.teamrankings.com/nba/matchup/kings-mavericks-2026-11-02/money-line-movement",
+      "tipoff": "2026-11-03T01:00:00+00:00",
+      "cutoff": "2026-11-03T00:00:00+00:00",
+      "time": "2026-11-02T18:47:00-05:00",
+      "away": "+268",
+      "home": "-338",
+      "sha256": "8a3d8492cf100a8de30dad4fe367ea9c873f9d94d54b6635767c9b0c03ff9a88"
+     },
+     {
+      "id": "espn:401909914",
+      "url": "https://www.teamrankings.com/nba/matchup/pelicans-grizzlies-2026-11-02/money-line-movement",
+      "tipoff": "2026-11-03T01:00:00+00:00",
+      "cutoff": "2026-11-03T00:00:00+00:00",
+      "time": "2026-11-02T18:47:00-05:00",
+      "away": "+182",
+      "home": "-220",
+      "sha256": "756171fac5768db2cdd40b58bbd78ec6da05c3393c97b07c0141123a99fa5f3a"
+     },
+     {
+      "id": "espn:401909915",
+      "url": "https://www.teamrankings.com/nba/matchup/bucks-timberwolves-2026-11-02/money-line-movement",
+      "tipoff": "2026-11-03T01:00:00+00:00",
+      "cutoff": "2026-11-03T00:00:00+00:00",
+      "time": "2026-11-02T18:47:00-05:00",
+      "away": "+324",
+      "home": "-418",
+      "sha256": "307eef14f8a22225e8c6b3a41eac15a70be1e9d9fce49a1df83f75b3c88c19ec"
+     },
+     {
+      "id": "espn:401909916",
+      "url": "https://www.teamrankings.com/nba/matchup/celtics-rockets-2026-11-02/money-line-movement",
+      "tipoff": "2026-11-03T01:30:00+00:00",
+      "cutoff": "2026-11-03T00:30:00+00:00",
+      "time": "2026-11-02T19:17:00-05:00",
+      "away": "+153",
+      "home": "-182",
+      "sha256": "7ab0f63f6ba47407490982dc5371507a56d259102eb8e0c3d15e0dcf6bd3c4c4"
+     },
+     {
+      "id": "espn:401909917",
+      "url": "https://www.teamrankings.com/nba/matchup/jazz-spurs-2026-11-02/money-line-movement",
+      "tipoff": "2026-11-03T01:30:00+00:00",
+      "cutoff": "2026-11-03T00:30:00+00:00",
+      "time": "2026-11-02T19:17:00-05:00",
+      "away": "+716",
+      "home": "-1149",
+      "sha256": "0f64488b5b93cddb88df6216a0f7c890ee1a0572011b4c021d1f640de17e2e43"
+     },
+     {
+      "id": "espn:401909918",
+      "url": "https://www.teamrankings.com/nba/matchup/trail-blazers-nuggets-2026-11-02/money-line-movement",
+      "tipoff": "2026-11-03T02:00:00+00:00",
+      "cutoff": "2026-11-03T01:00:00+00:00",
+      "time": "2026-11-02T19:47:00-05:00",
+      "away": "+145",
+      "home": "-173",
+      "sha256": "938b03235bb65251112b6dd1db8322946d1bdba25988291811372cb63a792b6e"
+     },
+     {
+      "id": "espn:401909919",
+      "url": "https://www.teamrankings.com/nba/matchup/suns-warriors-2026-11-02/money-line-movement",
+      "tipoff": "2026-11-03T03:00:00+00:00",
+      "cutoff": "2026-11-03T02:00:00+00:00",
+      "time": "2026-11-02T20:47:00-05:00",
+      "away": "+117",
+      "home": "-140",
+      "sha256": "c4fbca3082c43ac55f6d7b086381abc117ec9ddba8cd238ee741ada0ec9bbfee"
+     },
+     {
+      "id": "espn:401909920",
+      "url": "https://www.teamrankings.com/nba/matchup/raptors-clippers-2026-11-02/money-line-movement",
+      "tipoff": "2026-11-03T03:00:00+00:00",
+      "cutoff": "2026-11-03T02:00:00+00:00",
+      "time": "2026-11-02T20:47:00-05:00",
+      "away": "-181",
+      "home": "+152",
+      "sha256": "dd8437a97062b8602a65b25bba5739773cb04519aaf59721897b903232af1394"
+     },
+     {
+      "id": "espn:401909921",
+      "url": "https://www.teamrankings.com/nba/matchup/heat-lakers-2026-11-02/money-line-movement",
+      "tipoff": "2026-11-03T03:00:00+00:00",
+      "cutoff": "2026-11-03T02:00:00+00:00",
+      "time": "2026-11-02T20:17:00-05:00",
+      "away": "+110",
+      "home": "-131",
+      "sha256": "1f0a50753123fe7c64e2c8e6cc975ee29bd3600c6a581feda48b12dda902d639"
+     },
+     {
+      "id": "espn:401909922",
+      "url": "https://www.teamrankings.com/nba/matchup/76ers-pistons-2026-11-04/money-line-movement",
+      "tipoff": "2026-11-05T00:00:00+00:00",
+      "cutoff": "2026-11-04T23:00:00+00:00",
+      "time": "2026-11-04T17:55:00-05:00",
+      "away": "+116",
+      "home": "-136",
+      "sha256": "13615e9c802a2775594a9b841a37279f447132d9ecdec1a48138ea8f6c94af65"
+     },
+     {
+      "id": "espn:401909923",
+      "url": "https://www.teamrankings.com/nba/matchup/hawks-wizards-2026-11-04/money-line-movement",
+      "tipoff": "2026-11-05T00:00:00+00:00",
+      "cutoff": "2026-11-04T23:00:00+00:00",
+      "time": "2026-11-04T17:55:00-05:00",
+      "away": "-152",
+      "home": "+128",
+      "sha256": "95a24ad1db7f22ee4872d7b51016d2a1f30219be72ddadf8ec131351b9c6c722"
+     },
+     {
+      "id": "espn:401909924",
+      "url": "https://www.teamrankings.com/nba/matchup/bucks-celtics-2026-11-04/money-line-movement",
+      "tipoff": "2026-11-05T00:30:00+00:00",
+      "cutoff": "2026-11-04T23:30:00+00:00",
+      "time": "2026-11-04T18:25:00-05:00",
+      "away": "+422",
+      "home": "-571",
+      "sha256": "8c69da287e9de07fa81659826e7caa80d488504203e0c769906827e860787ea6"
+     },
+     {
+      "id": "espn:401909925",
+      "url": "https://www.teamrankings.com/nba/matchup/hornets-nets-2026-11-04/money-line-movement",
+      "tipoff": "2026-11-05T00:30:00+00:00",
+      "cutoff": "2026-11-04T23:30:00+00:00",
+      "time": "2026-11-04T18:25:00-05:00",
+      "away": "-167",
+      "home": "+140",
+      "sha256": "5a55dc4d24cc1464c1fca6eedfea6252c5d467fc7efb52c1f5c50840343bb2f1"
+     },
+     {
+      "id": "espn:401909926",
+      "url": "https://www.teamrankings.com/nba/matchup/bulls-knicks-2026-11-04/money-line-movement",
+      "tipoff": "2026-11-05T00:30:00+00:00",
+      "cutoff": "2026-11-04T23:30:00+00:00",
+      "time": "2026-11-04T17:55:00-05:00",
+      "away": "+441",
+      "home": "-602",
+      "sha256": "0c188f15fd77cb1f23caea047d0a2199c04acb94de433697fb4c04a4a68825ff"
+     },
+     {
+      "id": "espn:401909927",
+      "url": "https://www.teamrankings.com/nba/matchup/pacers-grizzlies-2026-11-04/money-line-movement",
+      "tipoff": "2026-11-05T01:00:00+00:00",
+      "cutoff": "2026-11-05T00:00:00+00:00",
+      "time": "2026-11-04T15:55:00-05:00",
+      "away": "+193",
+      "home": "-235",
+      "sha256": "2d9d5004d7d3b1c113d7ee31377d5e3ccc572cb6f2d193e5389dc7fb8b9c60b3"
+     },
+     {
+      "id": "espn:401909928",
+      "url": "https://www.teamrankings.com/nba/matchup/jazz-pelicans-2026-11-04/money-line-movement",
+      "tipoff": "2026-11-05T01:00:00+00:00",
+      "cutoff": "2026-11-05T00:00:00+00:00",
+      "time": "2026-11-04T18:25:00-05:00",
+      "away": "+165",
+      "home": "-198",
+      "sha256": "6dd34c29cee9435b40040fb1f5ed769a7190e67c26827c8615fa96266956f56f"
+     },
+     {
+      "id": "espn:401909929",
+      "url": "https://www.teamrankings.com/nba/matchup/cavaliers-thunder-2026-11-04/money-line-movement",
+      "tipoff": "2026-11-05T01:00:00+00:00",
+      "cutoff": "2026-11-05T00:00:00+00:00",
+      "time": "2026-11-04T18:55:00-05:00",
+      "away": "+139",
+      "home": "-166",
+      "sha256": "6fe0b437e8c9745a7aa23d7a3d390df1ce4ead54bd476d2ac037f4bab8cc5d6f"
+     },
+     {
+      "id": "espn:401909930",
+      "url": "https://www.teamrankings.com/nba/matchup/timberwolves-rockets-2026-11-04/money-line-movement",
+      "tipoff": "2026-11-05T01:30:00+00:00",
+      "cutoff": "2026-11-05T00:30:00+00:00",
+      "time": "2026-11-04T18:25:00-05:00",
+      "away": "+224",
+      "home": "-275",
+      "sha256": "12fd91804527cb19c5eedc5285505f8ec3ddeb975cdc11b3414fd0245153da17"
+     },
+     {
+      "id": "espn:401909931",
+      "url": "https://www.teamrankings.com/nba/matchup/raptors-nuggets-2026-11-04/money-line-movement",
+      "tipoff": "2026-11-05T02:00:00+00:00",
+      "cutoff": "2026-11-05T01:00:00+00:00",
+      "time": "2026-11-04T19:25:00-05:00",
+      "away": "+164",
+      "home": "-197",
+      "sha256": "c8e335ca7d73c8c89dc505affbb831afafc65578d8641be19b7b202fdf3970bb"
+     },
+     {
+      "id": "espn:401909932",
+      "url": "https://www.teamrankings.com/nba/matchup/trail-blazers-suns-2026-11-04/money-line-movement",
+      "tipoff": "2026-11-05T02:00:00+00:00",
+      "cutoff": "2026-11-05T01:00:00+00:00",
+      "time": "2026-11-04T19:55:00-05:00",
+      "away": "-147",
+      "home": "+125",
+      "sha256": "d6c261cafef44f49ba6dbd69c703ef010af0ebc6766f214e11d6da0958920560"
+     },
+     {
+      "id": "espn:401909933",
+      "url": "https://www.teamrankings.com/nba/matchup/mavericks-spurs-2026-11-04/money-line-movement",
+      "tipoff": "2026-11-05T02:30:00+00:00",
+      "cutoff": "2026-11-05T01:30:00+00:00",
+      "time": "2026-11-04T20:25:00-05:00",
+      "away": "+439",
+      "home": "-599",
+      "sha256": "80713f91dc2b4957d076c057da2f853201c06942af14b972f33254dc2e695af4"
+     },
+     {
+      "id": "espn:401909934",
+      "url": "https://www.teamrankings.com/nba/matchup/lakers-kings-2026-11-04/money-line-movement",
+      "tipoff": "2026-11-05T03:00:00+00:00",
+      "cutoff": "2026-11-05T02:00:00+00:00",
+      "time": "2026-11-04T20:56:00-05:00",
+      "away": "-654",
+      "home": "+471",
+      "sha256": "02d28cf1bd908a0a9fbb426bae9a9dc2e13819750894f1641689c2344f31db02"
+     },
+     {
+      "id": "espn:401909935",
+      "url": "https://www.teamrankings.com/nba/matchup/heat-clippers-2026-11-04/money-line-movement",
+      "tipoff": "2026-11-05T03:30:00+00:00",
+      "cutoff": "2026-11-05T02:30:00+00:00",
+      "time": "2026-11-04T21:26:00-05:00",
+      "away": "-208",
+      "home": "+173",
+      "sha256": "ab1e7ed6984874151be448e466932db0f9af80fdbf0a1971f354c1e5311fdc54"
+     },
+     {
+      "id": "espn:401909936",
+      "url": "https://www.teamrankings.com/nba/matchup/magic-suns-2026-11-05/money-line-movement",
+      "tipoff": "2026-11-06T02:00:00+00:00",
+      "cutoff": "2026-11-06T01:00:00+00:00",
+      "time": "2026-11-05T19:30:00-05:00",
+      "away": "-101",
+      "home": "-118",
+      "sha256": "e7251532ce2ecebb675c641b39bb7c14b8511d01e82467d4065fe5a3105a4e2b"
+     },
+     {
+      "id": "espn:401909937",
+      "url": "https://www.teamrankings.com/nba/matchup/heat-warriors-2026-11-05/money-line-movement",
+      "tipoff": "2026-11-06T03:00:00+00:00",
+      "cutoff": "2026-11-06T02:00:00+00:00",
+      "time": "2026-11-05T20:31:00-05:00",
+      "away": "+140",
+      "home": "-168",
+      "sha256": "043f489944f2ec8d2c5e6cc87ce882552b080d2a7588e5e5364f8a93735d5a4e"
+     },
+     {
+      "id": "espn:401909287",
+      "url": "https://www.teamrankings.com/nba/matchup/wizards-hawks-2026-11-06/money-line-movement",
+      "tipoff": "2026-11-07T00:00:00+00:00",
+      "cutoff": "2026-11-06T23:00:00+00:00",
+      "time": "2026-11-06T17:36:00-05:00",
+      "away": "+268",
+      "home": "-338",
+      "sha256": "09466c47e299e9c7f5b59d3364680c617439ced1e83c4b0a870b27dc4887e22f"
+     },
+     {
+      "id": "espn:401909288",
+      "url": "https://www.teamrankings.com/nba/matchup/celtics-hornets-2026-11-06/money-line-movement",
+      "tipoff": "2026-11-07T00:00:00+00:00",
+      "cutoff": "2026-11-06T23:00:00+00:00",
+      "time": "2026-11-06T17:37:00-05:00",
+      "away": "-417",
+      "home": "+325",
+      "sha256": "6d048706b96208a081f2996ffeaf73a1b1a3ab3c3e4939efa2cd94d415b30efe"
+     },
+     {
+      "id": "espn:401909289",
+      "url": "https://www.teamrankings.com/nba/matchup/76ers-cavaliers-2026-11-06/money-line-movement",
+      "tipoff": "2026-11-07T00:30:00+00:00",
+      "cutoff": "2026-11-06T23:30:00+00:00",
+      "time": "2026-11-06T18:07:00-05:00",
+      "away": "-148",
+      "home": "+125",
+      "sha256": "20c772aef3b38755aa370ba5bd3520b413aeedf167d3558cd0921c0ba92e3060"
+     },
+     {
+      "id": "espn:401909290",
+      "url": "https://www.teamrankings.com/nba/matchup/jazz-mavericks-2026-11-06/money-line-movement",
+      "tipoff": "2026-11-07T01:00:00+00:00",
+      "cutoff": "2026-11-07T00:00:00+00:00",
+      "time": "2026-11-06T18:37:00-05:00",
+      "away": "+218",
+      "home": "-267",
+      "sha256": "ef2b6015209733572aa127070e86b083e653bd3062ffca958e221aea1f2d9fe5"
+     },
+     {
+      "id": "espn:401909291",
+      "url": "https://www.teamrankings.com/nba/matchup/thunder-grizzlies-2026-11-06/money-line-movement",
+      "tipoff": "2026-11-07T01:00:00+00:00",
+      "cutoff": "2026-11-07T00:00:00+00:00",
+      "time": "2026-11-06T18:37:00-05:00",
+      "away": "-180",
+      "home": "+150",
+      "sha256": "a9bf63c05908c809ae50e1d85beea261306e1847ffda9171dcefb9d72e5b68d0"
+     },
+     {
+      "id": "espn:401909292",
+      "url": "https://www.teamrankings.com/nba/matchup/raptors-bucks-2026-11-06/money-line-movement",
+      "tipoff": "2026-11-07T01:00:00+00:00",
+      "cutoff": "2026-11-07T00:00:00+00:00",
+      "time": "2026-11-06T18:37:00-05:00",
+      "away": "-172",
+      "home": "+144",
+      "sha256": "afcd8634a8f8d35a7b5ff4490388c5a4fccc0e1f4f382d4c8f8aee59226a5430"
+     },
+     {
+      "id": "espn:401909293",
+      "url": "https://www.teamrankings.com/nba/matchup/timberwolves-pelicans-2026-11-06/money-line-movement",
+      "tipoff": "2026-11-07T01:00:00+00:00",
+      "cutoff": "2026-11-07T00:00:00+00:00",
+      "time": "2026-11-06T18:07:00-05:00",
+      "away": "-164",
+      "home": "+138",
+      "sha256": "b39cea68a715f88cd49f45a7eee78e2e75b297e9f2273fe71bdd6b8883b6cda0"
+     },
+     {
+      "id": "espn:401909294",
+      "url": "https://www.teamrankings.com/nba/matchup/trail-blazers-lakers-2026-11-06/money-line-movement",
+      "tipoff": "2026-11-07T03:00:00+00:00",
+      "cutoff": "2026-11-07T02:00:00+00:00",
+      "time": "2026-11-06T20:37:00-05:00",
+      "away": "+131",
+      "home": "-155",
+      "sha256": "2fe2c2af56a3033f855c081a7f131cc590014e142e3af0075cce57ce7f6399fa"
+     },
+     {
+      "id": "espn:401909295",
+      "url": "https://www.teamrankings.com/nba/matchup/spurs-kings-2026-11-06/money-line-movement",
+      "tipoff": "2026-11-07T03:00:00+00:00",
+      "cutoff": "2026-11-07T02:00:00+00:00",
+      "time": "2026-11-06T20:37:00-05:00",
+      "away": "-1471",
+      "home": "+855",
+      "sha256": "ddc6f0ac764f67d1c7534c4af1f81ad1c186b6dc9813c6256e98597db2e1003b"
+     },
+     {
+      "id": "espn:401909938",
+      "url": "https://www.teamrankings.com/nba/matchup/nuggets-pacers-2026-11-07/money-line-movement",
+      "tipoff": "2026-11-07T22:00:00+00:00",
+      "cutoff": "2026-11-07T21:00:00+00:00",
+      "time": "2026-11-07T15:41:00-05:00",
+      "away": "-330",
+      "home": "+262",
+      "sha256": "46ae0a4fce45b6b137be6dbecc21253c7b5836bec1a400b8f9f33575482644a3"
+     },
+     {
+      "id": "espn:401909939",
+      "url": "https://www.teamrankings.com/nba/matchup/nets-hawks-2026-11-07/money-line-movement",
+      "tipoff": "2026-11-08T00:30:00+00:00",
+      "cutoff": "2026-11-07T23:30:00+00:00",
+      "time": "2026-11-07T18:12:00-05:00",
+      "away": "+227",
+      "home": "-282",
+      "sha256": "c387a13ce0b85dd1ddc1320766b65f160a213c67a815e7f1853f77d5760276f7"
+     },
+     {
+      "id": "espn:401909940",
+      "url": "https://www.teamrankings.com/nba/matchup/knicks-cavaliers-2026-11-07/money-line-movement",
+      "tipoff": "2026-11-08T01:00:00+00:00",
+      "cutoff": "2026-11-08T00:00:00+00:00",
+      "time": "2026-11-07T18:43:00-05:00",
+      "away": "-200",
+      "home": "+167",
+      "sha256": "c9cd5386c47fcf29f99e84a711b50bfbd6f136908bee857ec74f7f48538a9485"
+     },
+     {
+      "id": "espn:401909941",
+      "url": "https://www.teamrankings.com/nba/matchup/wizards-thunder-2026-11-07/money-line-movement",
+      "tipoff": "2026-11-08T01:00:00+00:00",
+      "cutoff": "2026-11-08T00:00:00+00:00",
+      "time": "2026-11-07T18:43:00-05:00",
+      "away": "+461",
+      "home": "-637",
+      "sha256": "b070f40aa032e02a06d3eda9e9d485845fe919131251c6763024f11322f5dfdb"
+     },
+     {
+      "id": "espn:401909942",
+      "url": "https://www.teamrankings.com/nba/matchup/magic-warriors-2026-11-07/money-line-movement",
+      "tipoff": "2026-11-08T01:30:00+00:00",
+      "cutoff": "2026-11-08T00:30:00+00:00",
+      "time": "2026-11-07T19:14:00-05:00",
+      "away": "+248",
+      "home": "-310",
+      "sha256": "6a0352ad943775366c7141699c4d6e5b4fa238a77eb6ffa7c7f57838cc655406"
+     },
+     {
+      "id": "espn:401909943",
+      "url": "https://www.teamrankings.com/nba/matchup/rockets-suns-2026-11-07/money-line-movement",
+      "tipoff": "2026-11-08T02:00:00+00:00",
+      "cutoff": "2026-11-08T01:00:00+00:00",
+      "time": "2026-11-07T19:44:00-05:00",
+      "away": "-271",
+      "home": "+221",
+      "sha256": "0c683b5f09f984f8d48b47f81d8896bb3671af1112bc92720e5b68f50072dec1"
+     },
+     {
+      "id": "espn:401909944",
+      "url": "https://www.teamrankings.com/nba/matchup/spurs-trail-blazers-2026-11-07/money-line-movement",
+      "tipoff": "2026-11-08T03:00:00+00:00",
+      "cutoff": "2026-11-08T02:00:00+00:00",
+      "time": "2026-11-07T20:45:00-05:00",
+      "away": "-217",
+      "home": "+180",
+      "sha256": "85dbe96f3f93c02066872d4e7f4e452fb27c6f6a19e064f262c65a40731a2983"
+     },
+     {
+      "id": "espn:401909945",
+      "url": "https://www.teamrankings.com/nba/matchup/76ers-bulls-2026-11-08/money-line-movement",
+      "tipoff": "2026-11-08T20:30:00+00:00",
+      "cutoff": "2026-11-08T19:30:00+00:00",
+      "time": "2026-11-08T14:20:00-05:00",
+      "away": "-463",
+      "home": "+354",
+      "sha256": "9b300e044783db518bd1f9909bfc58dc64b55928a0527bc9aa8e292f7b3fe1a0"
+     },
+     {
+      "id": "espn:401909946",
+      "url": "https://www.teamrankings.com/nba/matchup/lakers-pistons-2026-11-08/money-line-movement",
+      "tipoff": "2026-11-08T23:00:00+00:00",
+      "cutoff": "2026-11-08T22:00:00+00:00",
+      "time": "2026-11-08T16:50:00-05:00",
+      "away": "+218",
+      "home": "-270",
+      "sha256": "77b4a49685e09d42c26a7f19c009b7f2b59bb05d886e40b7048cccb21c38dc1d"
+     },
+     {
+      "id": "espn:401909947",
+      "url": "https://www.teamrankings.com/nba/matchup/jazz-timberwolves-2026-11-08/money-line-movement",
+      "tipoff": "2026-11-09T00:00:00+00:00",
+      "cutoff": "2026-11-08T23:00:00+00:00",
+      "time": "2026-11-08T17:50:00-05:00",
+      "away": "+442",
+      "home": "-610",
+      "sha256": "a6a73aef8826681e7dadade0161e4f26d99f08bcfa84befe122ef75f611731aa"
+     },
+     {
+      "id": "espn:401909948",
+      "url": "https://www.teamrankings.com/nba/matchup/nets-mavericks-2026-11-08/money-line-movement",
+      "tipoff": "2026-11-09T00:30:00+00:00",
+      "cutoff": "2026-11-08T23:30:00+00:00",
+      "time": "2026-11-08T18:21:00-05:00",
+      "away": "+242",
+      "home": "-302",
+      "sha256": "9d9f4939f86ded69836bb29c9d210adb1509b810853874506758f05bc1b4a5ed"
+     },
+     {
+      "id": "espn:401909949",
+      "url": "https://www.teamrankings.com/nba/matchup/celtics-bucks-2026-11-08/money-line-movement",
+      "tipoff": "2026-11-09T01:00:00+00:00",
+      "cutoff": "2026-11-09T00:00:00+00:00",
+      "time": "2026-11-08T18:51:00-05:00",
+      "away": "-813",
+      "home": "+552",
+      "sha256": "7cf3513e9bd64d94d9798188ffd491eac9c98f789a8afa021db0035930b6c87d"
+     },
+     {
+      "id": "espn:401909950",
+      "url": "https://www.teamrankings.com/nba/matchup/pelicans-clippers-2026-11-08/money-line-movement",
+      "tipoff": "2026-11-09T02:00:00+00:00",
+      "cutoff": "2026-11-09T01:00:00+00:00",
+      "time": "2026-11-08T19:51:00-05:00",
+      "away": "-122",
+      "home": "+102",
+      "sha256": "cf8690bf076c2a80b9eee42a410d977bc1b5e1aa4916812965272a93819cf9c2"
+     },
+     {
+      "id": "espn:401909951",
+      "url": "https://www.teamrankings.com/nba/matchup/heat-kings-2026-11-08/money-line-movement",
+      "tipoff": "2026-11-09T02:00:00+00:00",
+      "cutoff": "2026-11-09T01:00:00+00:00",
+      "time": "2026-11-08T19:20:00-05:00",
+      "away": "-505",
+      "home": "+382",
+      "sha256": "52ec26f629b5c964fbcb96b4c54c0596e5e920693b8421c26d9361f292303776"
+     },
+     {
+      "id": "espn:401909952",
+      "url": "https://www.teamrankings.com/nba/matchup/lakers-hawks-2026-11-09/money-line-movement",
+      "tipoff": "2026-11-10T00:00:00+00:00",
+      "cutoff": "2026-11-09T23:00:00+00:00",
+      "time": "2026-11-09T17:56:00-05:00",
+      "away": "+119",
+      "home": "-141",
+      "sha256": "c2619fe1be305404f7ccf7499036d07725b20860637058df440fc8d67a806374"
+     },
+     {
+      "id": "espn:401909953",
+      "url": "https://www.teamrankings.com/nba/matchup/cavaliers-hornets-2026-11-09/money-line-movement",
+      "tipoff": "2026-11-10T00:00:00+00:00",
+      "cutoff": "2026-11-09T23:00:00+00:00",
+      "time": "2026-11-09T17:56:00-05:00",
+      "away": "-353",
+      "home": "+278",
+      "sha256": "0097238739b70e20bdd4cc188fc9bd60e267ef5e5d49f760b835db99fa1f18ce"
+     },
+     {
+      "id": "espn:401909954",
+      "url": "https://www.teamrankings.com/nba/matchup/wizards-pistons-2026-11-09/money-line-movement",
+      "tipoff": "2026-11-10T00:00:00+00:00",
+      "cutoff": "2026-11-09T23:00:00+00:00",
+      "time": "2026-11-09T17:56:00-05:00",
+      "away": "+375",
+      "home": "-495",
+      "sha256": "2184cffaff5caddcf39505c973daacce7dde8439b16e887887c14dfce7c9a4aa"
+     },
+     {
+      "id": "espn:401909955",
+      "url": "https://www.teamrankings.com/nba/matchup/grizzlies-raptors-2026-11-09/money-line-movement",
+      "tipoff": "2026-11-10T00:30:00+00:00",
+      "cutoff": "2026-11-09T23:30:00+00:00",
+      "time": "2026-11-09T18:26:00-05:00",
+      "away": "-122",
+      "home": "+102",
+      "sha256": "d91f2bbbe32be48c492af465e9ba0011a1b92718dd2704fc1529734c40b2cdfd"
+     },
+     {
+      "id": "espn:401909956",
+      "url": "https://www.teamrankings.com/nba/matchup/pacers-mavericks-2026-11-09/money-line-movement",
+      "tipoff": "2026-11-10T01:00:00+00:00",
+      "cutoff": "2026-11-10T00:00:00+00:00",
+      "time": "2026-11-09T18:56:00-05:00",
+      "away": "+159",
+      "home": "-190",
+      "sha256": "06d290c4a82bad96fdf833be783af0311feee269f3e6476eb9c15e40ec7c5dde"
+     },
+     {
+      "id": "espn:401909957",
+      "url": "https://www.teamrankings.com/nba/matchup/nuggets-rockets-2026-11-09/money-line-movement",
+      "tipoff": "2026-11-10T01:30:00+00:00",
+      "cutoff": "2026-11-10T00:30:00+00:00",
+      "time": "2026-11-09T19:26:00-05:00",
+      "away": "+149",
+      "home": "-178",
+      "sha256": "a334443e3989a9daeeee4881be84c2391b34148adf55a0b0cb456cf5761c4c21"
+     },
+     {
+      "id": "espn:401909958",
+      "url": "https://www.teamrankings.com/nba/matchup/spurs-suns-2026-11-09/money-line-movement",
+      "tipoff": "2026-11-10T02:00:00+00:00",
+      "cutoff": "2026-11-10T01:00:00+00:00",
+      "time": "2026-11-09T19:56:00-05:00",
+      "away": "-397",
+      "home": "+308",
+      "sha256": "73bad2cecd886cc30e7f5472f49ae7808b1a44e45a2f9c2bf5a2842e5bd9a137"
+     },
+     {
+      "id": "espn:401909959",
+      "url": "https://www.teamrankings.com/nba/matchup/pelicans-warriors-2026-11-09/money-line-movement",
+      "tipoff": "2026-11-10T03:00:00+00:00",
+      "cutoff": "2026-11-10T02:00:00+00:00",
+      "time": "2026-11-09T20:26:00-05:00",
+      "away": "+428",
+      "home": "-585",
+      "sha256": "08359e841c323e11708a7c53dc938cd48190ffcfd83bd87aa628339ce1a8e758"
+     },
+     {
+      "id": "espn:401909960",
+      "url": "https://www.teamrankings.com/nba/matchup/bucks-knicks-2026-11-10/money-line-movement",
+      "tipoff": "2026-11-11T00:30:00+00:00",
+      "cutoff": "2026-11-10T23:30:00+00:00",
+      "time": "2026-11-10T18:01:00-05:00",
+      "away": "+705",
+      "home": "-1111",
+      "sha256": "9a412b74b93ad0808d4576cc25a552558d4541dc5a0cd1d87b5fd3b6680815b1"
+     },
+     {
+      "id": "espn:401909961",
+      "url": "https://www.teamrankings.com/nba/matchup/celtics-76ers-2026-11-10/money-line-movement",
+      "tipoff": "2026-11-11T01:00:00+00:00",
+      "cutoff": "2026-11-11T00:00:00+00:00",
+      "time": "2026-11-10T18:30:00-05:00",
+      "away": "-122",
+      "home": "+103",
+      "sha256": "9294046c59f4213227fee2892d4e18193fe8fd89d63922ac375e97e9f1152113"
+     },
+     {
+      "id": "espn:401909962",
+      "url": "https://www.teamrankings.com/nba/matchup/clippers-suns-2026-11-10/money-line-movement",
+      "tipoff": "2026-11-11T02:00:00+00:00",
+      "cutoff": "2026-11-11T01:00:00+00:00",
+      "time": "2026-11-10T19:31:00-05:00",
+      "away": "+144",
+      "home": "-173",
+      "sha256": "2d6244bb2492b9ec814831dda137bb263b4269d95f9f88882af1320f881052ca"
+     },
+     {
+      "id": "espn:401909963",
+      "url": "https://www.teamrankings.com/nba/matchup/heat-jazz-2026-11-10/money-line-movement",
+      "tipoff": "2026-11-11T02:00:00+00:00",
+      "cutoff": "2026-11-11T01:00:00+00:00",
+      "time": "2026-11-10T19:31:00-05:00",
+      "away": "-252",
+      "home": "+206",
+      "sha256": "7c8092c62d49da5e0011623b6ef92c5137cb357ba4f49c45619b14ba0b6e43e6"
+     },
+     {
+      "id": "espn:401909964",
+      "url": "https://www.teamrankings.com/nba/matchup/magic-kings-2026-11-10/money-line-movement",
+      "tipoff": "2026-11-11T03:00:00+00:00",
+      "cutoff": "2026-11-11T02:00:00+00:00",
+      "time": "2026-11-10T20:31:00-05:00",
+      "away": "-220",
+      "home": "+180",
+      "sha256": "47ced96d5c7524b094c550cc547699fc0796d464106898ccbf97884239a7f92e"
+     },
+     {
+      "id": "espn:401909965",
+      "url": "https://www.teamrankings.com/nba/matchup/thunder-trail-blazers-2026-11-10/money-line-movement",
+      "tipoff": "2026-11-11T04:00:00+00:00",
+      "cutoff": "2026-11-11T03:00:00+00:00",
+      "time": "2026-11-10T21:31:00-05:00",
+      "away": "-126",
+      "home": "+106",
+      "sha256": "769d363710c7fa95f42adfca98da9622335bf20deb80b34ce599bb047e9c7347"
+     },
+     {
+      "id": "espn:401909966",
+      "url": "https://www.teamrankings.com/nba/matchup/wizards-pacers-2026-11-11/money-line-movement",
+      "tipoff": "2026-11-12T00:00:00+00:00",
+      "cutoff": "2026-11-11T23:00:00+00:00",
+      "time": "2026-11-11T17:38:00-05:00",
+      "away": "+126",
+      "home": "-151",
+      "sha256": "8e25169e83a4b2826744c4b20f14e3e769c701f3d543db199252fac958e092f2"
+     },
+     {
+      "id": "espn:401909967",
+      "url": "https://www.teamrankings.com/nba/matchup/cavaliers-knicks-2026-11-11/money-line-movement",
+      "tipoff": "2026-11-12T00:00:00+00:00",
+      "cutoff": "2026-11-11T23:00:00+00:00",
+      "time": "2026-11-11T17:37:00-05:00",
+      "away": "+169",
+      "home": "-204",
+      "sha256": "fdd69b3ddbdfec02e5ebb29c133b1d921069b8c4f28e65b395cfc29a3dd2826b"
+     },
+     {
+      "id": "espn:401909968",
+      "url": "https://www.teamrankings.com/nba/matchup/celtics-raptors-2026-11-11/money-line-movement",
+      "tipoff": "2026-11-12T00:00:00+00:00",
+      "cutoff": "2026-11-11T23:00:00+00:00",
+      "time": "2026-11-11T17:38:00-05:00",
+      "away": "-216",
+      "home": "+179",
+      "sha256": "b98b8442c4858165821efbbd16f0237e3488755b9aa24ccf43f7dfdba31ed985"
+     },
+     {
+      "id": "espn:401909969",
+      "url": "https://www.teamrankings.com/nba/matchup/spurs-bulls-2026-11-11/money-line-movement",
+      "tipoff": "2026-11-12T01:00:00+00:00",
+      "cutoff": "2026-11-12T00:00:00+00:00",
+      "time": "2026-11-11T18:38:00-05:00",
+      "away": "-1205",
+      "home": "+744",
+      "sha256": "f95b129e8f87625670dfb89220d0dfc41ae5f6d52ed9a8dba46224bd7bc2b294"
+     },
+     {
+      "id": "espn:401909970",
+      "url": "https://www.teamrankings.com/nba/matchup/nuggets-grizzlies-2026-11-11/money-line-movement",
+      "tipoff": "2026-11-12T01:00:00+00:00",
+      "cutoff": "2026-11-12T00:00:00+00:00",
+      "time": "2026-11-11T18:38:00-05:00",
+      "away": "-161",
+      "home": "+136",
+      "sha256": "ea581e9f402b24039d9b135a55ca5a0b428d8018c7117fd00e9c7c551d0afced"
+     },
+     {
+      "id": "espn:401909971",
+      "url": "https://www.teamrankings.com/nba/matchup/lakers-bucks-2026-11-11/money-line-movement",
+      "tipoff": "2026-11-12T01:00:00+00:00",
+      "cutoff": "2026-11-12T00:00:00+00:00",
+      "time": "2026-11-11T18:38:00-05:00",
+      "away": "-917",
+      "home": "+618",
+      "sha256": "284a4a2956c372663fd66178c15299c94740edc7ed5a8405090ce6fbafd4725d"
+     },
+     {
+      "id": "espn:401909972",
+      "url": "https://www.teamrankings.com/nba/matchup/nets-pelicans-2026-11-11/money-line-movement",
+      "tipoff": "2026-11-12T01:00:00+00:00",
+      "cutoff": "2026-11-12T00:00:00+00:00",
+      "time": "2026-11-11T18:38:00-05:00",
+      "away": "+128",
+      "home": "-153",
+      "sha256": "526220ee0773dff48f2a222ccd4bfc64cce01903b330205d291573e5af885dcd"
+     },
+     {
+      "id": "espn:401909973",
+      "url": "https://www.teamrankings.com/nba/matchup/magic-jazz-2026-11-11/money-line-movement",
+      "tipoff": "2026-11-12T02:00:00+00:00",
+      "cutoff": "2026-11-12T01:00:00+00:00",
+      "time": "2026-11-11T19:38:00-05:00",
+      "away": "-178",
+      "home": "+149",
+      "sha256": "cd807fa59c515d5eb58cce1a0d120fbe545b5122d6b22b3bd5eba055e5bbcd81"
+     },
+     {
+      "id": "espn:401909974",
+      "url": "https://www.teamrankings.com/nba/matchup/warriors-rockets-2026-11-11/money-line-movement",
+      "tipoff": "2026-11-12T02:30:00+00:00",
+      "cutoff": "2026-11-12T01:30:00+00:00",
+      "time": "2026-11-11T20:08:00-05:00",
+      "away": "+208",
+      "home": "-256",
+      "sha256": "c8e840580ac46acf57ed8559bd906b1e4cc5ff0ccae2dfa9d8f7fb3562b35e8a"
+     },
+     {
+      "id": "espn:401909975",
+      "url": "https://www.teamrankings.com/nba/matchup/thunder-trail-blazers-2026-11-11/money-line-movement",
+      "tipoff": "2026-11-12T03:00:00+00:00",
+      "cutoff": "2026-11-12T02:00:00+00:00",
+      "time": "2026-11-11T20:39:00-05:00",
+      "away": "+122",
+      "home": "-145",
+      "sha256": "6669ef3c74d7dde417b76649bf42a225569efd79b94c57161c51176c80da255b"
+     },
+     {
+      "id": "espn:401909976",
+      "url": "https://www.teamrankings.com/nba/matchup/raptors-76ers-2026-11-12/money-line-movement",
+      "tipoff": "2026-11-13T00:00:00+00:00",
+      "cutoff": "2026-11-12T23:00:00+00:00",
+      "time": "2026-11-12T17:45:00-05:00",
+      "away": "+222",
+      "home": "-274",
+      "sha256": "bb07af6291aca069788c81f7049fad624bc09607f63a0db4af727b80f9e36442"
+     },
+     {
+      "id": "espn:401909977",
+      "url": "https://www.teamrankings.com/nba/matchup/pistons-wizards-2026-11-12/money-line-movement",
+      "tipoff": "2026-11-13T00:00:00+00:00",
+      "cutoff": "2026-11-12T23:00:00+00:00",
+      "time": "2026-11-12T17:46:00-05:00",
+      "away": "-463",
+      "home": "+350",
+      "sha256": "14552cec6fc063d2e4987c44ee9d5b2466f066dd0bd25dc3ba9591aa09fe7218"
+     },
+     {
+      "id": "espn:401909978",
+      "url": "https://www.teamrankings.com/nba/matchup/mavericks-timberwolves-2026-11-12/money-line-movement",
+      "tipoff": "2026-11-13T01:00:00+00:00",
+      "cutoff": "2026-11-13T00:00:00+00:00",
+      "time": "2026-11-12T18:46:00-05:00",
+      "away": "+185",
+      "home": "-225",
+      "sha256": "d2bd01acdd5d33f3ca54dc2285c2e96967dc512c5f0b79c1fbce0c17bff2b35b"
+     },
+     {
+      "id": "espn:401909979",
+      "url": "https://www.teamrankings.com/nba/matchup/hornets-suns-2026-11-12/money-line-movement",
+      "tipoff": "2026-11-13T02:00:00+00:00",
+      "cutoff": "2026-11-13T01:00:00+00:00",
+      "time": "2026-11-12T19:46:00-05:00",
+      "away": "+190",
+      "home": "-231",
+      "sha256": "af76fbc2f6755da6ecfc0182214094277d84d023e7319a8c5cc73a2eebd0d587"
+     },
+     {
+      "id": "espn:401909296",
+      "url": "https://www.teamrankings.com/nba/matchup/knicks-pacers-2026-11-13/money-line-movement",
+      "tipoff": "2026-11-14T00:00:00+00:00",
+      "cutoff": "2026-11-13T23:00:00+00:00",
+      "time": "2026-11-13T17:53:00-05:00",
+      "away": "-338",
+      "home": "+268",
+      "sha256": "619b9261938cdb1682ebf036f4e3f3ce29d4320e70cfc253a1ee3a8edac3b93e"
+     },
+     {
+      "id": "espn:401909297",
+      "url": "https://www.teamrankings.com/nba/matchup/bucks-magic-2026-11-13/money-line-movement",
+      "tipoff": "2026-11-14T00:00:00+00:00",
+      "cutoff": "2026-11-13T23:00:00+00:00",
+      "time": "2026-11-13T17:53:00-05:00",
+      "away": "+321",
+      "home": "-413",
+      "sha256": "6a84b0f46c439ad8bc2d0b981dc973c8ad5c56f5444205afd4ef155ee6134fd2"
+     },
+     {
+      "id": "espn:401909298",
+      "url": "https://www.teamrankings.com/nba/matchup/cavaliers-heat-2026-11-13/money-line-movement",
+      "tipoff": "2026-11-14T01:00:00+00:00",
+      "cutoff": "2026-11-14T00:00:00+00:00",
+      "time": "2026-11-13T18:53:00-05:00",
+      "away": "+119",
+      "home": "-141",
+      "sha256": "8f9873c4a32c46e39ec1a8c980c01fadf80d0c283049cb77c184adb39506c8cb"
+     },
+     {
+      "id": "espn:401909299",
+      "url": "https://www.teamrankings.com/nba/matchup/hawks-bulls-2026-11-13/money-line-movement",
+      "tipoff": "2026-11-14T01:00:00+00:00",
+      "cutoff": "2026-11-14T00:00:00+00:00",
+      "time": "2026-11-13T18:53:00-05:00",
+      "away": "-256",
+      "home": "+208",
+      "sha256": "a0649256290e3c0e31f559034ee266db2763d00a9b2c6d8d053028bbbc8c9615"
+     },
+     {
+      "id": "espn:401909300",
+      "url": "https://www.teamrankings.com/nba/matchup/grizzlies-pelicans-2026-11-13/money-line-movement",
+      "tipoff": "2026-11-14T01:00:00+00:00",
+      "cutoff": "2026-11-14T00:00:00+00:00",
+      "time": "2026-11-13T18:53:00-05:00",
+      "away": "-165",
+      "home": "+138",
+      "sha256": "598870e1947ca9058fc64b845c14d12a066f3debaf470d5455a0eb72a41dcae7"
+     },
+     {
+      "id": "espn:401909301",
+      "url": "https://www.teamrankings.com/nba/matchup/jazz-rockets-2026-11-13/money-line-movement",
+      "tipoff": "2026-11-14T01:30:00+00:00",
+      "cutoff": "2026-11-14T00:30:00+00:00",
+      "time": "2026-11-13T19:23:00-05:00",
+      "away": "+723",
+      "home": "-1149",
+      "sha256": "c27d320a36e872ba6a919e687d68e807ad1b7567b6492b61f0808835b17b4bd0"
+     },
+     {
+      "id": "espn:401909302",
+      "url": "https://www.teamrankings.com/nba/matchup/warriors-spurs-2026-11-13/money-line-movement",
+      "tipoff": "2026-11-14T02:30:00+00:00",
+      "cutoff": "2026-11-14T01:30:00+00:00",
+      "time": "2026-11-13T20:23:00-05:00",
+      "away": "+485",
+      "home": "-676",
+      "sha256": "805441fbaf08fd396ab7ccdac666a9b160a22d689905dd18251dd52d3a5204b5"
+     },
+     {
+      "id": "espn:401909303",
+      "url": "https://www.teamrankings.com/nba/matchup/trail-blazers-kings-2026-11-13/money-line-movement",
+      "tipoff": "2026-11-14T03:00:00+00:00",
+      "cutoff": "2026-11-14T02:00:00+00:00",
+      "time": "2026-11-13T20:23:00-05:00",
+      "away": "-476",
+      "home": "+364",
+      "sha256": "4acf51adceab0569c365c3832ad4efc329650e5f2eabf25eb0cbfc4d6818afb6"
+     },
+     {
+      "id": "espn:401909304",
+      "url": "https://www.teamrankings.com/nba/matchup/thunder-clippers-2026-11-13/money-line-movement",
+      "tipoff": "2026-11-14T03:30:00+00:00",
+      "cutoff": "2026-11-14T02:30:00+00:00",
+      "time": "2026-11-13T21:24:00-05:00",
+      "away": "-284",
+      "home": "+228",
+      "sha256": "59887af0e1cb8c692f0cb46733d9bba6b3eb4207c08d7faced3f9e2a35279302"
+     },
+     {
+      "id": "espn:401909980",
+      "url": "https://www.teamrankings.com/nba/matchup/nuggets-pelicans-2026-11-14/money-line-movement",
+      "tipoff": "2026-11-15T00:00:00+00:00",
+      "cutoff": "2026-11-14T23:00:00+00:00",
+      "time": "2026-11-14T17:30:00-05:00",
+      "away": "-645",
+      "home": "+466",
+      "sha256": "4de1f11bd86c877612b4fcddd38ba3beee2767889b01f2439b56470591705934"
+     },
+     {
+      "id": "espn:401909981",
+      "url": "https://www.teamrankings.com/nba/matchup/mavericks-cavaliers-2026-11-14/money-line-movement",
+      "tipoff": "2026-11-15T00:30:00+00:00",
+      "cutoff": "2026-11-14T23:30:00+00:00",
+      "time": "2026-11-14T18:00:00-05:00",
+      "away": "-334",
+      "home": "+265",
+      "sha256": "491af520149329bf931a8b6e49ae6e6418966046886a9ed3604a7419439d0495"
+     },
+     {
+      "id": "espn:401909982",
+      "url": "https://www.teamrankings.com/nba/matchup/pistons-heat-2026-11-14/money-line-movement",
+      "tipoff": "2026-11-15T01:00:00+00:00",
+      "cutoff": "2026-11-15T00:00:00+00:00",
+      "time": "2026-11-14T18:31:00-05:00",
+      "away": "-173",
+      "home": "+144",
+      "sha256": "0dcf51cb74eba11fbfc46acf131914f749ed575a59d1091d724484f6d464747e"
+     },
+     {
+      "id": "espn:401909983",
+      "url": "https://www.teamrankings.com/nba/matchup/nets-grizzlies-2026-11-14/money-line-movement",
+      "tipoff": "2026-11-15T01:00:00+00:00",
+      "cutoff": "2026-11-15T00:00:00+00:00",
+      "time": "2026-11-14T18:30:00-05:00",
+      "away": "+147",
+      "home": "-175",
+      "sha256": "c2e3aa6abbb7d7ddbd847c896ec99d069bd6fa5b27d62fa21641f651e11be53e"
+     },
+     {
+      "id": "espn:401909984",
+      "url": "https://www.teamrankings.com/nba/matchup/bulls-timberwolves-2026-11-14/money-line-movement",
+      "tipoff": "2026-11-15T01:00:00+00:00",
+      "cutoff": "2026-11-15T00:00:00+00:00",
+      "time": "2026-11-14T18:31:00-05:00",
+      "away": "+731",
+      "home": "-1176",
+      "sha256": "51fc3cc6400dae5efecc2ec90c5e441542aa961062181402772e28859bb7c97d"
+     },
+     {
+      "id": "espn:401909985",
+      "url": "https://www.teamrankings.com/nba/matchup/pacers-76ers-2026-11-15/money-line-movement",
+      "tipoff": "2026-11-15T18:00:00+00:00",
+      "cutoff": "2026-11-15T17:00:00+00:00",
+      "time": "2026-11-15T11:36:00-05:00",
+      "away": "+231",
+      "home": "-287",
+      "sha256": "31804250424aab79ae83b6f6506c1c193dc3dfa56da599c1a097ebd343c8386b"
+     },
+     {
+      "id": "espn:401909986",
+      "url": "https://www.teamrankings.com/nba/matchup/lakers-suns-2026-11-15/money-line-movement",
+      "tipoff": "2026-11-15T21:00:00+00:00",
+      "cutoff": "2026-11-15T20:00:00+00:00",
+      "time": "2026-11-15T14:39:00-05:00",
+      "away": "-161",
+      "home": "+135",
+      "sha256": "627e84b33aaeb7fc4abbdade6d0bd3742e39e298a3f51ed08a0a03ba6671d3be"
+     },
+     {
+      "id": "espn:401909987",
+      "url": "https://www.teamrankings.com/nba/matchup/hornets-clippers-2026-11-15/money-line-movement",
+      "tipoff": "2026-11-15T21:30:00+00:00",
+      "cutoff": "2026-11-15T20:30:00+00:00",
+      "time": "2026-11-15T15:10:00-05:00",
+      "away": "-109",
+      "home": "-109",
+      "sha256": "95f744a8f1a77b1def371c8e3173b1f392ecf98e4c09dc217358fcded3047b33"
+     },
+     {
+      "id": "espn:401909988",
+      "url": "https://www.teamrankings.com/nba/matchup/spurs-jazz-2026-11-15/money-line-movement",
+      "tipoff": "2026-11-15T22:00:00+00:00",
+      "cutoff": "2026-11-15T21:00:00+00:00",
+      "time": "2026-11-15T15:40:00-05:00",
+      "away": "-1064",
+      "home": "+680",
+      "sha256": "e21300855db6489acf3a128fd0cbf04970738431c61173ad4331cd2300532852"
+     },
+     {
+      "id": "espn:401909989",
+      "url": "https://www.teamrankings.com/nba/matchup/mavericks-celtics-2026-11-15/money-line-movement",
+      "tipoff": "2026-11-15T23:00:00+00:00",
+      "cutoff": "2026-11-15T22:00:00+00:00",
+      "time": "2026-11-15T16:40:00-05:00",
+      "away": "+694",
+      "home": "-1087",
+      "sha256": "4066729b777ad63bca598611aac7d9531e2b1ab04e76cd8d26a6cddd50c5aa1e"
+     },
+     {
+      "id": "espn:401909990",
+      "url": "https://www.teamrankings.com/nba/matchup/knicks-raptors-2026-11-15/money-line-movement",
+      "tipoff": "2026-11-15T23:00:00+00:00",
+      "cutoff": "2026-11-15T22:00:00+00:00",
+      "time": "2026-11-15T16:40:00-05:00",
+      "away": "-179",
+      "home": "+150",
+      "sha256": "f4666fbc4bbaa9eee78964f62971ebe4a1bc5e74d1f741ce3b29bcbaee642713"
+     },
+     {
+      "id": "espn:401909991",
+      "url": "https://www.teamrankings.com/nba/matchup/rockets-wizards-2026-11-15/money-line-movement",
+      "tipoff": "2026-11-16T00:00:00+00:00",
+      "cutoff": "2026-11-15T23:00:00+00:00",
+      "time": "2026-11-15T17:40:00-05:00",
+      "away": "-353",
+      "home": "+281",
+      "sha256": "6a819151d878d13a1309d12c2649616def0f22a7f9d8eb48c8e1d9b62496fb96"
+     },
+     {
+      "id": "espn:401909992",
+      "url": "https://www.teamrankings.com/nba/matchup/hawks-bucks-2026-11-15/money-line-movement",
+      "tipoff": "2026-11-16T01:00:00+00:00",
+      "cutoff": "2026-11-16T00:00:00+00:00",
+      "time": "2026-11-15T18:40:00-05:00",
+      "away": "-333",
+      "home": "+264",
+      "sha256": "d927b4af3099d86c556bd99f604f85aa6753abe1aa908aea2dd02e32cde5c21c"
+     },
+     {
+      "id": "espn:401909993",
+      "url": "https://www.teamrankings.com/nba/matchup/thunder-kings-2026-11-15/money-line-movement",
+      "tipoff": "2026-11-16T02:00:00+00:00",
+      "cutoff": "2026-11-16T01:00:00+00:00",
+      "time": "2026-11-15T19:40:00-05:00",
+      "away": "-490",
+      "home": "+374",
+      "sha256": "765eccbb5f5fb4bac98247179d90fb6744ab9e7107c76d2b7bb01c5bd6811422"
+     },
+     {
+      "id": "espn:401909994",
+      "url": "https://www.teamrankings.com/nba/matchup/magic-celtics-2026-11-16/money-line-movement",
+      "tipoff": "2026-11-17T00:00:00+00:00",
+      "cutoff": "2026-11-16T23:00:00+00:00",
+      "time": "2026-11-16T17:46:00-05:00",
+      "away": "+288",
+      "home": "-368",
+      "sha256": "8343895d7e2003472b67a5f08cd388375a8558542a729ff311ce32b8f0e0611c"
+     },
+     {
+      "id": "espn:401909995",
+      "url": "https://www.teamrankings.com/nba/matchup/bulls-cavaliers-2026-11-16/money-line-movement",
+      "tipoff": "2026-11-17T00:00:00+00:00",
+      "cutoff": "2026-11-16T23:00:00+00:00",
+      "time": "2026-11-16T17:46:00-05:00",
+      "away": "+268",
+      "home": "-336",
+      "sha256": "1839bab2df3c42b906ba1605f4c76e1e4931e09ebb34dbc941c74de4a9e2cd35"
+     },
+     {
+      "id": "espn:401909996",
+      "url": "https://www.teamrankings.com/nba/matchup/grizzlies-wizards-2026-11-16/money-line-movement",
+      "tipoff": "2026-11-17T00:00:00+00:00",
+      "cutoff": "2026-11-16T23:00:00+00:00",
+      "time": "2026-11-16T17:46:00-05:00",
+      "away": "-153",
+      "home": "+129",
+      "sha256": "b1f763b5f1083d6b6acb5d7fe9ea0f66625781e44d502854872dc8f85c441dc1"
+     },
+     {
+      "id": "espn:401909997",
+      "url": "https://www.teamrankings.com/nba/matchup/76ers-nets-2026-11-16/money-line-movement",
+      "tipoff": "2026-11-17T00:30:00+00:00",
+      "cutoff": "2026-11-16T23:30:00+00:00",
+      "time": "2026-11-16T18:17:00-05:00",
+      "away": "-221",
+      "home": "+183",
+      "sha256": "c83a94722bb95836b7edcd27e445bbce3c095c7eee2406bd7519894f2071081d"
+     },
+     {
+      "id": "espn:401909998",
+      "url": "https://www.teamrankings.com/nba/matchup/rockets-heat-2026-11-16/money-line-movement",
+      "tipoff": "2026-11-17T00:30:00+00:00",
+      "cutoff": "2026-11-16T23:30:00+00:00",
+      "time": "2026-11-16T18:17:00-05:00",
+      "away": "-131",
+      "home": "+110",
+      "sha256": "e3770935557076b1d4786f8bd086d5b4ad83c93c2bbfdf71d4760240af141208"
+     },
+     {
+      "id": "espn:401909999",
+      "url": "https://www.teamrankings.com/nba/matchup/trail-blazers-timberwolves-2026-11-16/money-line-movement",
+      "tipoff": "2026-11-17T01:00:00+00:00",
+      "cutoff": "2026-11-17T00:00:00+00:00",
+      "time": "2026-11-16T18:47:00-05:00",
+      "away": "+110",
+      "home": "-131",
+      "sha256": "09359ae2bc3ae6eaafc788413593cd68a16820adc36329a7f0eb082f4a9c22ee"
+     },
+     {
+      "id": "espn:401910000",
+      "url": "https://www.teamrankings.com/nba/matchup/warriors-pelicans-2026-11-16/money-line-movement",
+      "tipoff": "2026-11-17T01:00:00+00:00",
+      "cutoff": "2026-11-17T00:00:00+00:00",
+      "time": "2026-11-16T18:47:00-05:00",
+      "away": "-161",
+      "home": "+134",
+      "sha256": "0bd76140dcb881987b90c7fb964d1c503d42498e879aaa9d3059aa44db73fea9"
+     },
+     {
+      "id": "espn:401910001",
+      "url": "https://www.teamrankings.com/nba/matchup/suns-nuggets-2026-11-16/money-line-movement",
+      "tipoff": "2026-11-17T02:00:00+00:00",
+      "cutoff": "2026-11-17T01:00:00+00:00",
+      "time": "2026-11-16T19:47:00-05:00",
+      "away": "+345",
+      "home": "-448",
+      "sha256": "2ff9cd275c2d010dbb1fb90e71b74d5de2cece2ca0d820e2b71d98bcb920e49a"
+     },
+     {
+      "id": "espn:401910002",
+      "url": "https://www.teamrankings.com/nba/matchup/knicks-raptors-2026-11-17/money-line-movement",
+      "tipoff": "2026-11-18T00:30:00+00:00",
+      "cutoff": "2026-11-17T23:30:00+00:00",
+      "time": "2026-11-17T18:22:00-05:00",
+      "away": "-135",
+      "home": "+113",
+      "sha256": "b27c312d12fabb8f7c8d915d9ee5ce5abd2159a873b90823f10228d046d6f75d"
+     },
+     {
+      "id": "espn:401910003",
+      "url": "https://www.teamrankings.com/nba/matchup/trail-blazers-timberwolves-2026-11-17/money-line-movement",
+      "tipoff": "2026-11-18T01:00:00+00:00",
+      "cutoff": "2026-11-18T00:00:00+00:00",
+      "time": "2026-11-17T18:52:00-05:00",
+      "away": "+110",
+      "home": "-131",
+      "sha256": "c2c232dfc0c4732f376b960e67f9fc3040323177e71c5cdc60ac6c57be1d85f3"
+     },
+     {
+      "id": "espn:401910004",
+      "url": "https://www.teamrankings.com/nba/matchup/pistons-spurs-2026-11-17/money-line-movement",
+      "tipoff": "2026-11-18T01:00:00+00:00",
+      "cutoff": "2026-11-18T00:00:00+00:00",
+      "time": "2026-11-17T18:53:00-05:00",
+      "away": "+347",
+      "home": "-446",
+      "sha256": "c95def4d0af2641754886cf628cf6adc49e894136fb4f8b974076beb56d07b64"
+     },
+     {
+      "id": "espn:401910006",
+      "url": "https://www.teamrankings.com/nba/matchup/jazz-clippers-2026-11-17/money-line-movement",
+      "tipoff": "2026-11-18T03:30:00+00:00",
+      "cutoff": "2026-11-18T02:30:00+00:00",
+      "time": "2026-11-17T21:23:00-05:00",
+      "away": "+188",
+      "home": "-227",
+      "sha256": "8534817565fd05a111b327634307bdc77b55c1aad10a6ad1d768bb5468a89acf"
+     },
+     {
+      "id": "espn:401910005",
+      "url": "https://www.teamrankings.com/nba/matchup/hornets-lakers-2026-11-17/money-line-movement",
+      "tipoff": "2026-11-18T04:00:00+00:00",
+      "cutoff": "2026-11-18T03:00:00+00:00",
+      "time": "2026-11-17T21:53:00-05:00",
+      "away": "+239",
+      "home": "-296",
+      "sha256": "4efae8f224ae76aab387da253a76a550f5b10d2b70ca5b66253f56e750cc20ef"
+     },
+     {
+      "id": "espn:401910007",
+      "url": "https://www.teamrankings.com/nba/matchup/grizzlies-cavaliers-2026-11-18/money-line-movement",
+      "tipoff": "2026-11-19T00:00:00+00:00",
+      "cutoff": "2026-11-18T23:00:00+00:00",
+      "time": "2026-11-18T17:30:00-05:00",
+      "away": "+160",
+      "home": "-192",
+      "sha256": "40d7635960654f11743acb2a7a37c464909419cd9faac9d5b78acfff1a503a56"
+     },
+     {
+      "id": "espn:401910008",
+      "url": "https://www.teamrankings.com/nba/matchup/rockets-pacers-2026-11-18/money-line-movement",
+      "tipoff": "2026-11-19T00:00:00+00:00",
+      "cutoff": "2026-11-18T23:00:00+00:00",
+      "time": "2026-11-18T17:30:00-05:00",
+      "away": "-326",
+      "home": "+260",
+      "sha256": "65a6c0d8deee8c6cf7ab03619d8aa2ad998ff2d7a15433e3ed89628169e01ca4"
+     },
+     {
+      "id": "espn:401910009",
+      "url": "https://www.teamrankings.com/nba/matchup/bucks-heat-2026-11-18/money-line-movement",
+      "tipoff": "2026-11-19T00:00:00+00:00",
+      "cutoff": "2026-11-18T23:00:00+00:00",
+      "time": "2026-11-18T17:30:00-05:00",
+      "away": "+501",
+      "home": "-704",
+      "sha256": "d2902eb36c39041e5b515d0762bfe145cd6d72ddfa8d53566a3baeb03295dcde"
+     },
+     {
+      "id": "espn:401910010",
+      "url": "https://www.teamrankings.com/nba/matchup/76ers-magic-2026-11-18/money-line-movement",
+      "tipoff": "2026-11-19T00:00:00+00:00",
+      "cutoff": "2026-11-18T23:00:00+00:00",
+      "time": "2026-11-18T17:30:00-05:00",
+      "away": "-111",
+      "home": "-107",
+      "sha256": "eb6f0be096da1b2f62510564563ec2846b7b369fad6f0c525bd40dd74e568f52"
+     },
+     {
+      "id": "espn:401910011",
+      "url": "https://www.teamrankings.com/nba/matchup/bulls-nets-2026-11-18/money-line-movement",
+      "tipoff": "2026-11-19T00:30:00+00:00",
+      "cutoff": "2026-11-18T23:30:00+00:00",
+      "time": "2026-11-18T18:00:00-05:00",
+      "away": "+105",
+      "home": "-125",
+      "sha256": "3b9b94ece4d6f375f4a2c51f2f75d5943fcc5e7a38ddfe3cd055a2981ae7d89f"
+     },
+     {
+      "id": "espn:401910012",
+      "url": "https://www.teamrankings.com/nba/matchup/wizards-raptors-2026-11-18/money-line-movement",
+      "tipoff": "2026-11-19T00:30:00+00:00",
+      "cutoff": "2026-11-18T23:30:00+00:00",
+      "time": "2026-11-18T18:00:00-05:00",
+      "away": "+148",
+      "home": "-177",
+      "sha256": "f4792285e9cf4e262aa5f2df72f586923bb120ed4c6d57114cacaaeb3b29b5a8"
+     },
+     {
+      "id": "espn:401910013",
+      "url": "https://www.teamrankings.com/nba/matchup/pistons-pelicans-2026-11-18/money-line-movement",
+      "tipoff": "2026-11-19T01:00:00+00:00",
+      "cutoff": "2026-11-19T00:00:00+00:00",
+      "time": "2026-11-18T18:30:00-05:00",
+      "away": "-182",
+      "home": "+152",
+      "sha256": "827fbaec08f2d5eb464054fe170e5471a77f2b2b21782c8f8bde4b6b1c861f58"
+     },
+     {
+      "id": "espn:401910014",
+      "url": "https://www.teamrankings.com/nba/matchup/hawks-thunder-2026-11-18/money-line-movement",
+      "tipoff": "2026-11-19T01:00:00+00:00",
+      "cutoff": "2026-11-19T00:00:00+00:00",
+      "time": "2026-11-18T18:30:00-05:00",
+      "away": "+208",
+      "home": "-256",
+      "sha256": "7a7e10a3c453f2bbe895142d768553a2aa58e3b9ef4a609d6d22ae1d5e152181"
+     },
+     {
+      "id": "espn:401910016",
+      "url": "https://www.teamrankings.com/nba/matchup/warriors-mavericks-2026-11-18/money-line-movement",
+      "tipoff": "2026-11-19T01:00:00+00:00",
+      "cutoff": "2026-11-19T00:00:00+00:00",
+      "time": "2026-11-18T18:30:00-05:00",
+      "away": "+164",
+      "home": "-197",
+      "sha256": "b4e2e2eb8c069117cd99f069f3b9ef0cdd933a87ae01f2d70f18e161126a57b4"
+     },
+     {
+      "id": "espn:401910015",
+      "url": "https://www.teamrankings.com/nba/matchup/celtics-nuggets-2026-11-18/money-line-movement",
+      "tipoff": "2026-11-19T02:30:00+00:00",
+      "cutoff": "2026-11-19T01:30:00+00:00",
+      "time": "2026-11-18T20:00:00-05:00",
+      "away": "-141",
+      "home": "+120",
+      "sha256": "ab346ed905c4680b3f99def5b9b81db2bb0d0b180e893e49420febb81d494e60"
+     },
+     {
+      "id": "espn:401910017",
+      "url": "https://www.teamrankings.com/nba/matchup/jazz-lakers-2026-11-18/money-line-movement",
+      "tipoff": "2026-11-19T03:00:00+00:00",
+      "cutoff": "2026-11-19T02:00:00+00:00",
+      "time": "2026-11-18T20:30:00-05:00",
+      "away": "+404",
+      "home": "-546",
+      "sha256": "f80ca92b3dd51fa42cd734122487e8980a2c90e7bd83ae08a626928bfe412209"
+     },
+     {
+      "id": "espn:401910018",
+      "url": "https://www.teamrankings.com/nba/matchup/suns-kings-2026-11-18/money-line-movement",
+      "tipoff": "2026-11-19T03:00:00+00:00",
+      "cutoff": "2026-11-19T02:00:00+00:00",
+      "time": "2026-11-18T20:30:00-05:00",
+      "away": "-281",
+      "home": "+229",
+      "sha256": "8349b3a22a2a564899176b77722837c9adc3fa8cdc404e95771112f34fbf8706"
+     },
+     {
+      "id": "espn:401910019",
+      "url": "https://www.teamrankings.com/nba/matchup/warriors-grizzlies-2026-11-19/money-line-movement",
+      "tipoff": "2026-11-20T01:00:00+00:00",
+      "cutoff": "2026-11-20T00:00:00+00:00",
+      "time": "2026-11-19T18:37:00-05:00",
+      "away": "+180",
+      "home": "-218",
+      "sha256": "8a484b1211cd455158413ee8f40eadced046dc163f2516584240b33c9a1f35df"
+     },
+     {
+      "id": "espn:401910020",
+      "url": "https://www.teamrankings.com/nba/matchup/trail-blazers-bucks-2026-11-19/money-line-movement",
+      "tipoff": "2026-11-20T01:00:00+00:00",
+      "cutoff": "2026-11-20T00:00:00+00:00",
+      "time": "2026-11-19T18:37:00-05:00",
+      "away": "-552",
+      "home": "+409",
+      "sha256": "5b46c72481b5a8469510d2b63c36e001565ba079bdf9992fbcfc58add872c47b"
+     },
+     {
+      "id": "espn:401910021",
+      "url": "https://www.teamrankings.com/nba/matchup/knicks-timberwolves-2026-11-19/money-line-movement",
+      "tipoff": "2026-11-20T01:00:00+00:00",
+      "cutoff": "2026-11-20T00:00:00+00:00",
+      "time": "2026-11-19T18:37:00-05:00",
+      "away": "-114",
+      "home": "-103",
+      "sha256": "473d7d34556b802c8dacf3eaea1cd1201a75fd6a98d1b7400d79c9ece570b2df"
+     },
+     {
+      "id": "espn:401910022",
+      "url": "https://www.teamrankings.com/nba/matchup/clippers-spurs-2026-11-19/money-line-movement",
+      "tipoff": "2026-11-20T01:00:00+00:00",
+      "cutoff": "2026-11-20T00:00:00+00:00",
+      "time": "2026-11-19T18:07:00-05:00",
+      "away": "+665",
+      "home": "-1042",
+      "sha256": "d63b4b4a8f35113a59273536457eb642149423670c56388d77aea20dff55155b"
+     },
+     {
+      "id": "espn:401909305",
+      "url": "https://www.teamrankings.com/nba/matchup/hornets-hawks-2026-11-20/money-line-movement",
+      "tipoff": "2026-11-21T00:00:00+00:00",
+      "cutoff": "2026-11-20T23:00:00+00:00",
+      "time": "2026-11-20T17:42:00-05:00",
+      "away": "+219",
+      "home": "-268",
+      "sha256": "6d4b1135a1e65020afd62b48b37248cac3420e9c4ae05b9a90d13099174e3747"
+     },
+     {
+      "id": "espn:401909306",
+      "url": "https://www.teamrankings.com/nba/matchup/magic-nets-2026-11-20/money-line-movement",
+      "tipoff": "2026-11-21T00:30:00+00:00",
+      "cutoff": "2026-11-20T23:30:00+00:00",
+      "time": "2026-11-20T18:12:00-05:00",
+      "away": "-256",
+      "home": "+209",
+      "sha256": "ecdece332798a5e14b52469d106f34e0f89f74d46013b020b8a5a2b8778907cd"
+     },
+     {
+      "id": "espn:401909307",
+      "url": "https://www.teamrankings.com/nba/matchup/pacers-cavaliers-2026-11-20/money-line-movement",
+      "tipoff": "2026-11-21T00:30:00+00:00",
+      "cutoff": "2026-11-20T23:30:00+00:00",
+      "time": "2026-11-20T18:12:00-05:00",
+      "away": "+185",
+      "home": "-224",
+      "sha256": "777e495f96be0beb3614b21161038e0aee4ab8c7ee4d9b27975e638b581362ea"
+     },
+     {
+      "id": "espn:401909308",
+      "url": "https://www.teamrankings.com/nba/matchup/raptors-pistons-2026-11-20/money-line-movement",
+      "tipoff": "2026-11-21T00:30:00+00:00",
+      "cutoff": "2026-11-20T23:30:00+00:00",
+      "time": "2026-11-20T18:12:00-05:00",
+      "away": "+217",
+      "home": "-267",
+      "sha256": "598a1ef0359ebc4e6f0b7fd48286fb4c719304b031ebed4c2d47f58499164a9b"
+     },
+     {
+      "id": "espn:401909309",
+      "url": "https://www.teamrankings.com/nba/matchup/wizards-bulls-2026-11-20/money-line-movement",
+      "tipoff": "2026-11-21T01:00:00+00:00",
+      "cutoff": "2026-11-21T00:00:00+00:00",
+      "time": "2026-11-20T18:43:00-05:00",
+      "away": "+108",
+      "home": "-128",
+      "sha256": "96d3ff3253e5439ab7a0605b4d2f92caa167899326268cf319a87aebe806ad4c"
+     },
+     {
+      "id": "espn:401909310",
+      "url": "https://www.teamrankings.com/nba/matchup/pelicans-thunder-2026-11-20/money-line-movement",
+      "tipoff": "2026-11-21T01:00:00+00:00",
+      "cutoff": "2026-11-21T00:00:00+00:00",
+      "time": "2026-11-20T18:43:00-05:00",
+      "away": "+363",
+      "home": "-476",
+      "sha256": "0e16750dceb1dffa65d48ada4ef7c82ed5c2475327ed1dfcd64c8bac40fc5d9a"
+     },
+     {
+      "id": "espn:401909311",
+      "url": "https://www.teamrankings.com/nba/matchup/suns-jazz-2026-11-20/money-line-movement",
+      "tipoff": "2026-11-21T02:30:00+00:00",
+      "cutoff": "2026-11-21T01:30:00+00:00",
+      "time": "2026-11-20T20:13:00-05:00",
+      "away": "-192",
+      "home": "+159",
+      "sha256": "a077e3ed25e6fbcf6ae2306f41c78e7e34be202cabcdf535c10338671d48b069"
+     },
+     {
+      "id": "espn:401909312",
+      "url": "https://www.teamrankings.com/nba/matchup/rockets-nuggets-2026-11-20/money-line-movement",
+      "tipoff": "2026-11-21T03:00:00+00:00",
+      "cutoff": "2026-11-21T02:00:00+00:00",
+      "time": "2026-11-20T20:43:00-05:00",
+      "away": "-114",
+      "home": "-103",
+      "sha256": "590f74df8da4cab60d3779e7b46e63c143b67bb9d4d25e96229b1644a78d1319"
+     },
+     {
+      "id": "espn:401909313",
+      "url": "https://www.teamrankings.com/nba/matchup/kings-lakers-2026-11-20/money-line-movement",
+      "tipoff": "2026-11-21T03:00:00+00:00",
+      "cutoff": "2026-11-21T02:00:00+00:00",
+      "time": "2026-11-20T20:43:00-05:00",
+      "away": "+603",
+      "home": "-901",
+      "sha256": "7a00edb80f5bc20ebce767c2cebfbac3bac9291264c0e6a252aa7678e370fec4"
+     },
+     {
+      "id": "espn:401910023",
+      "url": "https://www.teamrankings.com/nba/matchup/bucks-76ers-2026-11-21/money-line-movement",
+      "tipoff": "2026-11-21T18:00:00+00:00",
+      "cutoff": "2026-11-21T17:00:00+00:00",
+      "time": "2026-11-21T11:49:00-05:00",
+      "away": "+407",
+      "home": "-549",
+      "sha256": "f64fab6f7d91e9a0a6c2deaedd6a8bd3739d9446685070c459957b46b5dfc31d"
+     },
+     {
+      "id": "espn:401910024",
+      "url": "https://www.teamrankings.com/nba/matchup/trail-blazers-knicks-2026-11-21/money-line-movement",
+      "tipoff": "2026-11-22T00:30:00+00:00",
+      "cutoff": "2026-11-21T23:30:00+00:00",
+      "time": "2026-11-21T18:21:00-05:00",
+      "away": "-116",
+      "home": "-102",
+      "sha256": "dbc2a179bc51391c3e943901c13aa2723a676002eeded83744c0ea3744f96557"
+     },
+     {
+      "id": "espn:401910025",
+      "url": "https://www.teamrankings.com/nba/matchup/clippers-mavericks-2026-11-21/money-line-movement",
+      "tipoff": "2026-11-22T01:00:00+00:00",
+      "cutoff": "2026-11-22T00:00:00+00:00",
+      "time": "2026-11-21T18:51:00-05:00",
+      "away": "+164",
+      "home": "-197",
+      "sha256": "3fa6deb4d596cb28edf3737e38e8be5d22f7039e4e2d33fd8deadcf17858d7cc"
+     },
+     {
+      "id": "espn:401910026",
+      "url": "https://www.teamrankings.com/nba/matchup/grizzlies-timberwolves-2026-11-21/money-line-movement",
+      "tipoff": "2026-11-22T01:00:00+00:00",
+      "cutoff": "2026-11-22T00:00:00+00:00",
+      "time": "2026-11-21T18:52:00-05:00",
+      "away": "+185",
+      "home": "-225",
+      "sha256": "f4c1617137c6e634bdee5274b879031df69c397de5bdea15a506687f0268fc45"
+     },
+     {
+      "id": "espn:401910027",
+      "url": "https://www.teamrankings.com/nba/matchup/pelicans-spurs-2026-11-21/money-line-movement",
+      "tipoff": "2026-11-22T01:00:00+00:00",
+      "cutoff": "2026-11-22T00:00:00+00:00",
+      "time": "2026-11-21T18:51:00-05:00",
+      "away": "+955",
+      "home": "-1754",
+      "sha256": "88af8baa99732fe5b00112b34a2d36a1e255d7704cac00b72ee0db00ba642619"
+     },
+     {
+      "id": "espn:401910028",
+      "url": "https://www.teamrankings.com/nba/matchup/celtics-kings-2026-11-21/money-line-movement",
+      "tipoff": "2026-11-22T03:00:00+00:00",
+      "cutoff": "2026-11-22T02:00:00+00:00",
+      "time": "2026-11-21T20:52:00-05:00",
+      "away": "-671",
+      "home": "+482",
+      "sha256": "c505de00860998d3c7d1a824f3333520971fd5821a1c3a3541ae9779f3a29777"
+     },
+     {
+      "id": "espn:401910029",
+      "url": "https://www.teamrankings.com/nba/matchup/pistons-hawks-2026-11-22/money-line-movement",
+      "tipoff": "2026-11-22T20:30:00+00:00",
+      "cutoff": "2026-11-22T19:30:00+00:00",
+      "time": "2026-11-22T14:27:00-05:00",
+      "away": "-123",
+      "home": "+104",
+      "sha256": "fa6012838052e6431bc04d63c6ff72a64de6b2b252a34bc351d24ade969c7e87"
+     },
+     {
+      "id": "espn:401910030",
+      "url": "https://www.teamrankings.com/nba/matchup/thunder-heat-2026-11-22/money-line-movement",
+      "tipoff": "2026-11-22T23:00:00+00:00",
+      "cutoff": "2026-11-22T22:00:00+00:00",
+      "time": "2026-11-22T16:58:00-05:00",
+      "away": "+239",
+      "home": "-299",
+      "sha256": "c73fd249e11ec3bd3a7bc85bab226a61d564ed1efe8a2d4bebd2c2ca06a98265"
+     },
+     {
+      "id": "espn:401910031",
+      "url": "https://www.teamrankings.com/nba/matchup/magic-wizards-2026-11-22/money-line-movement",
+      "tipoff": "2026-11-23T00:00:00+00:00",
+      "cutoff": "2026-11-22T23:00:00+00:00",
+      "time": "2026-11-22T17:58:00-05:00",
+      "away": "-195",
+      "home": "+163",
+      "sha256": "e5f8cc2d846d6b26d9d9382a66c221a3169fcbb0edfa2fd7bb38f3fee21ede9c"
+     },
+     {
+      "id": "espn:401910032",
+      "url": "https://www.teamrankings.com/nba/matchup/nuggets-bulls-2026-11-22/money-line-movement",
+      "tipoff": "2026-11-23T00:00:00+00:00",
+      "cutoff": "2026-11-22T23:00:00+00:00",
+      "time": "2026-11-22T17:58:00-05:00",
+      "away": "-412",
+      "home": "+320",
+      "sha256": "97954ea72b7f205647c10d56311385d23e3dc4ca9b326371dbeabd38364d0b70"
+     },
+     {
+      "id": "espn:401910033",
+      "url": "https://www.teamrankings.com/nba/matchup/mavericks-jazz-2026-11-22/money-line-movement",
+      "tipoff": "2026-11-23T00:00:00+00:00",
+      "cutoff": "2026-11-22T23:00:00+00:00",
+      "time": "2026-11-22T17:58:00-05:00",
+      "away": "-139",
+      "home": "+116",
+      "sha256": "43aacfc93bd70f98558659bd7941a1d266b5ebf3bf554763197fe60e46fc99ae"
+     },
+     {
+      "id": "espn:401910034",
+      "url": "https://www.teamrankings.com/nba/matchup/pacers-knicks-2026-11-22/money-line-movement",
+      "tipoff": "2026-11-23T01:00:00+00:00",
+      "cutoff": "2026-11-23T00:00:00+00:00",
+      "time": "2026-11-22T18:59:00-05:00",
+      "away": "+237",
+      "home": "-295",
+      "sha256": "18a8a1d021ea251ae374a25ab7bbee4e8aaaf78347a1a29f1be31e2e5bff4f45"
+     },
+     {
+      "id": "espn:401910035",
+      "url": "https://www.teamrankings.com/nba/matchup/celtics-warriors-2026-11-22/money-line-movement",
+      "tipoff": "2026-11-23T01:30:00+00:00",
+      "cutoff": "2026-11-23T00:30:00+00:00",
+      "time": "2026-11-22T18:29:00-05:00",
+      "away": "-330",
+      "home": "+264",
+      "sha256": "17f7f4d3def3fc58dcd628029c80b3f9c6a62843853128c1e5817c50231e1bc9"
+     },
+     {
+      "id": "espn:401910036",
+      "url": "https://www.teamrankings.com/nba/matchup/grizzlies-hornets-2026-11-23/money-line-movement",
+      "tipoff": "2026-11-24T00:00:00+00:00",
+      "cutoff": "2026-11-23T23:00:00+00:00",
+      "time": "2026-11-23T17:33:00-05:00",
+      "away": "-151",
+      "home": "+126",
+      "sha256": "2c6a02145dea4dcfeebb5804ed3a37d53c29ce2f803812627d983b2d68ded763"
+     },
+     {
+      "id": "espn:401910037",
+      "url": "https://www.teamrankings.com/nba/matchup/trail-blazers-76ers-2026-11-23/money-line-movement",
+      "tipoff": "2026-11-24T00:00:00+00:00",
+      "cutoff": "2026-11-23T23:00:00+00:00",
+      "time": "2026-11-23T17:33:00-05:00",
+      "away": "+124",
+      "home": "-148",
+      "sha256": "fe353d967edf9fc8db33250b5c5773d99e4f3dd9bef5d40dcceeeba4ed8e4582"
+     },
+     {
+      "id": "espn:401910038",
+      "url": "https://www.teamrankings.com/nba/matchup/thunder-pacers-2026-11-23/money-line-movement",
+      "tipoff": "2026-11-24T00:30:00+00:00",
+      "cutoff": "2026-11-23T23:30:00+00:00",
+      "time": "2026-11-23T18:03:00-05:00",
+      "away": "-187",
+      "home": "+156",
+      "sha256": "187ef5d5e245ad880f230e337c1764ca583980d8cca9a670e9318bc312393393"
+     },
+     {
+      "id": "espn:401910039",
+      "url": "https://www.teamrankings.com/nba/matchup/bucks-raptors-2026-11-23/money-line-movement",
+      "tipoff": "2026-11-24T00:30:00+00:00",
+      "cutoff": "2026-11-23T23:30:00+00:00",
+      "time": "2026-11-23T18:03:00-05:00",
+      "away": "+334",
+      "home": "-433",
+      "sha256": "f965dae23e7845aaa009ddfa8a9e0c0ee096a8b5bcd55f1e993dacdb21afd112"
+     },
+     {
+      "id": "espn:401910040",
+      "url": "https://www.teamrankings.com/nba/matchup/nets-timberwolves-2026-11-23/money-line-movement",
+      "tipoff": "2026-11-24T00:30:00+00:00",
+      "cutoff": "2026-11-23T23:30:00+00:00",
+      "time": "2026-11-23T18:03:00-05:00",
+      "away": "+401",
+      "home": "-541",
+      "sha256": "2e6bebc2aed2e9f9a8839187d4aa4cdaf0b3816fc10534b642e3a838485ab98e"
+     },
+     {
+      "id": "espn:401910041",
+      "url": "https://www.teamrankings.com/nba/matchup/cavaliers-bulls-2026-11-23/money-line-movement",
+      "tipoff": "2026-11-24T01:00:00+00:00",
+      "cutoff": "2026-11-24T00:00:00+00:00",
+      "time": "2026-11-23T18:34:00-05:00",
+      "away": "-347",
+      "home": "+277",
+      "sha256": "75baff349382c175cc51e039d4a023208de48e5d8eb1849ae12df15809b7c285"
+     },
+     {
+      "id": "espn:401910042",
+      "url": "https://www.teamrankings.com/nba/matchup/suns-pelicans-2026-11-23/money-line-movement",
+      "tipoff": "2026-11-24T01:00:00+00:00",
+      "cutoff": "2026-11-24T00:00:00+00:00",
+      "time": "2026-11-23T18:34:00-05:00",
+      "away": "-153",
+      "home": "+128",
+      "sha256": "4262bb589f2eb369888f308a4d421f711558a0902bcc3edb1c7e7a9684fd6bdc"
+     },
+     {
+      "id": "espn:401910043",
+      "url": "https://www.teamrankings.com/nba/matchup/clippers-rockets-2026-11-23/money-line-movement",
+      "tipoff": "2026-11-24T01:30:00+00:00",
+      "cutoff": "2026-11-24T00:30:00+00:00",
+      "time": "2026-11-23T19:04:00-05:00",
+      "away": "+495",
+      "home": "-685",
+      "sha256": "f5941db39e55e93d5b2e0f6503e50c70b1803b07f3317c51c0402c9ea59773a0"
+     },
+     {
+      "id": "espn:401910044",
+      "url": "https://www.teamrankings.com/nba/matchup/jazz-lakers-2026-11-23/money-line-movement",
+      "tipoff": "2026-11-24T03:00:00+00:00",
+      "cutoff": "2026-11-24T02:00:00+00:00",
+      "time": "2026-11-23T20:34:00-05:00",
+      "away": "+551",
+      "home": "-800",
+      "sha256": "d5b662412949e527d801d58a6820e52ffe03e5ee7711d17289cd988cdbb002cf"
+     },
+     {
+      "id": "espn:401910045",
+      "url": "https://www.teamrankings.com/nba/matchup/spurs-kings-2026-11-23/money-line-movement",
+      "tipoff": "2026-11-24T03:00:00+00:00",
+      "cutoff": "2026-11-24T02:00:00+00:00",
+      "time": "2026-11-23T20:34:00-05:00",
+      "away": "-307",
+      "home": "+247",
+      "sha256": "c470b1e2507c829f545ef7b372758debf7650077b36ec23dad16f31ba5c6ee99"
+     },
+     {
+      "id": "espn:401909314",
+      "url": "https://www.teamrankings.com/nba/matchup/pistons-magic-2026-11-24/money-line-movement",
+      "tipoff": "2026-11-25T00:00:00+00:00",
+      "cutoff": "2026-11-24T23:00:00+00:00",
+      "time": "2026-11-24T17:40:00-05:00",
+      "away": "-130",
+      "home": "+109",
+      "sha256": "dc1b6ead14074e2f6db5878b5adba0f4594efaacfbab4cb7afe2d9b30b3c5d6d"
+     },
+     {
+      "id": "espn:401909315",
+      "url": "https://www.teamrankings.com/nba/matchup/celtics-wizards-2026-11-24/money-line-movement",
+      "tipoff": "2026-11-25T01:00:00+00:00",
+      "cutoff": "2026-11-25T00:00:00+00:00",
+      "time": "2026-11-24T18:40:00-05:00",
+      "away": "-450",
+      "home": "+347",
+      "sha256": "44b13c44d810ee4df209e447008b389dc220774b33604493c3f0ff884ebf2c01"
+     },
+     {
+      "id": "espn:401909316",
+      "url": "https://www.teamrankings.com/nba/matchup/mavericks-nuggets-2026-11-24/money-line-movement",
+      "tipoff": "2026-11-25T03:00:00+00:00",
+      "cutoff": "2026-11-25T02:00:00+00:00",
+      "time": "2026-11-24T20:40:00-05:00",
+      "away": "+242",
+      "home": "-300",
+      "sha256": "e6306f1250dabef90f16478c006f18a4da7fbca193eb2ab2b7aaea6ff43173a2"
+     },
+     {
+      "id": "espn:401909317",
+      "url": "https://www.teamrankings.com/nba/matchup/heat-76ers-2026-11-25/money-line-movement",
+      "tipoff": "2026-11-25T22:00:00+00:00",
+      "cutoff": "2026-11-25T21:00:00+00:00",
+      "time": "2026-11-25T15:47:00-05:00",
+      "away": "-122",
+      "home": "+102",
+      "sha256": "dc19d7764b7bafeab810272bf3c701c6e5329b9d4baa3e47c51c876ea62a8424"
+     },
+     {
+      "id": "espn:401909318",
+      "url": "https://www.teamrankings.com/nba/matchup/bulls-hornets-2026-11-25/money-line-movement",
+      "tipoff": "2026-11-26T00:00:00+00:00",
+      "cutoff": "2026-11-25T23:00:00+00:00",
+      "time": "2026-11-25T17:47:00-05:00",
+      "away": "+145",
+      "home": "-174",
+      "sha256": "1a7ddbbd3ea602e24b1da200076760d187c1b3dcf6170c58f297b7ac92beec1e"
+     },
+     {
+      "id": "espn:401909319",
+      "url": "https://www.teamrankings.com/nba/matchup/cavaliers-knicks-2026-11-25/money-line-movement",
+      "tipoff": "2026-11-26T00:30:00+00:00",
+      "cutoff": "2026-11-25T23:30:00+00:00",
+      "time": "2026-11-25T18:17:00-05:00",
+      "away": "+151",
+      "home": "-181",
+      "sha256": "0006b14b9e223b737f6147fb8c28bdb5202bf019556b434e99c2b9639a17ea99"
+     },
+     {
+      "id": "espn:401909320",
+      "url": "https://www.teamrankings.com/nba/matchup/timberwolves-thunder-2026-11-25/money-line-movement",
+      "tipoff": "2026-11-26T00:30:00+00:00",
+      "cutoff": "2026-11-25T23:30:00+00:00",
+      "time": "2026-11-25T18:17:00-05:00",
+      "away": "+114",
+      "home": "-136",
+      "sha256": "2dcee21f9a3a5ed3753288c79d60496b09c1096ced26fdda88befdf00e838c17"
+     },
+     {
+      "id": "espn:401909321",
+      "url": "https://www.teamrankings.com/nba/matchup/clippers-grizzlies-2026-11-25/money-line-movement",
+      "tipoff": "2026-11-26T01:00:00+00:00",
+      "cutoff": "2026-11-26T00:00:00+00:00",
+      "time": "2026-11-25T18:47:00-05:00",
+      "away": "+222",
+      "home": "-274",
+      "sha256": "36d163dbef7e9099e10a6a17735647e71a7857e3ce17be7bde33bd12c697420e"
+     },
+     {
+      "id": "espn:401909322",
+      "url": "https://www.teamrankings.com/nba/matchup/nets-bucks-2026-11-25/money-line-movement",
+      "tipoff": "2026-11-26T01:00:00+00:00",
+      "cutoff": "2026-11-26T00:00:00+00:00",
+      "time": "2026-11-25T18:47:00-05:00",
+      "away": "-103",
+      "home": "-118",
+      "sha256": "561ff662e17e7eeffae90070d8655eea90cb8d9836d2fb42a6868bbfde0409bf"
+     },
+     {
+      "id": "espn:401909323",
+      "url": "https://www.teamrankings.com/nba/matchup/suns-rockets-2026-11-25/money-line-movement",
+      "tipoff": "2026-11-26T01:30:00+00:00",
+      "cutoff": "2026-11-26T00:30:00+00:00",
+      "time": "2026-11-25T19:17:00-05:00",
+      "away": "+308",
+      "home": "-392",
+      "sha256": "9964fc210829d9bf20b44aa25289f266ce49ca208f79a5f390c58c7d13d89aba"
+     },
+     {
+      "id": "espn:401909324",
+      "url": "https://www.teamrankings.com/nba/matchup/kings-warriors-2026-11-25/money-line-movement",
+      "tipoff": "2026-11-26T03:00:00+00:00",
+      "cutoff": "2026-11-26T02:00:00+00:00",
+      "time": "2026-11-25T20:47:00-05:00",
+      "away": "+269",
+      "home": "-337",
+      "sha256": "6d9f791d7dba7ee6910fba7c9cdb87a5ee4b7235894171d8f3055139e7d1d170"
+     },
+     {
+      "id": "espn:401909325",
+      "url": "https://www.teamrankings.com/nba/matchup/spurs-trail-blazers-2026-11-25/money-line-movement",
+      "tipoff": "2026-11-26T03:00:00+00:00",
+      "cutoff": "2026-11-26T02:00:00+00:00",
+      "time": "2026-11-25T20:47:00-05:00",
+      "away": "-162",
+      "home": "+136",
+      "sha256": "4eccf9c8e3d0380e2e3cb665eb2c022a9adccafbf7fafc20474ed66f52b78f24"
+     },
+     {
+      "id": "espn:401909326",
+      "url": "https://www.teamrankings.com/nba/matchup/heat-knicks-2026-11-27/money-line-movement",
+      "tipoff": "2026-11-28T00:00:00+00:00",
+      "cutoff": "2026-11-27T23:00:00+00:00",
+      "time": "2026-11-27T17:31:00-05:00",
+      "away": "+126",
+      "home": "-151",
+      "sha256": "cf26238d8681151206973220f6c03fffb430b9a2b1c18d00b59d9b0d2783f7f0"
+     },
+     {
+      "id": "espn:401909327",
+      "url": "https://www.teamrankings.com/nba/matchup/bucks-pistons-2026-11-27/money-line-movement",
+      "tipoff": "2026-11-28T00:30:00+00:00",
+      "cutoff": "2026-11-27T23:30:00+00:00",
+      "time": "2026-11-27T18:01:00-05:00",
+      "away": "+345",
+      "home": "-452",
+      "sha256": "0da9df9d50abc11cbe9f17214b46f225c949baa1810b2d5cb6458a3f400aab14"
+     },
+     {
+      "id": "espn:401909328",
+      "url": "https://www.teamrankings.com/nba/matchup/76ers-pacers-2026-11-27/money-line-movement",
+      "tipoff": "2026-11-28T00:30:00+00:00",
+      "cutoff": "2026-11-27T23:30:00+00:00",
+      "time": "2026-11-27T18:01:00-05:00",
+      "away": "-168",
+      "home": "+140",
+      "sha256": "ab89deddc15f8f74a5d8429e68968bf4d90033602d6f6029f7fb38163375aff5"
+     },
+     {
+      "id": "espn:401909329",
+      "url": "https://www.teamrankings.com/nba/matchup/nets-raptors-2026-11-27/money-line-movement",
+      "tipoff": "2026-11-28T00:30:00+00:00",
+      "cutoff": "2026-11-27T23:30:00+00:00",
+      "time": "2026-11-27T18:01:00-05:00",
+      "away": "+288",
+      "home": "-368",
+      "sha256": "2c77d237092749e06edee83bfcfa5d9d5c9354edfc646895d7641b0576b62830"
+     },
+     {
+      "id": "espn:401909330",
+      "url": "https://www.teamrankings.com/nba/matchup/hawks-celtics-2026-11-27/money-line-movement",
+      "tipoff": "2026-11-28T01:00:00+00:00",
+      "cutoff": "2026-11-28T00:00:00+00:00",
+      "time": "2026-11-27T18:32:00-05:00",
+      "away": "+295",
+      "home": "-372",
+      "sha256": "90feaeacdd8fd14d07d05a6bd518896aff436da0f8cce1c93762b65d0bc2bf8a"
+     },
+     {
+      "id": "espn:401909331",
+      "url": "https://www.teamrankings.com/nba/matchup/grizzlies-timberwolves-2026-11-27/money-line-movement",
+      "tipoff": "2026-11-28T01:30:00+00:00",
+      "cutoff": "2026-11-28T00:30:00+00:00",
+      "time": "2026-11-27T19:01:00-05:00",
+      "away": "+129",
+      "home": "-155",
+      "sha256": "ad1c951f71db52949aef7f5e4ce455f41004beaf10b75a0f933c90e4ab8786b3"
+     },
+     {
+      "id": "espn:401909332",
+      "url": "https://www.teamrankings.com/nba/matchup/mavericks-suns-2026-11-27/money-line-movement",
+      "tipoff": "2026-11-28T02:00:00+00:00",
+      "cutoff": "2026-11-28T01:00:00+00:00",
+      "time": "2026-11-27T19:31:00-05:00",
+      "away": "+140",
+      "home": "-168",
+      "sha256": "1c629355b2200909f82f4ca6efaef47920f790a3ff5bb4b105ab85d481eb987e"
+     },
+     {
+      "id": "espn:401909333",
+      "url": "https://www.teamrankings.com/nba/matchup/lakers-spurs-2026-11-27/money-line-movement",
+      "tipoff": "2026-11-28T02:30:00+00:00",
+      "cutoff": "2026-11-28T01:30:00+00:00",
+      "time": "2026-11-27T20:02:00-05:00",
+      "away": "+183",
+      "home": "-223",
+      "sha256": "19d51d2f31c14e947bf79c7781c457b6f44870e4ce19f9005141691181ecc360"
+     },
+     {
+      "id": "espn:401909334",
+      "url": "https://www.teamrankings.com/nba/matchup/nuggets-jazz-2026-11-27/money-line-movement",
+      "tipoff": "2026-11-28T02:30:00+00:00",
+      "cutoff": "2026-11-28T01:30:00+00:00",
+      "time": "2026-11-27T20:02:00-05:00",
+      "away": "-405",
+      "home": "+317",
+      "sha256": "1b323813c09d179df45b3dd560691a517bbe5f9c05699012fb7ae19316076470"
+     },
+     {
+      "id": "espn:401909335",
+      "url": "https://www.teamrankings.com/nba/matchup/pelicans-clippers-2026-11-27/money-line-movement",
+      "tipoff": "2026-11-28T02:30:00+00:00",
+      "cutoff": "2026-11-28T01:30:00+00:00",
+      "time": "2026-11-27T20:01:00-05:00",
+      "away": "+117",
+      "home": "-139",
+      "sha256": "0b493430926419c5530c555cb1e59957c849d4332bb59ee52bd99e6e4136ffc9"
+     },
+     {
+      "id": "espn:401909336",
+      "url": "https://www.teamrankings.com/nba/matchup/warriors-trail-blazers-2026-11-27/money-line-movement",
+      "tipoff": "2026-11-28T02:30:00+00:00",
+      "cutoff": "2026-11-28T01:30:00+00:00",
+      "time": "2026-11-27T20:02:00-05:00",
+      "away": "+264",
+      "home": "-333",
+      "sha256": "dd1f98c086c78530ab42a154e33fbe363eef06bc086cd3e5e6e3aac0d4219d22"
+     },
+     {
+      "id": "espn:401910046",
+      "url": "https://www.teamrankings.com/nba/matchup/magic-wizards-2026-11-28/money-line-movement",
+      "tipoff": "2026-11-28T22:00:00+00:00",
+      "cutoff": "2026-11-28T21:00:00+00:00",
+      "time": "2026-11-28T15:39:00-05:00",
+      "away": "-196",
+      "home": "+163",
+      "sha256": "d2094d4073431c8850c6840509f8b7151130697c7371c784ff8ba7404ad5bc56"
+     },
+     {
+      "id": "espn:401910047",
+      "url": "https://www.teamrankings.com/nba/matchup/nets-hornets-2026-11-28/money-line-movement",
+      "tipoff": "2026-11-28T23:00:00+00:00",
+      "cutoff": "2026-11-28T22:00:00+00:00",
+      "time": "2026-11-28T15:39:00-05:00",
+      "away": "+219",
+      "home": "-270",
+      "sha256": "de41191a5dd5d8f45fd43403b66ea6996ed59c3bb8fd553866332844f8d5b03e"
+     },
+     {
+      "id": "espn:401910048",
+      "url": "https://www.teamrankings.com/nba/matchup/pacers-bulls-2026-11-28/money-line-movement",
+      "tipoff": "2026-11-29T01:00:00+00:00",
+      "cutoff": "2026-11-29T00:00:00+00:00",
+      "time": "2026-11-28T18:40:00-05:00",
+      "away": "-133",
+      "home": "+112",
+      "sha256": "7fb6e23fa6b6f85bd7eb32babea8a3ad22b6bc09782e2e24b52e8eef9e8eb9e0"
+     },
+     {
+      "id": "espn:401910049",
+      "url": "https://www.teamrankings.com/nba/matchup/thunder-bucks-2026-11-28/money-line-movement",
+      "tipoff": "2026-11-29T01:00:00+00:00",
+      "cutoff": "2026-11-29T00:00:00+00:00",
+      "time": "2026-11-28T18:40:00-05:00",
+      "away": "-709",
+      "home": "+507",
+      "sha256": "8d8b44b9d0a9b8e98933e958933609214eaf67fccbdbde67f88099cc9acbc41b"
+     },
+     {
+      "id": "espn:401910050",
+      "url": "https://www.teamrankings.com/nba/matchup/76ers-rockets-2026-11-28/money-line-movement",
+      "tipoff": "2026-11-29T01:30:00+00:00",
+      "cutoff": "2026-11-29T00:30:00+00:00",
+      "time": "2026-11-28T17:40:00-05:00",
+      "away": "+473",
+      "home": "-658",
+      "sha256": "351aa3cb5992e17d21ecdffe86370455db1242b6190dff8e3fef83c8af63aef8"
+     },
+     {
+      "id": "espn:401910054",
+      "url": "https://www.teamrankings.com/nba/matchup/heat-cavaliers-2026-11-29/money-line-movement",
+      "tipoff": "2026-11-29T20:30:00+00:00",
+      "cutoff": "2026-11-29T19:30:00+00:00",
+      "time": "2026-11-29T14:14:00-05:00",
+      "away": "-104",
+      "home": "-114",
+      "sha256": "1556b755496a818316b36e8639192e59dbc42a88fa9ec19a87c811ae65cbeb6a"
+     },
+     {
+      "id": "espn:401910051",
+      "url": "https://www.teamrankings.com/nba/matchup/lakers-grizzlies-2026-11-29/money-line-movement",
+      "tipoff": "2026-11-29T21:00:00+00:00",
+      "cutoff": "2026-11-29T20:00:00+00:00",
+      "time": "2026-11-29T14:14:00-05:00",
+      "away": "-201",
+      "home": "+167",
+      "sha256": "4fe12150539deba801663ac8e241fcd5a1cdd04b323088bc92afd4319ba8f67d"
+     },
+     {
+      "id": "espn:401910052",
+      "url": "https://www.teamrankings.com/nba/matchup/celtics-spurs-2026-11-29/money-line-movement",
+      "tipoff": "2026-11-29T21:00:00+00:00",
+      "cutoff": "2026-11-29T20:00:00+00:00",
+      "time": "2026-11-29T14:45:00-05:00",
+      "away": "+145",
+      "home": "-173",
+      "sha256": "8cee08eb04f5efd5de16a2c08a89b2d28d4c2936bcc15586e53975ba5d38fe37"
+     },
+     {
+      "id": "espn:401910053",
+      "url": "https://www.teamrankings.com/nba/matchup/suns-jazz-2026-11-29/money-line-movement",
+      "tipoff": "2026-11-29T22:00:00+00:00",
+      "cutoff": "2026-11-29T21:00:00+00:00",
+      "time": "2026-11-29T15:15:00-05:00",
+      "away": "-188",
+      "home": "+157",
+      "sha256": "00cbbf70ab3755fd3e71381d29ac37c5c3c26e2c6088daac49fcbed605159081"
+     },
+     {
+      "id": "espn:401910055",
+      "url": "https://www.teamrankings.com/nba/matchup/magic-pistons-2026-11-29/money-line-movement",
+      "tipoff": "2026-11-29T23:00:00+00:00",
+      "cutoff": "2026-11-29T22:00:00+00:00",
+      "time": "2026-11-29T16:45:00-05:00",
+      "away": "+146",
+      "home": "-175",
+      "sha256": "fad122930e1d33c34d08fcf055060f8eb366556c2a3212a69b7fc22fa139eaa8"
+     },
+     {
+      "id": "espn:401910056",
+      "url": "https://www.teamrankings.com/nba/matchup/hawks-knicks-2026-11-29/money-line-movement",
+      "tipoff": "2026-11-29T23:00:00+00:00",
+      "cutoff": "2026-11-29T22:00:00+00:00",
+      "time": "2026-11-29T16:46:00-05:00",
+      "away": "+180",
+      "home": "-218",
+      "sha256": "e6f32901b5c3464e915e6f97cb80e744c54785dc7c64756b32635014922a70a5"
+     },
+     {
+      "id": "espn:401910057",
+      "url": "https://www.teamrankings.com/nba/matchup/nuggets-raptors-2026-11-29/money-line-movement",
+      "tipoff": "2026-11-29T23:00:00+00:00",
+      "cutoff": "2026-11-29T22:00:00+00:00",
+      "time": "2026-11-29T16:45:00-05:00",
+      "away": "-143",
+      "home": "+120",
+      "sha256": "f79414a04e22056c64787a2968d107b76c94265d5ad4b5717a5c348c39edf19c"
+     },
+     {
+      "id": "espn:401910058",
+      "url": "https://www.teamrankings.com/nba/matchup/pelicans-trail-blazers-2026-11-29/money-line-movement",
+      "tipoff": "2026-11-29T23:00:00+00:00",
+      "cutoff": "2026-11-29T22:00:00+00:00",
+      "time": "2026-11-29T16:45:00-05:00",
+      "away": "+414",
+      "home": "-559",
+      "sha256": "15013f146c7fac11e790308a1b2dbadc81e2e2b6a5becbc634beaa414e9b05cc"
+     },
+     {
+      "id": "espn:401910059",
+      "url": "https://www.teamrankings.com/nba/matchup/clippers-warriors-2026-11-29/money-line-movement",
+      "tipoff": "2026-11-30T01:30:00+00:00",
+      "cutoff": "2026-11-30T00:30:00+00:00",
+      "time": "2026-11-29T19:16:00-05:00",
+      "away": "+127",
+      "home": "-152",
+      "sha256": "2e22340739010c67afe0c040e98ff42dabeddb9e344c4fe75313b77f7ad092ea"
+     },
+     {
+      "id": "espn:401910060",
+      "url": "https://www.teamrankings.com/nba/matchup/timberwolves-kings-2026-11-29/money-line-movement",
+      "tipoff": "2026-11-30T02:00:00+00:00",
+      "cutoff": "2026-11-30T01:00:00+00:00",
+      "time": "2026-11-29T19:46:00-05:00",
+      "away": "-395",
+      "home": "+311",
+      "sha256": "6d3de07b42f8de096edfc0e9095b95a4357cc3a2a212708bd815a9f3d560b974"
+     },
+     {
+      "id": "espn:401910061",
+      "url": "https://www.teamrankings.com/nba/matchup/wizards-hornets-2026-11-30/money-line-movement",
+      "tipoff": "2026-12-01T00:00:00+00:00",
+      "cutoff": "2026-11-30T23:00:00+00:00",
+      "time": "2026-11-30T17:51:00-05:00",
+      "away": "+136",
+      "home": "-162",
+      "sha256": "4457e78d853badeccf60df7f5cdcf072fe469fa6ab7dc6ec04e18235d903df1c"
+     },
+     {
+      "id": "espn:401910062",
+      "url": "https://www.teamrankings.com/nba/matchup/nuggets-pistons-2026-11-30/money-line-movement",
+      "tipoff": "2026-12-01T00:00:00+00:00",
+      "cutoff": "2026-11-30T23:00:00+00:00",
+      "time": "2026-11-30T17:51:00-05:00",
+      "away": "+146",
+      "home": "-174",
+      "sha256": "b6b6d34d3fc3dc4890671fbe163de175b870ef04807ccd34d9cb3509db562565"
+     },
+     {
+      "id": "espn:401910063",
+      "url": "https://www.teamrankings.com/nba/matchup/thunder-nets-2026-11-30/money-line-movement",
+      "tipoff": "2026-12-01T00:30:00+00:00",
+      "cutoff": "2026-11-30T23:30:00+00:00",
+      "time": "2026-11-30T18:21:00-05:00",
+      "away": "-336",
+      "home": "+266",
+      "sha256": "eef8f64c1f17f10b1621cf795359de4083debbdce186a79aecf0b45f7013f607"
+     },
+     {
+      "id": "espn:401910064",
+      "url": "https://www.teamrankings.com/nba/matchup/lakers-rockets-2026-11-30/money-line-movement",
+      "tipoff": "2026-12-01T00:30:00+00:00",
+      "cutoff": "2026-11-30T23:30:00+00:00",
+      "time": "2026-11-30T18:21:00-05:00",
+      "away": "+170",
+      "home": "-204",
+      "sha256": "6e8e7d9fe73fe97fe646e4b9427a6f52fb0f35982861aa7f8a18f691ed722f57"
+     },
+     {
+      "id": "espn:401910065",
+      "url": "https://www.teamrankings.com/nba/matchup/celtics-mavericks-2026-11-30/money-line-movement",
+      "tipoff": "2026-12-01T01:00:00+00:00",
+      "cutoff": "2026-12-01T00:00:00+00:00",
+      "time": "2026-11-30T18:51:00-05:00",
+      "away": "-142",
+      "home": "+119",
+      "sha256": "dabb801220174a5f77bf43a3ba655999ad6a10ae30a72a46ef067cd6441f4a59"
+     },
+     {
+      "id": "espn:401910066",
+      "url": "https://www.teamrankings.com/nba/matchup/spurs-bucks-2026-11-30/money-line-movement",
+      "tipoff": "2026-12-01T01:00:00+00:00",
+      "cutoff": "2026-12-01T00:00:00+00:00",
+      "time": "2026-11-30T18:51:00-05:00",
+      "away": "-364",
+      "home": "+287",
+      "sha256": "aa24196bf5e98ea361fb429c3839803c3b4125a6a3835edb568eaf9f06cea510"
+     },
+     {
+      "id": "espn:401910067",
+      "url": "https://www.teamrankings.com/nba/matchup/pelicans-kings-2026-11-30/money-line-movement",
+      "tipoff": "2026-12-01T03:00:00+00:00",
+      "cutoff": "2026-12-01T02:00:00+00:00",
+      "time": "2026-11-30T20:52:00-05:00",
+      "away": "-125",
+      "home": "+105",
+      "sha256": "cb5111d96522a852c5fe341c0f5383cf8406b342ebaec2f500e5bfa4c461c9af"
+     },
+     {
+      "id": "espn:401910068",
+      "url": "https://www.teamrankings.com/nba/matchup/pacers-cavaliers-2026-12-01/money-line-movement",
+      "tipoff": "2026-12-02T00:00:00+00:00",
+      "cutoff": "2026-12-01T23:00:00+00:00",
+      "time": "2026-12-01T17:57:00-05:00",
+      "away": "+112",
+      "home": "-133",
+      "sha256": "7a55b9825a03c7f48a67f4a4cb850878d001703b0ba587b80fa5701714dc4816"
+     },
+     {
+      "id": "espn:401910069",
+      "url": "https://www.teamrankings.com/nba/matchup/grizzlies-76ers-2026-12-01/money-line-movement",
+      "tipoff": "2026-12-02T00:00:00+00:00",
+      "cutoff": "2026-12-01T23:00:00+00:00",
+      "time": "2026-12-01T17:57:00-05:00",
+      "away": "+145",
+      "home": "-174",
+      "sha256": "69f421b504c7e68d7bc756b74580b812935eb8b7e73296872419b2c2bb92e9ad"
+     },
+     {
+      "id": "espn:401910070",
+      "url": "https://www.teamrankings.com/nba/matchup/hawks-heat-2026-12-01/money-line-movement",
+      "tipoff": "2026-12-02T00:30:00+00:00",
+      "cutoff": "2026-12-01T23:30:00+00:00",
+      "time": "2026-12-01T18:27:00-05:00",
+      "away": "+126",
+      "home": "-150",
+      "sha256": "2b46dc9e43d81d1ba2f5c112ae81172606dfe5e38fa7804894a56d43e969fc2b"
+     },
+     {
+      "id": "espn:401910071",
+      "url": "https://www.teamrankings.com/nba/matchup/knicks-bulls-2026-12-01/money-line-movement",
+      "tipoff": "2026-12-02T01:00:00+00:00",
+      "cutoff": "2026-12-02T00:00:00+00:00",
+      "time": "2026-12-01T18:57:00-05:00",
+      "away": "-323",
+      "home": "+257",
+      "sha256": "4710952679bd9ce1f1fe4b19fa89431c1efa308666e212198a5050b092d8486a"
+     },
+     {
+      "id": "espn:401910072",
+      "url": "https://www.teamrankings.com/nba/matchup/raptors-rockets-2026-12-01/money-line-movement",
+      "tipoff": "2026-12-02T01:30:00+00:00",
+      "cutoff": "2026-12-02T00:30:00+00:00",
+      "time": "2026-12-01T19:27:00-05:00",
+      "away": "+180",
+      "home": "-218",
+      "sha256": "5cc5534dbce8644195ecb3b187eec739f98a090b49898a08a7ecd9b5d4a6bbea"
+     },
+     {
+      "id": "espn:401910073",
+      "url": "https://www.teamrankings.com/nba/matchup/clippers-suns-2026-12-01/money-line-movement",
+      "tipoff": "2026-12-02T02:00:00+00:00",
+      "cutoff": "2026-12-02T01:00:00+00:00",
+      "time": "2026-12-01T19:57:00-05:00",
+      "away": "+203",
+      "home": "-249",
+      "sha256": "4b27dd789b98e875a58b1bfc937c83eb7d4990a8e17cce260984f525fceb9f89"
+     },
+     {
+      "id": "espn:401910075",
+      "url": "https://www.teamrankings.com/nba/matchup/jazz-warriors-2026-12-01/money-line-movement",
+      "tipoff": "2026-12-02T03:00:00+00:00",
+      "cutoff": "2026-12-02T02:00:00+00:00",
+      "time": "2026-12-01T20:57:00-05:00",
+      "away": "+159",
+      "home": "-192",
+      "sha256": "fe37d3e4d17a6339f2e6f1657fc5f0e072dc642051fcc790c9ea49776c161735"
+     },
+     {
+      "id": "espn:401910074",
+      "url": "https://www.teamrankings.com/nba/matchup/timberwolves-trail-blazers-2026-12-01/money-line-movement",
+      "tipoff": "2026-12-02T04:00:00+00:00",
+      "cutoff": "2026-12-02T03:00:00+00:00",
+      "time": "2026-12-01T21:57:00-05:00",
+      "away": "+146",
+      "home": "-174",
+      "sha256": "fb899bfb8ae9eafd8f20a311c20aeb12067466ca8c289ebcf944aa15d207779d"
+     },
+     {
+      "id": "espn:401910076",
+      "url": "https://www.teamrankings.com/nba/matchup/grizzlies-pistons-2026-12-02/money-line-movement",
+      "tipoff": "2026-12-03T00:00:00+00:00",
+      "cutoff": "2026-12-02T23:00:00+00:00",
+      "time": "2026-12-02T17:34:00-05:00",
+      "away": "+133",
+      "home": "-157",
+      "sha256": "4e882cb52b4804ee68ab260913e97134955a5a7e97ac472727d9265b75589a61"
+     },
+     {
+      "id": "espn:401910077",
+      "url": "https://www.teamrankings.com/nba/matchup/nuggets-76ers-2026-12-02/money-line-movement",
+      "tipoff": "2026-12-03T00:00:00+00:00",
+      "cutoff": "2026-12-02T23:00:00+00:00",
+      "time": "2026-12-02T17:34:00-05:00",
+      "away": "-292",
+      "home": "+236",
+      "sha256": "a9a826c4ba93ed5d46ed69079675b15011c0c68bb3003d986e7dc8224e6330a4"
+     },
+     {
+      "id": "espn:401910078",
+      "url": "https://www.teamrankings.com/nba/matchup/hornets-celtics-2026-12-02/money-line-movement",
+      "tipoff": "2026-12-03T00:30:00+00:00",
+      "cutoff": "2026-12-02T23:30:00+00:00",
+      "time": "2026-12-02T18:05:00-05:00",
+      "away": "+438",
+      "home": "-595",
+      "sha256": "9be1466b96ae45075742ef8f6669da3b094b2e7fbf4d4a9a489426794641747d"
+     },
+     {
+      "id": "espn:401910079",
+      "url": "https://www.teamrankings.com/nba/matchup/magic-mavericks-2026-12-02/money-line-movement",
+      "tipoff": "2026-12-03T01:00:00+00:00",
+      "cutoff": "2026-12-03T00:00:00+00:00",
+      "time": "2026-12-02T18:35:00-05:00",
+      "away": "-104",
+      "home": "-113",
+      "sha256": "02c43118a30b4049b2e2bd7d3a9ae2aefb2d6c0b7d580923f643d45602b35901"
+     },
+     {
+      "id": "espn:401910080",
+      "url": "https://www.teamrankings.com/nba/matchup/knicks-bucks-2026-12-02/money-line-movement",
+      "tipoff": "2026-12-03T01:00:00+00:00",
+      "cutoff": "2026-12-03T00:00:00+00:00",
+      "time": "2026-12-02T18:35:00-05:00",
+      "away": "-308",
+      "home": "+251",
+      "sha256": "bd7a49e6b417df585b8a31dca748b5615da0c75a9d882825fbbaeedbeac7b746"
+     },
+     {
+      "id": "espn:401910081",
+      "url": "https://www.teamrankings.com/nba/matchup/lakers-pelicans-2026-12-02/money-line-movement",
+      "tipoff": "2026-12-03T01:00:00+00:00",
+      "cutoff": "2026-12-03T00:00:00+00:00",
+      "time": "2026-12-02T18:34:00-05:00",
+      "away": "-347",
+      "home": "+275",
+      "sha256": "0ac1d3bac4d552cf8b093d900bd6d152eb17e3ad8973acbfe36151763d64264c"
+     },
+     {
+      "id": "espn:401910082",
+      "url": "https://www.teamrankings.com/nba/matchup/nets-thunder-2026-12-02/money-line-movement",
+      "tipoff": "2026-12-03T01:00:00+00:00",
+      "cutoff": "2026-12-03T00:00:00+00:00",
+      "time": "2026-12-02T17:34:00-05:00",
+      "away": "+414",
+      "home": "-546",
+      "sha256": "c9810c9f72742fa88df75bec7a687542a49a09c58b0943f367c4b7c1cbd1a4d4"
+     },
+     {
+      "id": "espn:401910085",
+      "url": "https://www.teamrankings.com/nba/matchup/pacers-hawks-2026-12-02/money-line-movement",
+      "tipoff": "2026-12-03T01:00:00+00:00",
+      "cutoff": "2026-12-03T00:00:00+00:00",
+      "time": "2026-12-02T18:05:00-05:00",
+      "away": "+197",
+      "home": "-239",
+      "sha256": "dfccb423b38e3ee095adffab35e01df3d96172a0159b279585e87379a3d09861"
+     },
+     {
+      "id": "espn:401910088",
+      "url": "https://www.teamrankings.com/nba/matchup/raptors-spurs-2026-12-02/money-line-movement",
+      "tipoff": "2026-12-03T01:00:00+00:00",
+      "cutoff": "2026-12-03T00:00:00+00:00",
+      "time": "2026-12-02T18:35:00-05:00",
+      "away": "+580",
+      "home": "-840",
+      "sha256": "d622c70f4c40e1d3f0929f82a7f3311d2365ac76769747618773b7529bee2de5"
+     },
+     {
+      "id": "espn:401910083",
+      "url": "https://www.teamrankings.com/nba/matchup/kings-suns-2026-12-02/money-line-movement",
+      "tipoff": "2026-12-03T02:00:00+00:00",
+      "cutoff": "2026-12-03T01:00:00+00:00",
+      "time": "2026-12-02T19:36:00-05:00",
+      "away": "+274",
+      "home": "-344",
+      "sha256": "bb4fa57c9effac098a452c563973f90effc7c582937194c977678e2ddee56974"
+     },
+     {
+      "id": "espn:401910084",
+      "url": "https://www.teamrankings.com/nba/matchup/timberwolves-clippers-2026-12-02/money-line-movement",
+      "tipoff": "2026-12-03T03:30:00+00:00",
+      "cutoff": "2026-12-03T02:30:00+00:00",
+      "time": "2026-12-02T21:06:00-05:00",
+      "away": "-185",
+      "home": "+156",
+      "sha256": "d4d0a3b99b76ba21a34d43a803fbb8d542ab685f7b160b5927e301fd12a80a7c"
+     },
+     {
+      "id": "espn:401910086",
+      "url": "https://www.teamrankings.com/nba/matchup/wizards-heat-2026-12-03/money-line-movement",
+      "tipoff": "2026-12-04T00:30:00+00:00",
+      "cutoff": "2026-12-03T23:30:00+00:00",
+      "time": "2026-12-03T18:13:00-05:00",
+      "away": "+342",
+      "home": "-442",
+      "sha256": "19e01e0395d0155a3b6a49e9871ceda0e56f61fcf1844b13ff09c0765788c785"
+     },
+     {
+      "id": "espn:401910087",
+      "url": "https://www.teamrankings.com/nba/matchup/cavaliers-bulls-2026-12-03/money-line-movement",
+      "tipoff": "2026-12-04T01:00:00+00:00",
+      "cutoff": "2026-12-04T00:00:00+00:00",
+      "time": "2026-12-03T18:43:00-05:00",
+      "away": "-176",
+      "home": "+146",
+      "sha256": "f25f65ca6e2622431c60a7da98a25838dd7ed514b3784644ea0e4d0676f1aa51"
+     },
+     {
+      "id": "espn:401910089",
+      "url": "https://www.teamrankings.com/nba/matchup/jazz-trail-blazers-2026-12-03/money-line-movement",
+      "tipoff": "2026-12-04T03:00:00+00:00",
+      "cutoff": "2026-12-04T02:00:00+00:00",
+      "time": "2026-12-03T20:44:00-05:00",
+      "away": "+325",
+      "home": "-422",
+      "sha256": "1555c21fce3f4fe5c4d8b490af6a02135955eb479c5124c7533210b58b8af41e"
+     }
+    ],
+    "protocol": "2012\u201315 season starts warm up expanding forecasts. Five seeds per expanding fit, two epochs, identical market-smoothed statistics protocol. Subsequent eight seasons supply out-of-sample predictions for calibration fitting. Early/middle/late use mean home and away prior regular-season games <27, 27 to <54, >=54. Optimize Brier for temperature then bounded analytical market weight. NN columns use stats only unless marked reports. Missing quotes fall back to phase-calibrated forecast for phase blends, globally calibrated forecast for global blend. Market benchmark only on priced rows. The fixed 30% blend is a sensitivity control."
    }
   }
  }
