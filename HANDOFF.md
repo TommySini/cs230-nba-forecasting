@@ -2,6 +2,8 @@
 
 ## Current work as of December 4, 2026
 
+The selected 320-update head refitted on 363 TRAIN + DEV games scored 0.2080 on the 86 eligible TEST games, versus 0.1793 for historical boosting. Per-game probabilities and the date-bootstrap comparisons are in the consolidated scorecard and result record.
+
 The 24-model expanded DEV comparison is at the top of the consolidated scorecard. On 86 scorable games the combined 6 → 4 head with zero dropout and AdamW weight decay 0.01 ranked first (0.2094, 320 updates). The best statistics-only head used 8 → 4 and 10% dropout (0.2191). Historical boosting scored 0.2268. All configurations used the same 277 TRAIN games and 30% target smoothing.
 
 The 2026–27 evaluation adds 30 DEV and 29 TEST games to the existing assignments. The published 30% smoothing model and historical booster scored 27 and 26 respectively after the five-prior-game requirement. Fresh TEST Brier was 0.2038 versus 0.1807 for boosting, a paired difference of +0.0231 (95% game-date bootstrap interval −0.0438 to +0.1257). The scorecard now includes expanded DEV and TEST, Cleveland subgroups and the individual new-game forecasts. Membership was locked in commit 004dfc1 before scoring.
