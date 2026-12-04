@@ -96686,6 +96686,129 @@
      ]
     ]
    }
+  },
+  "halfseason_dev": {
+   "build": "cs230-mixed-heads-fit:fe34931a-b26f-445b-9abe-90a2a7f76bdc",
+   "protocol": "2023\u201324 season plus 2024\u201325 through 2025-01-15. Five-seed ensemble fit through 2022\u201323. Frozen writer, 64/16 statistics hidden widths, 128 report components, 33 updates at 0.001. Identical full training cutoff for boosting. Fixed historical boosting hyperparameters. Pre-2023 rolling forecasts fit the three temperatures.",
+   "temperature": [
+    1.4113657634076566,
+    1.1070212183639483,
+    1.0752711997774242
+   ],
+   "columns": [
+    "cohort",
+    "n",
+    "statistics",
+    "statistics_reports",
+    "boosting"
+   ],
+   "primary": [
+    [
+     "All DEV",
+     1794,
+     0.20971202760192525,
+     0.20956337540657907,
+     0.21236137514757827
+    ],
+    [
+     "DEV with reports",
+     105,
+     0.19434290929550463,
+     0.19180308035787622,
+     0.19542058179239408
+    ],
+    [
+     "2023\u201324 with reports",
+     86,
+     0.20115188120347516,
+     0.19970705345654186,
+     0.20185567174399036
+    ],
+    [
+     "2024\u201325 through Jan. 15 with reports",
+     19,
+     0.16352335223837497,
+     0.15602720212181057,
+     0.1662933325378004
+    ],
+    [
+     "Writer-unseen DEV with reports",
+     68,
+     0.1635862328849767,
+     0.15979369918436861,
+     0.16448422861653472
+    ]
+   ],
+   "ablations": [
+    [
+     "Raw \u00b7 All DEV",
+     1794,
+     0.21618511444620264,
+     0.2159631389859459,
+     0.22120378135139943
+    ],
+    [
+     "Raw \u00b7 DEV with reports",
+     105,
+     0.19372374167749698,
+     0.18993113238511036,
+     0.19974619789225642
+    ],
+    [
+     "Phase temperature \u00b7 All DEV",
+     1794,
+     0.21694071715423732,
+     0.2167503909193746,
+     0.22120378135139943
+    ],
+    [
+     "Phase temperature \u00b7 DEV with reports",
+     105,
+     0.1986286784088062,
+     0.19537681873886575,
+     0.19974619789225642
+    ],
+    [
+     "Phase temperature + 30% market \u00b7 All DEV",
+     1794,
+     0.20971202760192525,
+     0.20956337540657907,
+     0.21236137514757827
+    ],
+    [
+     "Phase temperature + 30% market \u00b7 DEV with reports",
+     105,
+     0.19434290929550463,
+     0.19180308035787622,
+     0.19542058179239408
+    ]
+   ],
+   "priced_columns": [
+    "cohort",
+    "n",
+    "statistics",
+    "statistics_reports",
+    "boosting",
+    "market"
+   ],
+   "priced_market": [
+    [
+     "All DEV",
+     1789,
+     0.20976771715411963,
+     0.20964480031352492,
+     0.21234797265942065,
+     0.2014162750366806
+    ],
+    [
+     "DEV with reports",
+     104,
+     0.19432275647517638,
+     0.19220835043840795,
+     0.19430275766129473,
+     0.19332897829488008
+    ]
+   ]
   }
  }
 }
