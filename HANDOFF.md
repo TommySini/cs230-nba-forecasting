@@ -2,6 +2,8 @@
 
 ## Current work as of December 4, 2026
 
+The one-setting-at-a-time report adapter comparison selected 128 components (paired DEV Brier 0.19269, 46/62 winners). Details and forecasts are in report_conditioned_network.adapter_variations.
+
 On the 62 DEV games with paired reports the epoch-2 statistics ensemble scored 0.19569, a fresh adapter scored 0.19445 at update 145, and boosting scored 0.19836. The scorecard includes this matched comparison.
 
 The current TRAIN/DEV scorecard covers statistics pretraining and temperature scaling. Epoch 2 of 16 had the lowest all-DEV Brier (0.20929), versus historical boosting at 0.21036. Separately, fitting T=1.520 on 2024–25 softened the original epoch-16 forecasts and improved 2025–26 Brier from 0.22018 to 0.21871. The existing report adapter still uses the epoch-16 backbone. See the statistics_diagnostics field of results/report_forecasts.json.

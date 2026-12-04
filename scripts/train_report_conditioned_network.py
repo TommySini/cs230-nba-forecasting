@@ -72,23 +72,31 @@ def statistics_curve(inputs, dev_labels):
     }
 
 
-def fine_tune_reports(model, stats, reports, target, learning_rate):
+def fine_tune_reports(model, stats, reports, target, learning_rate, anchor_penalty=0.0):
     model.statistics.requires_grad_(False)
     model.output.requires_grad_(False)
     model.eval()  # Keep dropout in the frozen statistics network disabled.
     optimizer = torch.optim.AdamW(
         model.condition.parameters(), lr=learning_rate, weight_decay=0.01
     )
+    baseline = model(stats).detach() if anchor_penalty else None
     while True:
         optimizer.zero_grad()
-        (model(stats, reports) - target).square().mean().backward()
+        forecast = model(stats, reports)
+        loss = (forecast - target).square().mean()
+        if baseline is not None:
+            loss = loss + anchor_penalty * (forecast - baseline).square().mean()
+        loss.backward()
         optimizer.step()
         yield model
 
 
 def train(
-    inputs, dev_labels, checkpoint_path, pretrained_checkpoint=None, dev_only=False, epochs=16
+    inputs, dev_labels, checkpoint_path, pretrained_checkpoint=None, dev_only=False, epochs=16,
+    *, smoothing=0.3, report_components=252, anchor_penalty=0.0
 ):
+    if not 0 <= smoothing <= 1 or not 1 <= report_components <= 252 or not anchor_penalty >= 0:
+        raise ValueError("Invalid adapter training settings")
     ss = StandardScaler().fit(inputs["train_x"])
     pca = PCA(n_components=252, svd_solver="full").fit(inputs["train_v"].astype(float))
     rs = StandardScaler().fit(pca.transform(inputs["train_v"].astype(float)))
@@ -102,10 +110,11 @@ def train(
             rs.transform(pca.transform(inputs[k + "_v"].astype(float))),
             dtype=torch.float32,
         )
+        v[k][:, report_components:] = 0
         mask[k] = inputs[k + "_mask"]
     y = torch.from_numpy(inputs["train_y"])
     paired = x["train"][mask["train"]]
-    target = 0.7 * y[mask["train"]] + 0.3 * torch.from_numpy(inputs["train_prior"])
+    target = (1 - smoothing) * y[mask["train"]] + smoothing * torch.from_numpy(inputs["train_prior"])
     originals = []
     saved = None
     if pretrained_checkpoint is not None:
@@ -135,7 +144,7 @@ def train(
     for rate in (0.0001, 0.001):
         models = copy.deepcopy(originals)
         updates = [
-            fine_tune_reports(m, paired, v["train"], target, rate) for m in models
+            fine_tune_reports(m, paired, v["train"], target, rate, anchor_penalty) for m in models
         ]
         curve = []
         while True:
@@ -178,6 +187,9 @@ def train(
             "pretrained": [m.state_dict() for m in originals],
             "fine_tuned": [m.state_dict() for m in winner],
             "seeds": list(range(230, 235)),
+            "report_components": report_components,
+            "smoothing": smoothing,
+            "anchor_penalty": anchor_penalty,
             "updates": selected,
             "learning_rate": selected_rate,
         },
@@ -300,6 +312,9 @@ if __name__ == "__main__":
         type=Path,
         help="Reuse the original statistics ensemble",
     )
+    fit.add_argument("--smoothing", type=float, default=0.3)
+    fit.add_argument("--report-components", type=int, choices=range(1, 253), default=252)
+    fit.add_argument("--anchor-penalty", type=float, default=0.0)
     fit.add_argument("--epochs", type=int, choices=range(1, 17), default=16)
     fit.add_argument("--dev-only", action="store_true")
     args = parser.parse_args()
@@ -312,6 +327,8 @@ if __name__ == "__main__":
             result = statistics_curve(data, dev_labels)
         else:
             result = train(
-                data, dev_labels, args.checkpoint, args.pretrained_checkpoint, args.dev_only, args.epochs
+                data, dev_labels, args.checkpoint, args.pretrained_checkpoint, args.dev_only, args.epochs,
+                smoothing=args.smoothing, report_components=args.report_components,
+                anchor_penalty=args.anchor_penalty,
             )
     args.output.write_text(json.dumps(result, allow_nan=False))
