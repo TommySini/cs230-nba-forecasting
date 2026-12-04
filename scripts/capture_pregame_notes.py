@@ -1,10 +1,12 @@
 """Stage official full-game PDFs for a prospective holdout before the prediction cutoff."""
 import argparse
+import csv
 from datetime import date, datetime, timedelta, timezone
 from collections import Counter
 from contextlib import contextmanager
 import fcntl
 import hashlib
+import html
 import io
 import json
 import os
@@ -20,6 +22,35 @@ from collect_notes_v2 import CONFIG_PATH, header_checks
 from collect_pilot import ABBR, ET, ROOT, iso, normalize_game, stamp
 
 DEST = ROOT / "data/supplements/prospective_notes"
+CLIPPERS_MEDIA_ROOT = "1omK7D6gMxgZR3UKKCIY9UoCfVz-rfPAz"
+
+
+def clippers_media_files(day, game):
+    """Find the two named team packets in this game's public media folder."""
+    def children(folder_id):
+        raw, _ = fetch(f"https://drive.google.com/drive/folders/{folder_id}")
+        return [(fid, html.unescape(title).lower()) for fid, title in re.findall(
+            r'data-id="([\w-]+)" jsname="vtaz5c"[^>]*?data-tooltip="([^"]+)"', raw.decode())]
+
+    home = game["home_abbr"] == "LAC"
+    other = "away" if home else "home"
+    opponent = game[other + "_team"].split()[-1].lower()
+    date_label = f"{day.month}/{day.day}/{day:%y}"
+    folder_title = f"{date_label}:{'home' if home else 'road'}:{opponent} shared folder"
+    game_folder = next((fid for fid, title in children(CLIPPERS_MEDIA_ROOT) if title == folder_title), None)
+    if not game_folder:
+        return {}
+    notes = next((fid for fid, title in children(game_folder) if title.startswith("game notes and statistics ")), None)
+    if not notes:
+        return {}
+    packets = {}
+    for fid, title in children(notes):
+        for side in ("home", "away"):
+            team = game[side + "_abbr"]
+            nickname = game[side + "_team"].split()[-1]
+            if re.match(rf"^(?:{team}|{re.escape(nickname)}) game notes\b", title, re.I):
+                packets[team] = f"https://drive.usercontent.google.com/download?id={fid}&export=download&confirm=t"
+    return packets
 
 
 def slate_header_flags(front, game, team, before, config):
@@ -119,6 +150,12 @@ def capture_slate(day, directory, config):
         entry = manifest["games"].setdefault(gid, {**game, "cutoff_utc": iso(cutoff), "sources": {}})
         if entry["cutoff_utc"] != iso(cutoff) or any(entry[s] != game[s] for s in ("home_abbr", "away_abbr")):
             raise ValueError(f"Schedule changed for {gid}. Review existing captures.")
+        media_files = {}
+        if "LAC" in (game["home_abbr"], game["away_abbr"]):
+            try:
+                media_files = clippers_media_files(day, game)
+            except (OSError, ValueError) as error:
+                print(f"{gid} Clippers media folder: {error}", flush=True)
         for side in ("home", "away"):
             team = game[side + "_abbr"]
             saved = entry["sources"].get(team)
@@ -126,6 +163,8 @@ def capture_slate(day, directory, config):
                 continue
             base = f"https://www.nba.com/gamenotes/{slugs[team]}.pdf"
             urls = [base + "?date=" + date_key, base]
+            if team in media_files:
+                urls.append(media_files[team])
             if team == config["dated_team"]:
                 pair = (game["away_abbr"] + game["home_abbr"]).lower()
                 urls.insert(0, config["dated_url"].format(day=day, pair=pair))
@@ -304,6 +343,56 @@ def season_finals(directory):
     return records
 
 
+def extend_recent_finals(directory, through):
+    """Append complete daily scoreboards for the 2026–27 supplement and rebuild its separate labels."""
+    first = date(2026, 10, 20)
+    if not first <= through < min(datetime.now(ET).date(), date(2027, 7, 1)):
+        raise ValueError("Choose a completed Eastern date in the 2026–27 season")
+    raw = directory / "raw"
+    raw.mkdir(parents=True, exist_ok=True)
+    with slate_lock(directory), tempfile.TemporaryDirectory(dir=directory) as staging:
+        for offset in range((through - first).days + 1):
+            day = first + timedelta(days=offset)
+            name = day.isoformat() + ".json"
+            if (raw / name).exists():
+                continue
+            body, _ = fetch(scoreboard_url(day))
+            events = json.loads(body)["events"]
+            if any(e["season"]["type"] == 2 and not e["status"]["type"]["completed"] for e in events):
+                raise ValueError(f"{day}: still awaiting a final scoreboard")
+            Path(staging, name).write_bytes(body)
+        for candidate in sorted(Path(staging).glob("*.json")):
+            candidate.replace(raw / candidate.name)
+        outcomes = season_finals(directory).values()
+        ordered = sorted(outcomes, key=lambda r: (r["game_date_et"], r["game_id"]))
+        atomic_save(directory / "outcomes.jsonl", "".join(json.dumps(r) + "\n" for r in ordered).encode())
+
+
+def check_drive_source(directory, source, digest, published, cutoff):
+    """Bind the downloaded bytes to the file in the Clippers' public, game-specific folder."""
+    path = directory / source["metadata_path"]
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != source["metadata_sha256"]:
+        raise ValueError("Changed Drive metadata")
+    metadata = json.loads(raw)
+    files = metadata["files"]
+    chain = [source[key] for key in ("media_root_id", "game_folder_id", "notes_folder_id", "file_id")]
+    if not chain[0] == CLIPPERS_MEDIA_ROOT == metadata["media_root_id"] == metadata["publisher_site"]["observed_root_id_in_script"]:
+        raise ValueError("Unknown publisher media folder")
+    for parent, child in zip(chain, chain[1:]):
+        receipt = metadata["listings"][parent]
+        listing = path.with_name(receipt["path"]).read_bytes()
+        if (files[parent]["mime_type"] != "application/vnd.google-apps.folder"
+                or hashlib.sha256(listing).hexdigest() != receipt["sha256"]
+                or f'data-id="{child}"'.encode() not in listing):
+            raise ValueError("Drive file or folder absent from publisher listing")
+    file = files[chain[-1]]
+    times = [stamp(files[fid][field]) for fid in chain for field in ("created_time", "modified_time")]
+    if (file["mime_type"] != "application/pdf" or file["sha256_checksum"] != digest
+            or published != max(times) or published > cutoff):
+        raise ValueError("Drive file digest or publisher timestamps differ")
+
+
 def validate_recent(directory, config):
     """Check retrospective publication evidence, original PDF bytes, and all scoring labels."""
     from base64 import b32encode
@@ -314,17 +403,26 @@ def validate_recent(directory, config):
     if not records or len(labels) != len(records) or {r["game_id"]: r for r in labels} != records:
         raise ValueError("Season outcomes differ from archived scoreboards")
     games = json.loads((directory / "manifest.json").read_text())["games"]
-    for gid, game in games.items():
+    pending = directory / "pending.jsonl"
+    singles = {}
+    for line in pending.read_text().splitlines() if pending.exists() else ():
+        row = json.loads(line)
+        gid = row["game_id"]
+        if gid in games or gid in singles:
+            raise ValueError(f"{gid}: repeated pending game")
+        singles[gid] = {**row, "sources": {row["publisher"]: row}}
+    for gid, game in (games | singles).items():
         result = records[gid]
         events = json.loads((directory / result["source_path"]).read_bytes())["events"]
         event = next(e for e in events if "espn:" + e["id"] == gid)
         cutoff = stamp(game["cutoff_utc"])
         teams = {game["away_abbr"], game["home_abbr"]}
         if (any(game[k] != result[k] for k in ("game_date_et", "home_abbr", "away_abbr"))
-                or game["schedule_url"] != result["source_url"]
+                or (gid in games and game["schedule_url"] != result["source_url"])
                 or stamp(game["tipoff_utc"]) != stamp(event["competitions"][0]["date"])
                 or cutoff != stamp(game["tipoff_utc"]) - timedelta(minutes=config["cutoff_minutes"])
-                or len(teams) != 2 or set(game["sources"]) != teams):
+                or len(teams) != 2 or not game["sources"].keys() <= teams
+                or (gid in games and game["sources"].keys() != teams)):
             raise ValueError(f"{gid}: wrong matchup, cutoff or publishers")
         hashes = set()
         for team, source in game["sources"].items():
@@ -336,9 +434,11 @@ def validate_recent(directory, config):
             if "cdx_digest" in source and b32encode(hashlib.sha1(raw).digest()).decode() != source["cdx_digest"]:
                 raise ValueError(f"{gid} {team}: archive digest mismatch")
             published = stamp(source["source_time_utc"])
-            if source["evidence"] in ("publisher_last_modified", "archived_publisher_last_modified"):
+            if source["evidence"] in ("publisher_last_modified", "archived_publisher_last_modified", "dated_publisher_last_modified"):
                 if parsedate_to_datetime(source["last_modified"]) != published:
                     raise ValueError(f"{gid} {team}: publisher timestamp mismatch")
+            elif source["evidence"] == "publisher_drive_metadata":
+                check_drive_source(directory, source, digest, published, cutoff)
             elif source["evidence"] == "archive_cdx":
                 capture = published.strftime("%Y%m%d%H%M%S")
                 if not source.get("cdx_digest") or f"/{capture}id_/" not in source["replay_url"]:
@@ -349,20 +449,50 @@ def validate_recent(directory, config):
                 raise ValueError(f"{gid} {team}: source published after cutoff")
             if "text_path" in source and hashlib.sha256((directory / source["text_path"]).read_bytes()).hexdigest() != source["text_sha256"]:
                 raise ValueError(f"{gid} {team}: extracted text checksum mismatch")
-    pending = directory / "pending.jsonl"
-    singles = set()
-    for line in pending.read_text().splitlines() if pending.exists() else ():
-        row = json.loads(line)
-        gid, team = row["game_id"], row["publisher"]
-        score = records[gid]
-        if (gid in singles or gid in games or team not in (score["home_abbr"], score["away_abbr"])
-                or any(row[k] != score[k] for k in ("game_date_et", "home_abbr", "away_abbr"))
-                or stamp(row["source_time_utc"]) > stamp(row["cutoff_utc"])
-                or stamp(row["cutoff_utc"]) != stamp(row["tipoff_utc"]) - timedelta(minutes=config["cutoff_minutes"])
-                or hashlib.sha256((directory / row["path"]).read_bytes()).hexdigest() != row["sha256"]):
-            raise ValueError(f"{gid} {team}: inconsistent pending game or PDF")
-        singles.add(gid)
-    print(json.dumps({"completed_games": len(records), "retrospective_pairs": len(games), "unpaired_games": len(singles)}))
+    summary = {"completed_games": len(records), "retrospective_pairs": len(games), "unpaired_games": len(singles)}
+    if (directory / "articles.jsonl").exists():
+        from collect_recent_articles import season_games, validate_articles
+        summary["site_articles"] = validate_articles(directory, season_games(directory), config)
+    print(json.dumps(summary))
+
+
+def write_coverage(directory, prospective):
+    """Index verified team sources for completed games, keeping scores out of the CSV."""
+    from collect_recent_articles import season_games
+
+    pdfs, articles = {}, {}
+    paired = directory / "manifest.json"
+    for gid, game in json.loads(paired.read_text())["games"].items():
+        for team, source in game["sources"].items():
+            pdfs[gid, team] = directory / source["path"]
+    for row in map(json.loads, (directory / "pending.jsonl").read_text().splitlines()):
+        pdfs[row["game_id"], row["publisher"]] = directory / row["path"]
+    for path in sorted(prospective.glob("????-??-??/manifest.json")):
+        for gid, game in json.loads(path.read_text())["games"].items():
+            for team, source in game["sources"].items():
+                if source["header_status"] in ("matched", "manually_matched"):
+                    pdfs[gid, team] = path.parent / source["path"]
+    journal = directory / "articles.jsonl"
+    rank = {"game_notes": 0, "notes_section": 1, "matchup_preview": 2}
+    for article in map(json.loads, journal.read_text().splitlines() if journal.exists() else []):
+        key = article["game_id"], article["publisher"]
+        if key not in articles or rank[article["kind"]] < rank[articles[key]["kind"]]:
+            articles[key] = article
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    fields = ["team", "pdf_path", "article_kind", "article_url"]
+    writer.writerow(["game_id", "game_date_et"] + [f"{side}_{k}" for side in ("away", "home") for k in fields])
+    for game in season_games(directory):
+        row = [game["game_id"], game["game_date_et"]]
+        for side in ("away", "home"):
+            team = game[side + "_abbr"]
+            key = game["game_id"], team
+            pdf = pdfs.get(key)
+            article = articles.get(key, {})
+            row.extend((team, pdf.relative_to(directory.parent) if pdf else "",
+                        article.get("kind", ""), article.get("url", "")))
+        writer.writerow(row)
+    atomic_save(directory / "coverage.csv", buffer.getvalue().encode())
 
 
 def scheduled_pass(now, directory, config):
@@ -395,13 +525,20 @@ if __name__ == "__main__":
     mode.add_argument("--validate", action="store_true", help="Check saved PDFs, schedule, timestamps and header reviews offline")
     mode.add_argument("--outcomes", action="store_true", help="Save the final scores separately after the captured games finish")
     mode.add_argument("--validate-recent", action="store_true", help="Verify the retrospective PDF manifest and season finals offline")
+    mode.add_argument("--recent-finals-through", type=date.fromisoformat, metavar="YYYY-MM-DD",
+                      help="Extend the 2026–27 scoreboard archive through a completed Eastern date")
+    mode.add_argument("--write-coverage", action="store_true", help="Index reviewed team PDFs and articles across both supplements")
     mode.add_argument("--scheduled-pass", action="store_true", help="Capture today's Eastern slate and finalize unfinished prior slates")
     args = parser.parse_args()
     directory = DEST / args.date.isoformat()
     if args.scheduled_pass:
         scheduled_pass(datetime.now(ET), DEST, json.loads(CONFIG_PATH.read_text()))
+    elif args.recent_finals_through:
+        extend_recent_finals(DEST.parent / "recent_notes", args.recent_finals_through)
     elif args.validate_recent:
         validate_recent(DEST.parent / "recent_notes", json.loads(CONFIG_PATH.read_text()))
+    elif args.write_coverage:
+        write_coverage(DEST.parent / "recent_notes", DEST)
     elif args.outcomes:
         save_outcomes(args.date, directory)
     else:

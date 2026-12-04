@@ -91,6 +91,7 @@ still read them; local raw regrouping and deletion are deferred.
 | ESPN schedules and results | 16,829 source rows, including 16,821 NBA franchise games, 2012–13 to 2025–26 | `collect_pilot.py --config config/<name>.json --output <empty-dir>` (configs `history_2012`, `seasonal`) |
 | ESPN box scores (NBA.com where ESPN is empty or invalid) | 16,810 of 16,821 games, 2012–13 to 2025–26 | `collect_rich_stats.py` |
 | Game notes v2 | 2,144 team documents for 1,997 games, 2012–26 | `collect_notes_v2.py` ([findings](reports/data.md)) |
+| Local 2026–27 notes supplement through Dec 3 | 325 completed games, 167 team PDFs and 185 team-site articles. Both teams have full PDFs for 51 games. | `capture_pregame_notes.py` and `collect_recent_articles.py` ([coverage](reports/data.md#202627-game-notes-through-december-3)) |
 | Polymarket prices and trades | 2,410 games, 2024–25 onward | `collect_polymarket.py`, `collect_polymarket_trades.py` |
 | BAM notes cohort | 1,922 games with notes, 2012–26 (TRAIN 1,592, DEV 193, TEST 137): numbered pages, split, boosting probability for 1,768 | `bam_data.py validate data/processed` |
 

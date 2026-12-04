@@ -7,6 +7,22 @@ of statistics with text, but they do not represent league-wide availability of
 game notes. The distinction matters: a strong result on this corpus would not
 automatically transfer to every NBA game.
 
+## 2026–27 game notes through December 3
+
+The season supplement covers the first **325 completed regular-season games**. The 30-team source search increased full-PDF coverage from 102 to **167 team packets** and from 29 to **51 games with both packets**. Every franchise appears as a PDF publisher. The Clippers have all 21 of their games covered on their own side. Collection dates and evidence vary across teams. [Game-by-game source index](../data/supplements/recent_notes/coverage.csv) · [Search results for all 30 teams](../data/supplements/recent_notes/team_search.json)
+
+| Eligible sources | Games with at least one side | Games with both sides |
+| --- | ---: | ---: |
+| Full team PDFs | 116 | 51 |
+| Full PDFs, team-site game notes or labeled notes sections | 160 | 59 |
+| Including team-site matchup previews | 207 | 74 |
+
+The website search recovered **185 articles from 12 team sites**. One is a dedicated game-notes article, 83 supply labeled sections such as Orlando’s *Key Stats* and LA’s *Five Things to Know*, and 101 are matchup previews. Boston’s 11 previews credit Field Level Media. The article index stores only selected article text alongside its game ID, publication and revision times, source URL and checksum. Some games have both a PDF and an article from the same publisher. Each side counts once per game. [Article index](../data/supplements/recent_notes/articles.jsonl) · [Clippers example](https://www.nba.com/clippers/news/clippers-vs-timberwolves-preview-2026-12-02)
+
+The Clippers’ public media archive provided the largest PDF gain. Its 21 game folders contained 39 individually named packets. Comparing covers to the schedule and checking Drive file and folder timestamps yielded 38 eligible packets, including both teams for 17 games. Thirty filled previously uncovered team/game combinations. One Memphis file filed under November 25 covered a November 23 game whose cutoff preceded the upload. The archive is accessible anonymously today. Historical sharing-permission changes are unavailable, so these files carry publisher-timestamp evidence. [Clippers media hub](https://www.nba.com/clippers/media) · [Public game folders](https://drive.google.com/drive/folders/1omK7D6gMxgZR3UKKCIY9UoCfVz-rfPAz)
+
+The retrospective manifest gained **61 team/game sources**. Reviewing previously captured PDFs confirmed four further team/game sources for completed games. The season index combines these sources with earlier pregame captures. The 26 outstanding PDF replays were resolved. Some fresh archive index searches encountered connection failures, and several teams direct media to credentialed portals. The 2026–27 supplement sits outside the fixed model splits. The table measures document coverage. [Collection and verification commands](../docs/bam_training_first.md#validation-and-prospective-evaluation)
+
 ## From collected material to usable forecasts
 
 The project preserves three different populations. Collection approval identifies
