@@ -6,4 +6,4 @@ Start with the [final project report](../results/report.html). The [results reco
 - [Forecast baselines](baselines.md) defines the comparisons used in the paper.
 - [Report-conditioned forecasting](text_experiments.md) explains how the text enters the model and how to interpret the paired experiment.
 
-The directories named gradient_boosting, polymarket and tabpfn contain historical dataset-release records with pinned paths. [Dataset guide](../docs/data_reconstruction.md)
+The directories named gradient_boosting and polymarket contain historical dataset-release records with pinned paths. [Dataset guide](../docs/data_reconstruction.md)

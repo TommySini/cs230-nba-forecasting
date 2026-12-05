@@ -3,12 +3,12 @@
     "processed": {
       "archives": [
         {
-          "bytes": 521831034,
-          "files": 29,
+          "bytes": 521709742,
+          "files": 25,
           "name": "nba-processed.tar.gz",
-          "sha256": "69706fb6d74b8eeed37edbaad2abed46fa5dccdccdcfeb64db1b0bc65ed864eb",
-          "unpacked_bytes": 570867250,
-          "url": "https://github.com/TommySini/cs230-nba-forecasting/releases/download/nba-data-4e5ba4eb0554/nba-processed.tar.gz"
+          "sha256": "032561184c42376ad5c089c14bc9438ec7accf57c3c80da750b344a60fa60fad",
+          "unpacked_bytes": 570057002,
+          "url": "https://github.com/TommySini/cs230-nba-forecasting/releases/download/nba-data-forecast-4e5ba4eb0554/nba-processed.tar.gz"
         }
       ],
       "description": "Frozen shared Parquet tables, provenance, saved boosting model and run records."
@@ -136,11 +136,12 @@
           "url": "https://github.com/TommySini/cs230-nba-forecasting/releases/download/nba-data-4e5ba4eb0554/nba-raw-015.tar.gz"
         }
       ],
-      "description": "Optional original source bodies and metadata, in canonical grouped paths; required for offline source replay."
+      "description": "Optional original source bodies and metadata, in canonical grouped paths; required for offline source replay.",
+      "release": "nba-data-4e5ba4eb0554"
     }
   },
   "dataset_id": "4e5ba4eb05544f07f2806ae47d03761bf4e701e254543145299a59f99e9474ca",
-  "release": "nba-data-4e5ba4eb0554",
+  "release": "nba-data-forecast-4e5ba4eb0554",
   "repository": "TommySini/cs230-nba-forecasting",
   "schema_version": 1
 }
