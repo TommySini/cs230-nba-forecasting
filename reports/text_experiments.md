@@ -6,7 +6,7 @@ After two statistics-pretraining epochs, we freeze the statistics network and ou
 
 The architecture search compared 32 → 8 and 64 → 16 statistics widths with 32 and 128 report components on 86 paired 2023–24 games. Selection originally used calibrated, market-blended DEV probabilities. The winning architecture also ranked first on the 49 games unseen by the writer. On the expanded 105-game paired DEV set, 68 were unseen by the writer. Zero paired TEST games appeared in writer training.
 
-The paper emphasizes raw probabilities, 30% training-target smoothing and the reports-on versus reports-off comparison. On paired TEST games the observed change was −0.00158 Brier, with an interval spanning zero. Phase calibration slightly improved paired TEST performance and worsened overall TEST performance. Earlier reviews of these seasons make this a retrospective analysis. [Full results and sensitivity checks](../results/train_dev.html)
+The paper emphasizes raw probabilities, 30% training-target smoothing and the reports-on versus reports-off comparison. On paired TEST games the observed change was −0.00158 Brier, with an interval spanning zero. Phase calibration slightly improved paired TEST performance and worsened overall TEST performance. Earlier reviews of these seasons make this a retrospective analysis. [Full results and sensitivity checks](../results/report.html)
 
 ## Design references
 

@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import collect_notes_v2 as notes
 import capture_pregame_notes as prospective
 import collect_recent_articles as articles
-from bam_data import availability_time
+from notes_snapshot import availability_time
 from collect_pilot import stamp
 from validate_notes_v2 import api_notes_blocks, archived_notes_list
 

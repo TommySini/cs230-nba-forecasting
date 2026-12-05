@@ -32,7 +32,7 @@ PAIR_COLUMNS = (
 def paired_game_rows(processed, approved):
     """Derive the raw-file index from the frozen publishers and the verified supplement."""
     import pyarrow.parquet as pq
-    from bam_data import canonical
+    from notes_snapshot import canonical
     from nba_dataset import resolve_source_path
 
     sources = defaultdict(dict)
@@ -361,7 +361,7 @@ def validate(directory=DATA, history_directory=None, *, rebuild_pairs=False):
     approved = read_rows(directory / "approved.jsonl")
     from nba_dataset import resolve_source_path
     if (directory / "bam_manifest.json").exists():
-        from bam_data import _verify_shared_files
+        from notes_snapshot import _verify_shared_files
         _verify_shared_files(directory)
     texts = note_texts(directory) if (directory / "note_texts.parquet").exists() else None
     keys = [(d["game_id"], d["team"]) for d in approved]
@@ -382,7 +382,7 @@ def validate(directory=DATA, history_directory=None, *, rebuild_pairs=False):
                 raw = resolve_source_path(ROOT, source["raw_path"]).read_bytes()
                 validate_archived_article(d, raw, cutoff, history, config, text)
             elif "game_notes_sections" in source:
-                from bam_data import article_item
+                from notes_snapshot import article_item
                 item = article_item(d)
                 assert item["title"] == d["title"] and item["id"] == source["post_id"]
                 assert stamp(item["date"]) == stamp(d["published_utc"])

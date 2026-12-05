@@ -1,31 +1,28 @@
-# NBA forecasting with pregame scouting reports
+# Forecasting NBA games with pregame scouting reports
 
-Stanford CS230 · Tommaso Sini and Anthony Viverito
+Tommaso Sini and Anthony Viverito · Stanford CS230
 
-Does text from team game notes improve a statistics-based probability of a home win? Our primary comparison is **Statistics**, **Stats + Reports Raw**, and **Gradient boosting** on identical games. The HTML report is self-contained and can be sent as an attachment. [Read the project report](results/train_dev.html)
+Do language-model scouting reports add predictive information to team statistics? We compare a statistics network with the same network conditioned on reports, and with gradient boosting fitted on the same games. Our primary measure is Brier score, the mean squared error of the predicted home-win probability. Lower is better. [Full report](results/report.html)
 
-| Retrospective TEST | Games | Statistics | Stats + Reports Raw | Gradient boosting |
+## Methodology
+
+A fine-tuned Qwen writer generates three scouting sections from pregame team notes: home team, away team, and matchup. Hindsight-guided teacher targets are used in writer training. At prediction time the writer receives pregame evidence. We encode the three sections into one 5,120-dimensional vector and fit PCA on training reports to retain 128 components.
+
+The statistics network learns from 252 pregame variables with hidden layers of 64 and 16 units. We freeze that network, then fit a small adapter that uses the report components to scale and shift the 16 hidden activations. A game without paired notes receives the statistics-only forecast. Both neural models average five seeds and use 30% pregame market target smoothing on eligible training games. **Raw** means the model outputs its own probability directly, with zero market blend or temperature adjustment at prediction time. Gradient boosting trains on the game outcomes. [Model design and references](reports/text_experiments.md)
+
+## Results
+
+| Split | Games | Statistics | Stats + Reports Raw | Gradient boosting |
 |---|---:|---:|---:|---:|
-| All games | 1,819 | 0.20454 | **0.20451** | 0.20632 |
-| Games with paired reports | 43 | 0.21576 | **0.21419** | 0.21723 |
+| TRAIN | 13,208 | 0.21140 | 0.21081 | 0.20646 |
+| TRAIN with reports | 248 | 0.21827 | 0.18682 | 0.21238 |
+| DEV | 1,794 | 0.21619 | 0.21596 | 0.22120 |
+| DEV with reports | 105 | 0.19372 | 0.18993 | 0.19975 |
+| TEST | 1,819 | 0.20454 | 0.20451 | 0.20632 |
+| TEST with reports | 43 | 0.21576 | 0.21419 | 0.21723 |
 
-Lower Brier is better. On paired games, adding reports changed Brier by −0.00158. The paired game-date bootstrap 95% interval was −0.01253 to +0.00980. Most of the gain came from the second half of 2024–25. The corpus has selective team coverage, and earlier experiments examined these seasons.
+Initial fitting ends with 2022–23. DEV covers 2023–24 through January 15, 2025. For TEST, we refit on 15,002 TRAIN + DEV games and evaluate from January 16, 2025 through the end of 2025–26. Qwen stays frozen.
 
-## Model and split
+On the 43 paired TEST games, adding reports lowered Brier by 0.00158. The paired game-date bootstrap 95% interval for reports minus statistics was −0.01253 to +0.00980. Most of the observed gain came from the second half of 2024–25. Team coverage is selective, and earlier experiments examined these seasons, making this a retrospective evaluation.
 
-A five-seed network learns from 252 pregame statistics. On games with both teams’ notes, a frozen Qwen writer produces home, away and matchup analyses. An adapter uses 128 training-fitted principal components of the 5,120-dimensional report embedding to adjust the final hidden layer. Without notes, both neural forecasts are identical. Neural training uses 30% pregame market target smoothing on eligible games. Raw inference uses the averaged model probabilities directly. Boosting trains on game outcomes. [Methods](reports/text_experiments.md)
-
-| Partition | Eligible seasons | All games | With reports |
-|---|---|---:|---:|
-| TRAIN | 2012–13 through 2022–23 | 13,208 | 248 |
-| DEV | 2023–24 through January 15, 2025 | 1,794 | 105 |
-| TEST | January 16, 2025 through 2025–26 | 1,819 | 43 |
-
-The final TEST fit used 15,002 TRAIN + DEV games, including 353 with reports. The historical dataset-release configuration has its own season boundaries. The final forecasting experiment uses the chronological partitions above.
-
-## Files and reproduction
-
-- [Scorecard](results/train_dev.html) and [numerical results](results/report_forecasts.json), including the per-game raw TEST forecasts.
-- [Reproduction instructions](HANDOFF.md) for the exact final model inputs and CPU training entry point.
-- [Data provenance](reports/data.md), [baseline definitions](reports/baselines.md) and [release download and validation instructions](docs/data_reconstruction.md).
-- [Project proposal](docs/proposal.pdf) and [research report index](reports/README.md).
+[Reproduce the results](docs/reproduction.md) · [Numerical findings](results/report_forecasts.json) · [Data and provenance](reports/data.md)

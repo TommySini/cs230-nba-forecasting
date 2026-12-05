@@ -6,8 +6,11 @@ __pycache__/
 .env.*
 # Local data (a directory, or a link to the main checkout's data)
 /data
-# Pilot runs: outcomes, teacher answers and bundles stay local / in S3
+# Large private writer artifacts and forecasting inputs
 /runs
 # Local agent session memory and workspace attachments
 /.remember/
 /.paradev/
+/.superset/
+/.ruff_cache/
+.venv-forecast/

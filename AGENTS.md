@@ -4,7 +4,7 @@
 - Push completed milestones to a feature branch and open or update its GitHub PR
   against main after the relevant checks pass. The daily checkpoint catches
   completed work between milestones. Leave merging to the collaborators.
-- Read `HANDOFF.md` and `README.md` before continuing.
+- Read `README.md` and `docs/reproduction.md` before continuing.
 - **Rewrite, don't accumulate.** When you change how a process works (new
   features, model, split, data source), edit the file that implements it. Keep one
   file per job: one `run_gradient_boosting.py`, never a `run_rich_gradient_boosting.py`
@@ -30,13 +30,14 @@
   owning report, delete superseded prose/copies, and cite Git history for retired
   investigations. Collectors and evaluators must not write report narratives.
 - During model development, keep the HTML scorecard focused on the current experiment and show only TRAIN and DEV. Include holdout results only when explicitly requested for the scorecard. For model comparisons, show all TRAIN, TRAIN with paired reports, all DEV, and DEV with paired reports, in that order, with matching baseline scores.
-- **Fixed splits:** TRAIN = seasons 2012–13 to 2023–24, DEV = 2024–25,
+- **Historical dataset-release splits:** TRAIN = seasons 2012–13 to 2023–24, DEV = 2024–25,
   TEST = 2025–26, defined once in `config/gradient_boosting.json`. Fit on TRAIN,
-  choose on DEV, score TEST once. Do not change the splits.
+  choose on DEV, score TEST once. Keep the release split frozen. For the final paper, use the published memberships in the frozen forecasting inputs: fit through 2022–23, select through January 15, 2025, and evaluate through 2025–26.
 - **Frozen datasets:** once a dataset is built and validated, leave it alone.
   Don't recollect, re-normalize or extend it unless the user asks.
-- Use the repository's `.venv` for all Python work: `.venv/bin/python` and
+- Use the repository's `.venv` for local development: `.venv/bin/python` and
   `uv pip install --python .venv/bin/python --group local` (from `pyproject.toml`).
+  The published forecast replay has a separate pinned environment documented in `docs/reproduction.md`.
   Do not install packages into system Python or the global Conda environment.
 - The canonical repository is `/Users/tommasosini/Desktop/Repos/cs230-nba-forecasting`.
   All datasets live in its git-ignored `data/`. In any other worktree, make
@@ -50,7 +51,7 @@
   coverage. Do not claim otherwise.
 - After collector or dataset changes, run the tests and the matching validator
   (`validate_notes_v2.py`, `validate_polymarket.py`, `validate_gradient_boosting.py`,
-  or `bam_data.py validate <snapshot>`).
+  or `notes_snapshot.py validate <snapshot>`).
 
 ## AWS project context (2026-11-08 setup)
 
@@ -58,14 +59,11 @@
   region on 2026-11-08; Oregon was the original selection. Pin each launch plan
   to one region with matching live quota, permissions and pricing evidence.
   The Agent Toolkit/MCP service itself uses `us-east-1`.
-  Exception: on 2026-11-09 the user explicitly authorized all TabPFN baseline
-  compute locally, like gradient boosting. Use this worktree's `.venv` and the
-  frozen boosting inputs; this does not change BAM's AWS execution policy.
+  Historical gradient boosting and TabPFN baseline runs are authorized locally.
 - The user approved binding profile `cs230` to **Codex only**. Do not propagate
   this root-backed sign-in to other agents. Use a scoped execution role before
   launching training infrastructure; do not put sign-in credentials on instances.
-- Follow `docs/bam_training_first.md` and `docs/bam_aws_architecture.md`:
-  first prove learning on 16–32 TRAIN games; defer DEV and exclude TEST.
+- Follow `docs/writer.md` for the upstream writer and `docs/reproduction.md` for the final comparison. Validate a small TRAIN-only fixture before scaling new training.
 - The experiment cap is $200, including existing tracked estimates/reservations.
   The AWS Free Tier API reported only $100 in account-plan credits on 2026-11-08;
   credit eligibility and the complete credit balance remain to be reconciled

@@ -28,6 +28,15 @@ local = [
     "tzdata==2026.6",
 ]
 
+# CPU environment for reproducing the published forecasting comparison.
+forecast = [
+    "torch==2.6.0",
+    "numpy==2.2.5",
+    "scipy==1.15.2",
+    "scikit-learn==1.9.1",
+    "joblib==1.6.0",
+]
+
 # Linux/CUDA training worker, Python 3.12; never install on the Mac.
 training = [
     "torch==2.6.0",
@@ -52,7 +61,7 @@ research = [
     "tokenizers==0.23.3",
     "huggingface-hub==2.4.0",
     "safetensors==0.8.0",
-    # bam_pilot infer imports the research/contract helpers alongside vLLM.
+    # The scouting worker imports the research/contract helpers alongside vLLM.
     "joblib==1.6.0",
     "scikit-learn==1.9.1",
     "pypdf==6.21.4",
@@ -68,11 +77,14 @@ package = false
 default-groups = ["local"]
 # These environments pin incompatible versions and must be installed separately.
 conflicts = [
+    [{ group = "forecast" }, { group = "local" }],
+    [{ group = "forecast" }, { group = "research" }],
     [{ group = "local" }, { group = "training" }],
     [{ group = "local" }, { group = "research" }],
     [{ group = "training" }, { group = "research" }],
 ]
 
 [tool.uv.dependency-groups]
+forecast = { requires-python = "==3.12.*" }
 training = { requires-python = "==3.12.*" }
 research = { requires-python = ">=3.13" }

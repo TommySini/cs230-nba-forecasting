@@ -1,0 +1,5 @@
+{
+  "cap_usd": 200,
+  "ledger_path": "data/processed/bam_budget/remaining_150_20261102.json",
+  "compute_platform": "aws"
+}

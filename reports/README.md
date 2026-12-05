@@ -1,6 +1,6 @@
 # Research reports
 
-Start with the [final project report](../results/train_dev.html). The [results record](../results/report_forecasts.json) contains the scores and individual TEST probabilities.
+Start with the [final project report](../results/report.html). The [results record](../results/report_forecasts.json) contains the scores and individual TEST probabilities.
 
 - [Data coverage and provenance](data.md) documents pregame eligibility, source selection and historical market supervision.
 - [Forecast baselines](baselines.md) defines the comparisons used in the paper.

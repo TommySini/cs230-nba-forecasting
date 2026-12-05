@@ -26,10 +26,10 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 uv venv --python 3.13 .inference
 uv pip install --python .inference/bin/python --group research
 export PATH=/opt/repo/.inference/bin:$PATH VLLM_USE_FLASHINFER_SAMPLER=0 PYTHONPATH=/opt/repo/scripts
-python -c 'from bam_pilot import load_config; load_config()'
+python -c 'from scouting import load_config; load_config()'
 model=$(python - <<'PY'
 import json
-from bam_training import _adapter_hash
+from train_writer import _adapter_hash
 from huggingface_hub import snapshot_download
 from pathlib import Path
 if _adapter_hash('/opt/adapter') != json.loads(Path('/tmp/writer.json').read_bytes())['sha256']:
@@ -38,7 +38,7 @@ model = json.loads(Path('/opt/batch/request.json').read_bytes())['model']
 print(snapshot_download(model['model_id'], revision=model['model_revision']))
 PY
 )
-python scripts/bam_pilot.py infer --round /opt/batch --snapshot-path "$model" --writer-adapter /opt/adapter --adapted-only
+python scripts/scouting.py infer --round /opt/batch --snapshot-path "$model" --writer-adapter /opt/adapter --adapted-only
 sync_progress
 # This bundle contains only pregame rows and configuration. Heads run separately.
 aws s3 cp "$HEAD_URI" /tmp/head.tgz --only-show-errors
@@ -57,7 +57,7 @@ uv pip install --python .fit/bin/python --group training
 .fit/bin/python - <<'PY'
 import json
 from pathlib import Path
-from bam_training import encode_report_vectors, read_rows
+from train_writer import encode_report_vectors, read_rows
 root = Path('/opt/batch')
 rows = [row for name in ('head_inputs', 'head_dev', 'head_test') for row in read_rows(root / (name + '.jsonl'))]
 manifest = json.loads((root / 'report_cohort.json').read_bytes())

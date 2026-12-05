@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 from time import perf_counter
 
-from bam_pilot import OPPONENT_NOTES, load_games, read_json, with_team_notes, write_json
+from scouting import OPPONENT_NOTES, load_games, read_json, with_team_notes, write_json
 
 MODEL = "mlx-community/Qwen2.5-14B-Instruct-4bit"
 REVISION = "dad510143ae5cdb1466778bde3161460f9e9f604"
