@@ -1227,7 +1227,7 @@ def main():
     if args.command == "stage":
         hooks = []
         if not args.core_only:
-            from bam_data import migrate_notes
+            from notes_snapshot import migrate_notes
             from collect_polymarket import migrate_market_data
             hooks = [migrate_notes, migrate_market_data]
         manifest = stage_dataset(ROOT, args.directory, hooks)

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "pilot_id": "scouting_teacher",
+  "seed": 230,
+  "pdf_only": true,
+  "candidate_games": 6,
+  "pilot_games": 6,
+  "researcher": {
+    "model_id": "Qwen/Qwen2.5-14B-Instruct",
+    "model_revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8"
+  },
+  "inference": {
+    "max_model_len": 32768,
+    "max_num_seqs": 8,
+    "gpu_memory_utilization": 0.88,
+    "temperature": 0.0
+  },
+  "teacher": {
+    "api": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "context_window_tokens": 200000,
+      "max_output_tokens": 16000
+    },
+    "bedrock_model_id": "us.anthropic.claude-sonnet-4-6",
+    "region": "us-west-2",
+    "price_per_million_input_usd": 3.3,
+    "price_per_million_output_usd": 16.5,
+    "note": "AWS Price List, Oregon regional cross-region on-demand input and output, verified 2026-11-25."
+  },
+  "teacher_spend_cap_usd": 40.0,
+  "reprocessed_pdf_game_ids": [
+    "espn:400489264",
+    "espn:400489439",
+    "espn:400578418",
+    "espn:400899978",
+    "espn:400900014",
+    "espn:400975171",
+    "espn:400975179",
+    "espn:400975479",
+    "espn:401071024",
+    "espn:401071811",
+    "espn:401267507",
+    "espn:401309754",
+    "espn:401360874",
+    "espn:401361035",
+    "espn:401468262",
+    "espn:401585188"
+  ]
+}

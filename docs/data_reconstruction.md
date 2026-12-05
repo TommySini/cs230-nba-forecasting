@@ -11,8 +11,6 @@ Install the `local` dependency group from `pyproject.toml` into the repo `.venv`
 ```bash
 .venv/bin/python scripts/download_data.py
 .venv/bin/python scripts/nba_dataset.py validate
-.venv/bin/python scripts/validate_tabpfn.py --stage train-smoke
-.venv/bin/python scripts/validate_tabpfn.py --stage dev
 ```
 
 The default bundle contains all shared tables, audit metadata, saved boosting model
@@ -32,11 +30,10 @@ The installer temporarily holds extracted files before publication and keeps the
 compressed cache for retries. Allow space for both during installation.
 
 Add `--include-raw` for the original sources needed by the full boosting, notes,
-Polymarket and BAM validators. Raw bodies and sidecars are installed directly in
+market and scouting-source validators. Raw bodies and sidecars are installed directly in
 the grouped `data/raw/{espn,nba,notes,polymarket}` layout. Their bytes remain
 unchanged; the source resolver handles historical paths inside the sidecars.
 Neural-network checkpoints and unrelated experiments are not in either bundle.
-TabPFN inference still uses its separate `download-model` stage and dependencies.
 
 Downloads are verified before extraction. The installer rejects unsafe archive
 paths, reuses matching files, and stops on conflicts instead of overwriting them.
@@ -46,8 +43,14 @@ selects an isolated checkout root for testing; it is not a data-format conversio
 
 The distribution manifest describes the grouped target layout even when raw files
 have not been downloaded. `nba_dataset.py validate` verifies the processed files;
-source-level validators require `--include-raw`. Downloaded releases do not contain
-legacy folders, and do not need the local migration/cleanup commands below.
+source-level validators require `--include-raw`. Fresh downloads already use the released layout.
+
+## From source collection to final inputs
+
+1. **Schedules and statistics.** `collect_pilot.py` collected historical schedules and summaries; `collect_rich_stats.py` collected box scores. The frozen release stores game IDs, dates, team/player box-score rows, coverage and source provenance in shared Parquet tables. Final forecasting inputs use earlier games' statistics and retain early-season games with limited prior history. The dated feature builder keeps outcomes separate.
+2. **Pregame sources.** `collect_notes_v2.py` indexed archived rolling PDFs, dated team packets and team-site notes. Source validation checks the matchup identity, content hashes, source time at or before tipoff minus one hour, and postgame contamination. A later *curated supplement* supplies 285 opponent documents. With the supplement and its raw files installed, run `.venv/bin/python scripts/validate_notes_v2.py --dataset data/supplements/opponent_notes --history-dataset data/processed` to check the documents and the 427-game pair index. These supplementary source decisions postdate the public historical-data release. Live recollection depends on third-party archive availability.
+3. **Reports.** The frozen writer cohort identifies 396 eligible PDF/website pairs by ESPN game ID and both source hashes. Its original 277-game writer-training membership is separate from the forecasting split. The maintainer artifacts include 831 teacher targets, the fitted writer, 396 generated reports, and 396 report vectors of width 5,120. The retrospective collection includes manually reviewed candidate sources and OCR. Reuse the accepted source records, saved page text and receipts to replay that evidence selection.
+4. **Forecasting dataset.** The feature-preparation stage joins statistics, the frozen report vectors, source formats and eligible dated moneylines by game ID. The final forecasting split is TRAIN through 2022–23, DEV through January 15, 2025 and TEST through the end of 2025–26. For the training-input archive, score verification and rerun instructions, see the [reproduction guide](reproduction.md).
 
 ## Building a release
 
@@ -69,65 +72,6 @@ draft GitHub Release targeting that commit, verify uploaded asset sizes/digests,
 then publish and test the public downloader. Published release assets are fixed by
 the checked-in checksums; use a new tag and manifest for a changed dataset. A
 different release should use a separate checkout/data directory.
-
-## Current maintainer transition
-
-The shared tables are published and all installed validators pass. The migration
-recorded 383 tests with one optional tokenizer skip; release verification extends
-the suite to 420 tests and checks an isolated checkout. Evidence and measurements
-are in [`reports/data_reconstruction/validation.json`](../reports/data_reconstruction/validation.json).
-The temporary conversion directory has been removed.
-Publication preserved the original raw layout for other worktrees. The source
-resolver supports that layout. Coordinate with those consumers before using
-the relocation and cleanup commands on the canonical data directory.
-
-Maintainer data remains under the canonical checkout's git-ignored `data/`; local
-worktrees link to it. A Git branch isolates code, not this shared directory. Fresh
-clones receive their own data directory through the downloader.
-
-## Where things belong
-
-```text
-data/
-  raw/
-    espn/                 original schedules and summary responses
-    nba/                  original replacement box-score responses
-    notes/                original PDFs, HTML and archive-index responses
-    polymarket/           downloaded markets, price history and trade pages
-  processed/
-    games.parquet
-    features.parquet
-    labels_train.parquet
-    labels_dev.parquet
-    labels_test.parquet
-    box_score_games.parquet
-    team_box_scores.parquet
-    player_box_scores.parquet
-    feature_lineage.parquet
-    sources.parquet
-    notes.parquet
-    note_pages.parquet
-    note_texts.parquet
-    market_prices.parquet
-    market_audit.parquet
-    predictions.parquet
-    manifest.json
-    feature_dictionary.json
-    bam_manifest.json
-    note_audit.json
-    box_score_audit.json
-  models/                 trained models and downloaded weights
-reports/                  findings, metrics and compact run records
-```
-
-The four raw groupings above are the final layout; while compatibility is needed,
-original raw directory names remain. Original response bodies and sidecar bytes
-are preserved exactly when regrouped. The resolver maps historical provenance paths
-rather than rewriting downloaded evidence.
-
-`processed` is organized by subject. Boosting, TabPFN and BAM read these shared
-tables. A run records its selected IDs and data/model/code identities. There is no
-need for another permanent copy of the feature matrix or source PDFs per model.
 
 ## What each table means
 
@@ -161,126 +105,18 @@ The feature cohort is unchanged:
 | DEV | 2024–25 | 1,123 |
 | TEST | 2025–26 | 1,137 |
 
-## Understand one game
+## Maintainer storage
 
-TRAIN game `espn:400277795` is Oklahoma City hosting Detroit on November 9, 2012
-(ET). Its scheduled start is `2012-11-10T01:00:00Z`; its cutoff is one hour earlier.
+Worktrees share the canonical git-ignored data directory. The public processed release already uses Parquet for analytics. It keeps original source bytes separately with digests and a resolver for historical paths. Repacking PDFs or HTML into a table would lose their native audit workflow. Local migration snapshots and legacy directories can overlap the published tables; sizes alone do not establish that they are disposable.
 
-| Feature | Value | Meaning at the cutoff |
-| --- | ---: | --- |
-| `home_previous_games` | 5 | Oklahoma City had played five earlier games that season. |
-| `away_previous_games` | 5 | Detroit had played five. |
-| `home_season_win_rate` | 0.6 | Oklahoma City had won three of those five. |
-| `away_season_win_rate` | 0.0 | Detroit had won none. |
-| `difference_season_win_rate` | 0.6 | Home win rate minus away win rate. |
+Validate integrity from the repo environment:
 
-Trace a statistic through `feature_lineage` to the earlier games, then the normalized
-boxes and their `sources` references to the original responses. The target game's
-outcome stays in its label table. Raw ESPN responses never become model prompts or
-feature columns.
-
-The generated `feature_dictionary.json` describes each column's position, meaning,
-side, window, unit, formula, source fields and missingness rule. The 252 features
-comprise 18 basic statistics, 144 team-statistic columns, 72 player/coverage columns,
-and 18 team-coverage columns. Derived possession/rating statistics are estimates;
-prior player workload does not establish a current lineup.
-
-## Read the tables
-
-Parquet is a binary table format: inspect it through a dataframe, SQL tool or table
-viewer. The feature dictionary supplies the human-readable meanings.
-
-Use the repository’s `.venv`; dependencies are pinned in `pyproject.toml` (`local` group).
-To inspect a few columns without loading the audit history:
-
-```python
-import pyarrow.parquet as pq
-
-sample = pq.read_table(
-    "data/processed/features.parquet",
-    columns=["game_id", "home_previous_games", "home_season_win_rate"],
-    filters=[("game_id", "=", "espn:400277795")],
-)
-print(sample.to_pylist())
-```
-
-Model code uses `scripts/nba_dataset.py`. `Dataset.inputs(splits={"train"})` returns
-the exact original feature records in model order. `Dataset.labels({"train"})`
-opens only TRAIN labels and defaults to the eligible cohort. `Dataset.history()`
-is an outcome-side reconstruction API for audited feature rebuilding; it must not
-be used by a pregame text consumer. BAM's shared input loader opens neither labels
-nor completed-game boxes.
-
-## Integrity and migration
-
-The manifest pins schemas, ordered features, split policy, file hashes, a stable
-input dataset identity, original manifests, and field-preservation checks. New
-Parquet hashes identify new bytes; original hashes remain recorded as historical
-evidence. Saved prediction cohorts also have their own logical fingerprints, so
-appending an unrelated forecast cannot invalidate or silently alter an earlier run.
-Prediction writes use a recoverable transaction; readers complete or roll back an
-interrupted write before opening the tables.
-
-The conversion preserves every model feature, null, label, forecast, history link,
-exclusion, source admission decision and page/line citation. The original boosting,
-TabPFN, notes, market and BAM validators passed before conversion. Replacement
-validators check the new representation and replay the saved boosting models to
-reproduce existing predictions. No model is retrained and no new experiment is run.
-
-Historical box scores were retrieved retrospectively. Earlier ET game dates and
-explicit availability timestamps, where present, guard feature construction. Exact
-historical correction times remain unverified. Retrieval time is never relabeled
-as pregame publication time. Notes and market prices retain their separate archived,
-publisher and observation-time evidence.
-
-The migration commands below apply to the maintainer's legacy data, not a downloaded
-release. They are staged deliberately:
-
-```bash
-.venv/bin/python scripts/nba_dataset.py stage data/processed/.reconstruction-staging
-.venv/bin/python scripts/nba_dataset.py validate data/processed/.reconstruction-staging
-.venv/bin/python scripts/nba_dataset.py publish data/processed/.reconstruction-staging --keep-raw-layout
-```
-
-The compatibility publication leaves original paths intact for active consumers.
-After those consumers have switched, `relocate-raw` moves sources with byte checks
-and rollback support. Run the validators below against the installed layout before
-`cleanup --validated`. Cleanup refuses unknown/changed files, removes only mapped
-superseded records, and preserves other work such as the live TabPFN adaptation.
-Do not use the cleanup flag as a substitute for the validation or dependency check.
-The full unit suite below also requires the optional `tabpfn` dependency group; the source-level validators themselves need only the baseline environment.
-
-```bash
-.venv/bin/python -m unittest discover -s tests
+```sh
+.venv/bin/python scripts/nba_dataset.py validate
 .venv/bin/python scripts/validate_gradient_boosting.py
-.venv/bin/python scripts/validate_tabpfn.py --stage train-smoke
-.venv/bin/python scripts/validate_tabpfn.py --stage dev
 .venv/bin/python scripts/validate_notes_v2.py
 .venv/bin/python scripts/validate_polymarket.py
-.venv/bin/python scripts/bam_data.py validate data/processed
+.venv/bin/python scripts/notes_snapshot.py validate data/processed
 ```
 
-Collectors refuse to overwrite the published shared dataset. Schedule and box-score
-collection require an explicit empty output directory; market collection accepts
-an unpublished output directory. Notes collection is guarded while the dataset is
-frozen; expanding its reviewed corpus requires a separately staged collection. Unrelated historical pilot material and operational
-budget records are outside the migrated model-input cohorts; they are not silently
-deleted. Git history preserves code and checked-in reports, not git-ignored data.
-
-## Measured storage and loading
-
-The old feature-and-provenance JSONL is 262,281,139 bytes. The new float64 feature
-table is 22,824,904 bytes; features plus game metadata and lineage total 24,573,477
-bytes. The 16 shared Parquet tables total 527,930,700 bytes (about 503.5 MiB),
-including both the admitted citation pages and broader document-review text.
-Manifests, audit metadata and saved models are additional.
-
-A local warm-cache comparison loaded the identical 15,717 × 252 NumPy matrix in
-median 1.083 seconds from JSONL versus 0.0113 seconds by projecting the Parquet
-feature columns (three timed reads after one warmup per format). This measures
-matrix loading, not training or full audit reconstruction. Original formats and
-new tables temporarily coexist during the compatibility window, so disk space has
-not yet been reclaimed.
-
-Format references: [Apache Parquet](https://parquet.apache.org/docs/overview/),
-[PyArrow](https://arrow.apache.org/docs/python/parquet/parquet.html).
+The 16 processed Parquet tables total about 503.5 MiB. The historical migration and field-preservation checks are recorded in the [validation evidence](../reports/data_reconstruction/validation.json).

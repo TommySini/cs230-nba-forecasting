@@ -39,7 +39,7 @@ backup=$!
 curl -LsSf https://astral.sh/uv/install.sh | sh
 uv venv --python 3.12 .fit
 uv pip install --python .fit/bin/python --group training
-.fit/bin/python scripts/bam_training.py --stage research-train --run-dir /opt/run --config /opt/run/config.json --budget-seconds 20000
+.fit/bin/python scripts/train_writer.py --run-dir /opt/run --config /opt/run/config.json --budget-seconds 20000
 aws s3 sync /opt/run/research/final/adapter "$ARTIFACTS/adapter/" --only-show-errors
 aws s3 cp /opt/run/research/final/training.json "$METRICS/training.json" --only-show-errors
 echo complete | aws s3 cp - "$METRICS/complete.txt" --only-show-errors
