@@ -325,24 +325,6 @@ class SharedDatasetTests(unittest.TestCase):
         self.assertEqual((self.root / "data/raw/espn/summaries/a.json").read_bytes(), b"raw evidence")
         cleanup_dataset(self.root, validated=True)
 
-    def test_cleanup_preserves_unrelated_experiment_in_model_parent(self):
-        old = self.root / "data/processed/tabpfn/train-smoke/covered.txt"
-        old.parent.mkdir(parents=True)
-        old.write_text("represented in shared tables")
-        active = self.root / "data/processed/tabpfn/adaptation/model.ckpt"
-        active.parent.mkdir()
-        active.write_bytes(b"unique ongoing experiment")
-        manifest = json.loads((self.stage / "manifest.json").read_text())
-        relative = str(old.relative_to(self.root))
-        manifest["cleanup_coverage"][relative] = {"sha256": sha256(old), "replacement": "features.parquet"}
-        manifest["source_sha256"][relative] = sha256(old)
-        manifest["remove_candidates"].append(str(old.parent.relative_to(self.root)))
-        write_json(self.stage / "manifest.json", manifest)
-        publish_stage(self.root, self.stage)
-        cleanup_dataset(self.root, validated=True)
-        self.assertFalse(old.exists())
-        self.assertEqual(active.read_bytes(), b"unique ongoing experiment")
-
     def test_cleanup_refuses_changed_surviving_raw_body_before_deleting_duplicates(self):
         source = self.root / "data/raw/summaries/a.json"
         source.parent.mkdir(parents=True)

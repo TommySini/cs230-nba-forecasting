@@ -23,7 +23,7 @@
   a workflow, clean up its obsolete scripts and generated files together.
 - **Reports stay lean:** `reports/` contains three maintained research reports and
   a reading guide, plus the run records the dataset release pins by path
-  (`reports/gradient_boosting/`, `reports/polymarket/`, `reports/tabpfn/`; never move
+  (`reports/gradient_boosting/` and `reports/polymarket/`; never move
   them without a new data release). Archived metrics belong in `results/`; dataset manifests and
   collector diagnostics stay with their data. Keep supporting files only when
   active code needs them or they preserve essential unique results. Update the
@@ -59,7 +59,7 @@
   region on 2026-11-08; Oregon was the original selection. Pin each launch plan
   to one region with matching live quota, permissions and pricing evidence.
   The Agent Toolkit/MCP service itself uses `us-east-1`.
-  Historical gradient boosting and TabPFN baseline runs are authorized locally.
+  Historical gradient boosting runs are authorized locally.
 - The user approved binding profile `cs230` to **Codex only**. Do not propagate
   this root-backed sign-in to other agents. Use a scoped execution role before
   launching training infrastructure; do not put sign-in credentials on instances.

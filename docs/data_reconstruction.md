@@ -16,14 +16,14 @@ Install the `local` dependency group from `pyproject.toml` into the repo `.venv`
 The default bundle contains all shared tables, audit metadata, saved boosting model
 and required run records. The [release manifest](../config/dataset_release.json)
 pins the dataset identity and every archive's URL, byte size and SHA-256 checksum.
-Files are hosted on the versioned GitHub Release, outside Git history. No account
-or token is needed for this public release.
+The processed bundle has its own release tag. The optional raw bundle reuses the
+original 15 checksum-pinned assets. Both downloads are public.
 
 Current release sizes (decimal units):
 
 | Bundle | Download | Installed files | Archive parts |
 | --- | ---: | ---: | ---: |
-| Processed | 0.522 GB | 0.571 GB | 1 |
+| Processed | 0.522 GB | 0.570 GB | 1 |
 | Raw | 8.145 GB | 21.182 GB | 15 |
 
 The installer temporarily holds extracted files before publication and keeps the
@@ -90,7 +90,7 @@ different release should use a separate checkout/data directory.
 | `note_texts` | A review/extraction text record | Includes documents outside the admitted BAM corpus; preserves the original review evidence. |
 | `market_prices` | A timestamped market observation or derived horizon observation | 9,640 rows across 2,410 games; `record_kind` distinguishes cutoff, tipoff and horizon records. |
 | `market_audit` | A market-matching decision and its audit-only fields | 2,424 evaluated games, including unmatched decisions. |
-| `predictions` | One model/run/stage's probability for one game | 16,850 initial rows: boosting plus TabPFN and its paired comparison forecasts. |
+| `predictions` | One model/run/stage's probability for one game | 14,568 historical gradient-boosting forecasts. |
 
 A scheduled game may lack features, a forecast or notes. These are different
 coverage questions. The 1,104 feature exclusions are recorded in `games.exclusion`;
@@ -118,5 +118,3 @@ Validate integrity from the repo environment:
 .venv/bin/python scripts/validate_polymarket.py
 .venv/bin/python scripts/notes_snapshot.py validate data/processed
 ```
-
-The 16 processed Parquet tables total about 503.5 MiB. The historical migration and field-preservation checks are recorded in the [validation evidence](../reports/data_reconstruction/validation.json).

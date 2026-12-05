@@ -8,7 +8,6 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 from contextlib import contextmanager
-import csv
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 try:
@@ -618,8 +617,6 @@ def stage_dataset(root, stage_dir, hooks=()):
     config, names = metrics["config"], metrics["feature_names"]
     sources = {}
     cleanup_coverage = {}
-    extra_equality = {}
-    imported_prediction_sha256 = {}
 
     def record(path):
         path = Path(path)
@@ -696,7 +693,6 @@ def stage_dataset(root, stage_dir, hooks=()):
     put("feature_lineage", lineage)
     tables.update(write_box_tables(stage, boxes))
     predictions = []
-    by_game = {game["game_id"]: game for game in games}
     for index, row in enumerate(forecasts):
         predictions.append({**{k: row[k] for k in ("game_id", "season", "game_date_et", "split", "produced_by")},
                             "model_id": "gradient_boosting", "run_id": "frozen_gradient_boosting", "stage": "baseline",
@@ -704,80 +700,6 @@ def stage_dataset(root, stage_dir, hooks=()):
     install_files = {}
     legacy = {"reports/gradient_boosting/metrics.json": metrics,
               str((box_dir / "manifest.json").relative_to(root)): box_manifest}
-    for stage_name in ("train-smoke", "dev"):
-        folder = root / "data/processed/tabpfn" / stage_name
-        if not folder.exists():
-            continue
-        for name in ("manifest.json", "run.json"):
-            path = record(folder / name)
-            legacy[str(path.relative_to(root))] = json.loads(path.read_text())
-            target = "reports/tabpfn/" + stage_name + "/" + name
-            export = stage / "exports" / target
-            export.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(path, export)
-            install_files[str(export.relative_to(stage))] = target
-        prepared_manifest = legacy[str((folder / "manifest.json").relative_to(root))]
-        for filename, expected in prepared_manifest["artifact_sha256"].items():
-            if Path(filename).name != filename or sha256(folder / filename) != expected:
-                raise ValueError(f"Frozen TabPFN prepared artifact checksum mismatch: {stage_name}/{filename}")
-        with record(folder / "predictions.csv").open() as stream:
-            csv_rows = list(csv.DictReader(stream))
-            imported_prediction_sha256[stage_name] = logical_hash([
-                {"game_id": row["game_id"], "game_date_et": row["game_date_et"],
-                 "tabpfn": float(row["tabpfn"]), "rich_gradient_boosting": float(row["rich_gradient_boosting"])}
-                for row in csv_rows])
-            for index, row in enumerate(csv_rows):
-                game = by_game[row["game_id"]]
-                for field, model_id in (("tabpfn", "tabpfn"), ("rich_gradient_boosting", "tabpfn_comparator")):
-                    predictions.append({"game_id": row["game_id"], "game_date_et": row["game_date_et"],
-                                        "season": game["season"], "split": game["split"], "model_id": model_id,
-                                        "run_id": "frozen_tabpfn", "stage": stage_name, "prediction_index": index,
-                                        "p_home_win": float(row[field]), "produced_by": "context" if model_id == "tabpfn" else "train_fit"})
-        run = legacy[str((folder / "run.json").relative_to(root))]
-        if run["status"] != "complete":
-            raise ValueError("Only a completed TabPFN run can retire its resume state")
-        for relative, expected in run["artifact_sha256"].items():
-            if Path(relative).name != relative or sha256(folder / relative) != expected:
-                raise ValueError("TabPFN run artifact differs from its frozen run record")
-        if (folder / "prediction_progress.json").exists():
-            progress = json.loads(record(folder / "prediction_progress.json").read_text())
-            expected_rows = [{"game_id": row["game_id"], "game_date_et": row["game_date_et"], "tabpfn": float(row["tabpfn"])}
-                             for row in csv_rows]
-            checksum = hashlib.sha256(json.dumps(progress["predictions"], sort_keys=True, allow_nan=False).encode()).hexdigest()
-            if progress["predictions"] != expected_rows or progress["predictions_sha256"] != checksum:
-                raise ValueError("Completed TabPFN progress differs from saved predictions")
-            if any(progress[key] != run[key] for key in ("manifest_sha256", "versions", "attempts", "context_audit")):
-                raise ValueError("Unique TabPFN progress metadata is not preserved in run.json")
-            if not math.isfinite(progress["runtime_seconds"]) or not 0 <= progress["runtime_seconds"] <= run["runtime_seconds"]:
-                raise ValueError("TabPFN progress runtime exceeds the completed run")
-            extra_equality["tabpfn_" + stage_name + "_progress"] = {
-                "exact": True, "predictions": len(expected_rows), "runtime_seconds": progress["runtime_seconds"]}
-            cover(folder / "prediction_progress.json", ["predictions.parquet", "reports/tabpfn/" + stage_name + "/run.json"])
-        if (folder / "baseline_predictions.csv").exists():
-            with record(folder / "baseline_predictions.csv").open() as stream:
-                baseline_rows = list(csv.DictReader(stream))
-            by_id = {row["game_id"]: row for row in forecasts}
-            if any(float(row["rich_gradient_boosting"]) != by_id[row["game_id"]]["p_boost"] for row in baseline_rows):
-                raise ValueError("TabPFN's saved baseline differs from the shared boosting forecasts")
-            if [row["game_id"] for row in baseline_rows] != [row["game_id"] for row in csv_rows]:
-                raise ValueError("TabPFN's saved baseline cohort differs from its prediction cohort")
-            cover(folder / "baseline_predictions.csv", "predictions.parquet: gradient_boosting")
-        for filename, replacement in (("inputs.jsonl", ["games.parquet", "features.parquet", "feature_lineage.parquet"]),
-                                      ("labels.jsonl", ["labels_train.parquet", "labels_dev.parquet"]),
-                                      ("predictions.csv", "predictions.parquet")):
-            cover(folder / filename, replacement)
-        for filename in ("manifest.json", "run.json"):
-            cover(folder / filename, "reports/tabpfn/" + stage_name + "/" + filename)
-        extra_equality["tabpfn_" + stage_name] = {"predictions": len(csv_rows), "exact": True,
-                                                 "resume_state": "completed, verified redundant with predictions and run metadata"}
-        # Confirm that duplicate feature/label cohorts contain no unique data.
-        prepared = read_rows(record(folder / "inputs.jsonl"))
-        prepared_labels = read_rows(record(folder / "labels.jsonl"))
-        if prepared != [inputs_by_id[r["game_id"]] for r in prepared]:
-            raise ValueError("TabPFN feature copy differs from shared source")
-        labels_by_id = {r["game_id"]: r for r in old_labels}
-        if prepared_labels != [labels_by_id[r["game_id"]] for r in prepared_labels]:
-            raise ValueError("TabPFN label copy differs from shared source")
     put("predictions", predictions)
     model = record(original / "model.joblib")
     model_target = "data/models/gradient_boosting/model.joblib"
@@ -806,10 +728,6 @@ def stage_dataset(root, stage_dir, hooks=()):
     write_json(stage / "box_score_audit.json", box_audit)
     write_json(stage / "feature_dictionary.json", _feature_dictionary(names))
     remove_candidates = [str(original.relative_to(root)), str(box_dir.relative_to(root))]
-    for stage_name in ("train-smoke", "dev"):
-        candidate = "data/processed/tabpfn/" + stage_name
-        if (root / candidate).exists():
-            remove_candidates.append(candidate)
     for source in config["histories"]:
         path = root / source["path"]
         files = [p for p in path.parent.rglob("*") if p.is_file()]
@@ -819,9 +737,8 @@ def stage_dataset(root, stage_dir, hooks=()):
                 "split_seasons": config["split_seasons"], "tables": tables, "source_sha256": sources,
                 "legacy_records": legacy, "install_files": install_files, "artifacts": {},
                 "cleanup_coverage": cleanup_coverage,
-                "imported_prediction_sha256": imported_prediction_sha256,
                 "remove_candidates": remove_candidates,
-                "availability_limitation": box_manifest.get("limitation"), "equality": extra_equality}
+                "availability_limitation": box_manifest.get("limitation"), "equality": {}}
     write_json(stage / "manifest.json", manifest)
     dataset = Dataset(root, stage)
     comparisons = {"inputs": (dataset.inputs(), inputs), "labels": (dataset.labels(SPLITS), old_labels),
@@ -1202,7 +1119,7 @@ def cleanup_dataset(root=ROOT, *, validated=False):
         directory.rmdir()
         # Retire an empty snapshot parent too, without touching other snapshots.
         parent = directory.parent
-        if parent.name in ("bam_pipeline", "tabpfn") and not any(parent.iterdir()):
+        if parent.name == "bam_pipeline" and not any(parent.iterdir()):
             parent.rmdir()
     manifest["cleanup"].update(status="complete", completed_at_utc=datetime.now(timezone.utc).isoformat())
     write_json(dataset.directory / "manifest.json", manifest)

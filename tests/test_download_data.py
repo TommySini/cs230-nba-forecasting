@@ -33,7 +33,7 @@ class DownloadDataTests(unittest.TestCase):
         self.processed = {"data/processed/features.parquet": b"frozen features",
                           "data/processed/manifest.json": b'{"dataset_id":"frozen-dataset"}\n',
                           "data/models/gradient_boosting/model.joblib": b"saved estimator",
-                          "reports/tabpfn/dev/run.json": b'{"complete":true}\n'}
+                          "reports/polymarket/collection.json": b'{"complete":true}\n'}
         self.raw = {"data/raw/espn/scoreboards/game.json": b'{"original":true}\n'}
         self.archive("processed", self.processed)
         self.archive("raw", self.raw)
@@ -94,6 +94,11 @@ class DownloadDataTests(unittest.TestCase):
         self.assertEqual(before, {name: (self.root / name).stat().st_ino for name in self.processed})
 
     def test_include_raw_installs_optional_bundle(self):
+        raw = self.manifest["bundles"]["raw"]
+        raw["release"] = "nba-raw-original"
+        asset = raw["archives"][0]
+        asset["url"] = asset["url"].replace("/nba-data-test/", "/nba-raw-original/")
+        self.save_manifest()
         self.install()
         result = self.install(include_raw=True)
         self.assertEqual(result["files_installed"], len(self.raw))
@@ -206,7 +211,7 @@ class DownloadDataTests(unittest.TestCase):
                 self.assert_no_install()
 
     def test_conflict_preflight_leaves_existing_files_and_no_partial_install(self):
-        existing = self.root / "reports/tabpfn/dev/run.json"
+        existing = self.root / "reports/polymarket/collection.json"
         existing.parent.mkdir(parents=True)
         existing.write_bytes(b"my work")
         with self.assertRaisesRegex(download.DownloadError, "conflicts"):
@@ -254,7 +259,7 @@ class DownloadDataTests(unittest.TestCase):
         self.assertEqual(result["files_installed"], len(self.processed))
         self.assertTrue((self.root / "data").is_symlink())
         self.assertEqual((canonical / "processed/features.parquet").read_bytes(), self.processed["data/processed/features.parquet"])
-        self.assertEqual((self.root / "reports/tabpfn/dev/run.json").read_bytes(), self.processed["reports/tabpfn/dev/run.json"])
+        self.assertEqual((self.root / "reports/polymarket/collection.json").read_bytes(), self.processed["reports/polymarket/collection.json"])
 
     def test_publication_failure_rolls_back_only_new_files(self):
         name = "data/processed/features.parquet"

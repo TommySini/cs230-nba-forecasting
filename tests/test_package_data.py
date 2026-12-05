@@ -39,12 +39,12 @@ class PackageDataTests(unittest.TestCase):
         self.write("data/processed/features.parquet", b"frozen fixture table")
         self.write("data/processed/feature_dictionary.json", b'{"features": ["example"]}\n')
         self.write(package.MODEL, b"frozen saved estimator")
-        self.write("reports/tabpfn/dev/run.json", b'{"stage": "dev"}\n')
+        self.write("reports/polymarket/collection.json", b'{"stage": "dev"}\n')
         self.manifest = {"schema_version": 1, "dataset_id": "a" * 64,
                          "tables": {"features": {"file": "features.parquet", "sha256": digest(b"frozen fixture table"), "rows": 1}},
                          "artifacts": {"feature_dictionary.json": digest(b'{"features": ["example"]}\n')},
                          "external_artifacts": {package.MODEL: digest(b"frozen saved estimator"),
-                                                "reports/tabpfn/dev/run.json": digest(b'{"stage": "dev"}\n')},
+                                                "reports/polymarket/collection.json": digest(b'{"stage": "dev"}\n')},
                          "source_sha256": {"legacy.jsonl": "b" * 64}, "legacy_records": {"inputs": 1},
                          "publication": {"status": "complete", "raw_layout": "original"},
                          "remove_candidates": ["data/processed/old"], "cleanup_coverage": {"old": "new"},
@@ -72,7 +72,7 @@ class PackageDataTests(unittest.TestCase):
 
     def test_reproducible_archives_and_manifest_exactly_exclude_unlisted_files(self):
         for name in ("data/processed/gradient_boosting/inputs.jsonl", "data/raw/other/unlisted.json",
-                     "data/models/tabpfn/adaptation/checkpoint.bin", "data/.credentials", "reports/unlisted.json"):
+                     "data/models/unlisted/checkpoint.bin", "data/.credentials", "reports/unlisted.json"):
             self.write(name, b"must not be in release")
         first = self.build("first")
         first_manifest = (self.root / "config/dataset_release.json").read_bytes()
@@ -94,7 +94,7 @@ class PackageDataTests(unittest.TestCase):
         self.assertEqual(set(self.members("first", "nba-processed.tar.gz")), {
             "data/processed/features.parquet", "data/processed/feature_dictionary.json",
             "data/processed/raw_migration.json", "data/processed/manifest.json", package.MODEL,
-            "reports/tabpfn/dev/run.json"})
+            "reports/polymarket/collection.json"})
 
     def test_portable_copies_preserve_identity_and_original_source_bytes(self):
         before = {name: (self.processed / name).read_bytes() for name in ("manifest.json", "raw_migration.json")}

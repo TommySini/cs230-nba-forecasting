@@ -68,6 +68,9 @@ def _read_manifest(path: Path, include_raw: bool):
         group = bundles.get(bundle)
         if not isinstance(group, dict) or not isinstance(group.get("archives"), list) or not group["archives"]:
             raise DownloadError(f"Missing {bundle} archives")
+        bundle_release = group.get("release", release)
+        if not isinstance(bundle_release, str) or not re.fullmatch(slug, bundle_release):
+            raise DownloadError(f"Invalid {bundle} bundle release")
         for archive in group["archives"]:
             if not isinstance(archive, dict):
                 raise DownloadError(f"Invalid archive in {bundle}")
@@ -77,7 +80,7 @@ def _read_manifest(path: Path, include_raw: bool):
             if name.casefold() in seen:
                 raise DownloadError(f"Duplicate archive name: {name}")
             seen.add(name.casefold())
-            expected_url = f"https://github.com/{repository}/releases/download/{quote(release, safe='')}/{quote(name, safe='')}"
+            expected_url = f"https://github.com/{repository}/releases/download/{quote(bundle_release, safe='')}/{quote(name, safe='')}"
             if archive.get("url") != expected_url:
                 raise DownloadError(f"Archive URL must identify this GitHub release: {name}")
             digest = archive.get("sha256")
