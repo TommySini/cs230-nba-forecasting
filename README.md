@@ -1,18 +1,18 @@
-# Forecasting NBA games with pregame scouting reports
+# Forecasting NBA Games with Deep Learning
 
-Tommaso Sini and Anthony Viverito · Stanford CS230
+Anthony Viverito and Tommaso Sini · Stanford CS230
 
-Do language-model scouting reports add predictive information to team statistics? We compare a statistics network with the same network conditioned on reports, and with gradient boosting fitted on the same games. Our primary measure is Brier score, the mean squared error of the predicted home-win probability. Lower is better. [Full report](results/report.html)
+Can pregame scouting reports improve NBA win probabilities beyond what box scores tell us? Across 1,819 held-out games, both neural forecasts outperformed gradient boosting. On the 43 games with pregame notes from both teams, adding reports lowered Brier score from **0.21576 to 0.21419**. Brier measures the squared error of a predicted probability, so lower is better. [Detailed results](results/report.html)
 
 ## Methodology
 
-A fine-tuned Qwen writer generates three scouting sections from pregame team notes: home team, away team, and matchup. Hindsight-guided teacher targets are used in writer training. At prediction time the writer receives pregame evidence. We encode the three sections into one 5,120-dimensional vector and fit PCA on training reports to retain 128 components.
+We forecast the probability of a home win one hour before tipoff. A teacher uses postgame evidence to identify relevant details in the pregame notes for 277 training games. We fine-tune Qwen2.5-14B-Instruct on its 831 home-team, away-team and matchup analyses. At prediction time, the writer receives pregame evidence. A frozen Qwen encoder converts each game's report into a 5,120-dimensional vector. PCA fitted on training reports retains 128 components.
 
-The statistics network learns from 252 pregame variables with hidden layers of 64 and 16 units. We freeze that network, then fit a small adapter that uses the report components to scale and shift the 16 hidden activations. A game without paired notes receives the statistics-only forecast. Both neural models average five seeds and use 30% pregame market target smoothing on eligible training games. **Raw** means the model outputs its own probability directly, with zero market blend or temperature adjustment at prediction time. Gradient boosting trains on the game outcomes. [Model design and references](reports/text_experiments.md)
+A neural network maps 252 pregame statistics through hidden layers of 64 and 16 units. We freeze the network and train an adapter that uses the report to scale and shift the final 16 activations. Games without notes from both teams keep the statistics-only forecast. On eligible training games, the neural target combines 70% actual outcome and 30% pregame market probability. At inference, we directly average five neural predictions. Gradient boosting fits the same games using the observed outcomes. [Model design and references](reports/text_experiments.md)
 
 ## Results
 
-| Split | Games | Statistics | Stats + Reports Raw | Gradient boosting |
+| Split | Games | Statistics | Stats + reports | Gradient boosting |
 |---|---:|---:|---:|---:|
 | TRAIN | 13,208 | 0.21140 | 0.21081 | 0.20646 |
 | TRAIN with reports | 248 | 0.21827 | 0.18682 | 0.21238 |
@@ -23,6 +23,8 @@ The statistics network learns from 252 pregame variables with hidden layers of 6
 
 Initial fitting ends with 2022–23. DEV covers 2023–24 through January 15, 2025. For TEST, we refit on 15,002 TRAIN + DEV games and evaluate from January 16, 2025 through the end of 2025–26. Qwen stays frozen.
 
-On the 43 paired TEST games, adding reports lowered Brier by 0.00158. The paired game-date bootstrap 95% interval for reports minus statistics was −0.01253 to +0.00980. Most of the observed gain came from the second half of 2024–25. Team coverage is selective, and earlier experiments examined these seasons, making this a retrospective evaluation.
+On the 43 TEST games with reports, adding reports lowered Brier by 0.00158. The paired game-date bootstrap 95% interval for reports minus statistics was −0.01253 to +0.00980. Most of the observed gain came from the second half of 2024–25. Team coverage is selective, and earlier experiments examined these seasons, making this a retrospective evaluation.
+
+Polymarket had the lowest Brier score on the 1,814 TEST games with a price at the forecast cutoff (0.1951 versus 0.2045 for the report model on those same games). On the 43 games with reports, Polymarket scored 0.2346 versus 0.2142 for the report model.
 
 [Reproduce the results](docs/reproduction.md) · [Numerical findings](results/report_forecasts.json) · [Data and provenance](reports/data.md)
