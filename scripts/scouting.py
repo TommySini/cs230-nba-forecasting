@@ -1,22 +1,11 @@
-"""TRAIN scouting pilot: role-specific research and teacher rewrites for human review.
+"""Prepare the scouting corpus, author training targets and generate pregame reports.
 
-Stages share one run directory and are safe to repeat; every model answer is stored
-once by request ID and reused.
-
-  check       report undecided config fields (models, prices) that block a paid run
-  select      choose TRAIN games with both teams' notes from the verified pair index
-  research    prepare the paired pregame packets for the three writers
-  infer       (GPU) read packets and generate the three reports with one vLLM instance
-  ingest      locate the raw reports and verify their game and file identity
-  rows        build pregame rows (features, booster and research provenance) for games
-              with completed scouting reports
-  postgame    normalize TRAIN postgame records (needs the raw data bundle)
-  teacher     one complete prose postmortem -> home, away and matchup rewrites for manual review
-              (--dry-run writes requests and a worst-case cost only)
-  status      per-game progress
-
-Scouting ends with the original reports and prompts for Tommaso to inspect.
-Training stages are separate commands.
+The published run uses report-cohort to verify game membership, prepare-reports
+to rebuild the inference packets, and infer with the fitted adapter to write
+the home, away and matchup reports. prepare-teacher and direct-teacher build
+new training targets. The remaining stages support the original small
+writer-draft and manual-review workflow used for the first training games.
+See docs/writer.md for commands and artifact locations.
 """
 from __future__ import annotations
 
